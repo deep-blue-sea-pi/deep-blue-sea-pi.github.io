@@ -5233,6 +5233,16 @@ html, body {
             return val;
         }
 
+        function formatEpisodeLabel(ch, title = '') {
+            const epLabel = t('js_ch_num', { ch });
+            const cleanTitle = title ? String(title).trim() : '';
+            return cleanTitle ? `${epLabel} : ${cleanTitle}` : epLabel;
+        }
+
+        function formatCompletedBookPrefixTitle(title = '') {
+            return t('js_completed_book_title', { title: String(title || '').trim() }).trim();
+        }
+
         function formatCharUnit(count) {
             const unit = t('char_unit_label');
             if (count === undefined || count === null || count === '') return unit;
@@ -8746,13 +8756,13 @@ function renderArchiveList(page) {
     const readerBody = document.getElementById('archiveReaderBody');
     const toggleBtn = document.getElementById('toggleViewAllBtn');
 
-    if (modalTitle) modalTitle.innerText = `[완결 도서] ${item.title}`;
+    if (modalTitle) modalTitle.innerText = formatCompletedBookPrefixTitle(item.title);
     
     const currentChObj = (item.chapters && item.chapters[chIdx - 1]) ? item.chapters[chIdx - 1] : (item.chapters ? item.chapters[0] : null);
 
     const isCreatorBook = item.type === 'creator';
     if (currentChObj) {
-        const subTitleText = currentChObj.title || currentChObj.subtitle || `제 ${currentChObj.ch}화`;
+        const subTitleText = currentChObj.title || currentChObj.subtitle || formatEpisodeLabel(currentChObj.ch);
         const chapterAuthor = currentChObj.author || item.creatorName || 'Pioneer';
         const chaptersArr = Array.isArray(item.chapters) ? item.chapters : [currentChObj];
         const ch1Obj = chaptersArr.find(c => Number(c.ch) === 1) || chaptersArr[0] || currentChObj;
@@ -8790,12 +8800,12 @@ function renderArchiveList(page) {
 
             let fullText = '';
             chaptersArr.forEach(c => {
-                const cSub = c.title || c.subtitle || `제 ${c.ch}화`;
+                const cSub = c.title || c.subtitle || formatEpisodeLabel(c.ch);
                 const cAuth = c.author || item.creatorName || 'Pioneer';
                 if (isCreatorBook) {
-                    fullText += `제 ${c.ch}화 : ${cSub}\n\n${c.content || ''}\n\n---------------------------------------\n\n`;
+                    fullText += `${formatEpisodeLabel(c.ch, cSub)}\n\n${c.content || ''}\n\n---------------------------------------\n\n`;
                 } else {
-                    fullText += `제 ${c.ch}화 : ${cSub} (작가: ${cAuth})\n\n${c.content || ''}\n\n---------------------------------------\n\n`;
+                    fullText += `${formatEpisodeLabel(c.ch, cSub)} (${t('js_author_short', { author: cAuth })})\n\n${c.content || ''}\n\n---------------------------------------\n\n`;
                 }
             });
             if (readerBody) readerBody.innerText = fullText.trim();
@@ -8804,7 +8814,7 @@ function renderArchiveList(page) {
             if (isCreatorBook) {
                 // 8. 오리지널 완결 - 단일 회차별 보기: 각 회차 소제목만 보기
                 if (chIndicator) {
-                    chIndicator.innerText = `제 ${currentChObj.ch}화 : ${subTitleText}`;
+                    chIndicator.innerText = formatEpisodeLabel(currentChObj.ch, subTitleText);
                     chIndicator.style.display = 'block';
                 }
                 if (authorIndicator) {
@@ -8814,11 +8824,11 @@ function renderArchiveList(page) {
             } else {
                 // 7. 아카이브 릴레이 완결 - 단일 회차별 보기: 각 회차 소제목, 작가 이름만 표기
                 if (chIndicator) {
-                    chIndicator.innerText = `제 ${currentChObj.ch}화 : ${subTitleText}`;
+                    chIndicator.innerText = formatEpisodeLabel(currentChObj.ch, subTitleText);
                     chIndicator.style.display = 'block';
                 }
                 if (authorIndicator) {
-                    authorIndicator.innerText = `작가 : ${chapterAuthor}`;
+                    authorIndicator.innerText = t('creator_author_label', { author: chapterAuthor });
                     authorIndicator.style.display = 'block';
                 }
             }
@@ -11078,7 +11088,7 @@ async function submitCreatorContinueChapter() {
     renderCreatorListViewContent();
     openCreatorReadModal(activeCreatorTitle, targetCreator.currentCh, targetCreator.author);
 }
-        function updateCharCounterUI(inputElem, statusId, minChars = 0, maxChars = 4000, btnId = null) {
+            function updateCharCounterUI(inputElem, statusId, minChars = 0, maxChars = 4000, btnId = null) {
             const rawVal = inputElem ? inputElem.value : '';
             const preserveNewlines = inputElem && inputElem.tagName === 'TEXTAREA';
             const cleanVal = sanitizeInputText(rawVal, { preserveNewlines });
@@ -11092,10 +11102,14 @@ async function submitCreatorContinueChapter() {
             const isValid = !spam && rawLen <= maxChars && (minChars > 0 ? effectiveLen >= minChars : effectiveLen >= 1);
 
             if (statusEl) {
+                const curLabel = formatCharUnit(effectiveLen.toLocaleString());
+                const maxLabel = formatCharUnit(maxChars.toLocaleString());
+                const minLabel = formatCharUnit(minChars.toLocaleString());
+
                 if (minChars > 0) {
-                    statusEl.innerText = t("js_char_count_min", { cur: effectiveLen.toLocaleString(), max: maxChars.toLocaleString(), min: minChars.toLocaleString() });
+                    statusEl.innerText = `${curLabel} / ${maxLabel} (${t('min_chars_label', { min: minLabel })})`;
                 } else {
-                    statusEl.innerText = t("js_char_count", { cur: effectiveLen.toLocaleString(), max: maxChars.toLocaleString() });
+                    statusEl.innerText = `${curLabel} / ${maxLabel}`;
                 }
                 statusEl.classList.toggle('valid', isValid);
             }
