@@ -2430,7 +2430,7 @@ html, body {
                 modal_prev_desc: '현재 진행 중인 챕터 직전까지 채택되어 연재된 누적 본문입니다.',
                 modal_cand_reader_title: '후보작 본문 읽기',
                 modal_comment_title: '💬 작품 댓글 소통방',
-                comment_creator_note: 'ℹ️ <b>ⓒ</b> 표기된 아이디는 해당 회차를 집필한 원작 작가(Creator)입니다.',
+                comment_creator_note: 'ℹ️ ⓒ 표기된 아이디는 해당 회차를 집필한 원작 작가(Creator)입니다.',
                 comment_placeholder: '작품 감상이나 소통 메시지를 남겨주세요 (최대 500자)...',
                 comment_guide_500: '최대 500자 (공백만 입력 불가)',
                 comment_submit_btn: '댓글 남기기',
@@ -2922,7 +2922,7 @@ html, body {
                 modal_prev_desc: 'Accumulated chapters adopted up to the current round.',
                 modal_cand_reader_title: 'Read Candidate Entry',
                 modal_comment_title: '💬 Story Comment Room',
-                comment_creator_note: 'ℹ️ <b>ⓒ</b> indicates the original creator of that chapter.',
+                comment_creator_note: 'ℹ️ ⓒ indicates the original creator of that chapter.',
                 comment_placeholder: 'Leave your thoughts or message (max 500 chars)...',
                 comment_guide_500: 'Max 500 chars (whitespace only not allowed)',
                 comment_submit_btn: 'Post Comment',
@@ -3414,7 +3414,7 @@ html, body {
                 modal_prev_desc: '截至当前回合前已采纳连载的累计正文。',
                 modal_cand_reader_title: '阅读候选作品正文',
                 modal_comment_title: '💬 作品评论交流室',
-                comment_creator_note: 'ℹ️ 标注 <b>ⓒ</b> 的账号为该章节的原作者 (Creator)。',
+                comment_creator_note: 'ℹ️ 标注 ⓒ 的账号为该章节的原作者 (Creator)。',
                 comment_placeholder: '请留下您的读后感或交流留言（最多500字）...',
                 comment_guide_500: '最多500字（不可仅输入空格）',
                 comment_submit_btn: '发表评论',
@@ -3906,7 +3906,7 @@ html, body {
                 modal_prev_desc: 'Kumpulan bab terpilih hingga babak saat ini.',
                 modal_cand_reader_title: 'Baca Isi Karya Kandidat',
                 modal_comment_title: '💬 Ruang Komentar Karya',
-                comment_creator_note: 'ℹ️ <b>ⓒ</b> menunjukkan penulis asli (Creator) dari bab tersebut.',
+                comment_creator_note: 'ℹ️ ⓒ menunjukkan penulis asli (Creator) dari bab tersebut.',
                 comment_placeholder: 'Tinggalkan kesan atau pesan Anda (maks 500 karakter)...',
                 comment_guide_500: 'Maks 500 karakter (tidak boleh spasi saja)',
                 comment_submit_btn: 'Kirim Komentar',
@@ -4398,7 +4398,7 @@ html, body {
                 modal_prev_desc: 'Capítulos acumulados hasta la ronda actual.',
                 modal_cand_reader_title: 'Leer obra candidata',
                 modal_comment_title: '💬 Sala de comentarios',
-                comment_creator_note: 'ℹ️ <b>ⓒ</b> indica el autor original (Creator) de ese capítulo.',
+                comment_creator_note: 'ℹ️ ⓒ indica el autor original (Creator) de ese capítulo.',
                 comment_placeholder: 'Deja tu comentario o mensaje (máx. 500 caracteres)...',
                 comment_guide_500: 'Máx. 500 caracteres (sin solo espacios)',
                 comment_submit_btn: 'Publicar comentario',
@@ -4890,7 +4890,7 @@ html, body {
                 modal_prev_desc: 'Nội dung các chương đã được chọn tính đến hiện tại.',
                 modal_cand_reader_title: 'Đọc nội dung bài dự thi',
                 modal_comment_title: '💬 Phòng bình luận tác phẩm',
-                comment_creator_note: 'ℹ️ <b>ⓒ</b> biểu thị tác giả gốc (Creator) của chương đó.',
+                comment_creator_note: 'ℹ️ ⓒ biểu thị tác giả gốc (Creator) của chương đó.',
                 comment_placeholder: 'Để lại cảm nhận hoặc bình luận (tối đa 500 ký tự)...',
                 comment_guide_500: 'Tối đa 500 ký tự (không chỉ nhập khoảng trắng)',
                 comment_submit_btn: 'Gửi bình luận',
@@ -5281,7 +5281,11 @@ html, body {
             // 2. 아카이브 완결도서 접두사 치환 ([완결 도서] / [완결도서])
             text = text.replace(/^\[완결\s*도서\]\s*(.*)$/, (_, rest) => t('js_completed_book_title', { title: rest }).trim());
 
-            // 3. 회차 표기 치환 (제 1화 / 제1화)
+            // 3. 회차 집필 중 대기 문구 및 회차 표기 치환 (4화 집필 중... / 제 1화 / 제1화)
+            if (/^\d+\s*화\s*집필\s*중\s*\.{0,3}$/.test(text)) {
+                const m = text.match(/^(\d+)\s*화/);
+                if (m) return leading + t('js_ch_writing_wait', { ch: m[1] }) + trailing;
+            }
             text = text.replace(/제\s*(\d+)\s*화/g, (_, ch) => t('js_ch_num', { ch }));
 
             // 4. 작가 표기 치환 (작가 : 홍길동 / 작가: 홍길동 / 단독 '작가')
@@ -5343,6 +5347,16 @@ html, body {
                     const parent = node.parentElement;
                     if (!parent) return NodeFilter.FILTER_REJECT;
                     if (parent.closest('script,style,textarea,input,select option,[contenteditable="true"],.notranslate,.reader-body')) return NodeFilter.FILTER_REJECT;
+                    if (parent.tagName === 'B' || parent.tagName === 'STRONG') {
+                        const pParent = parent.parentElement;
+                        if (pParent && pParent.childNodes.length === 3 && pParent.childNodes[1] === parent) {
+                            const combined = Array.from(pParent.childNodes).map(n => n.textContent || '').join('').trim();
+                            const htmlCombined = `${pParent.childNodes[0].textContent || ''}<b>${parent.textContent || ''}</b>${pParent.childNodes[2].textContent || ''}`.trim();
+                            if (combined === 'ℹ️ ⓒ 표기된 아이디는 해당 회차를 집필한 원작 작가(Creator)입니다.' || htmlCombined === I18N.ko.comment_creator_note) {
+                                return NodeFilter.FILTER_ACCEPT;
+                            }
+                        }
+                    }
                     const saved = i18nOriginalTextByNode.get(node);
                     const original = (saved && node.nodeValue === saved.translated) ? saved.original : node.nodeValue;
                     const normalized = original.trim();
@@ -5365,6 +5379,28 @@ html, body {
                 const normalized = original.trim();
                 const key = sourceToKey.get(normalized);
                 let translated;
+                const pEl = node.parentElement;
+                const pGrand = pEl && (pEl.tagName === 'B' || pEl.tagName === 'STRONG') ? pEl.parentElement : null;
+                if (pGrand && pGrand.childNodes.length === 3 && pGrand.childNodes[1] === pEl) {
+                    const combined = Array.from(pGrand.childNodes).map(n => n.textContent || '').join('').trim();
+                    if (combined === 'ℹ️ ⓒ 표기된 아이디는 해당 회차를 집필한 원작 작가(Creator)입니다.') {
+                        const fullTranslated = t('comment_creator_note').replace(/<[^>]+>/g, '');
+                        if (node === pGrand.childNodes[0]) {
+                            const idx = fullTranslated.indexOf('ⓒ');
+                            translated = idx >= 0 ? fullTranslated.slice(0, idx) : fullTranslated;
+                        } else if (node === pEl) {
+                            translated = 'ⓒ';
+                        } else {
+                            const idx = fullTranslated.indexOf('ⓒ');
+                            translated = idx >= 0 ? fullTranslated.slice(idx + 1) : '';
+                        }
+                        if (translated !== node.nodeValue) {
+                            i18nOriginalTextByNode.set(node, { original, translated });
+                            node.nodeValue = translated;
+                        }
+                        return;
+                    }
+                }
                 if (key) {
                     translated = leading + t(key) + trailing;
                 } else {
