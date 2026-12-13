@@ -2199,6 +2199,10 @@ html, body {
                 creator_author_label: '작가 : {author}',
                 creator_author_colon: '작가: {author}',
                 creator_btn_follow: '+ 팔로우',
+                creator_btn_following: '✓ 팔로잉',
+                btn_vote_this_candidate: '이 후보에 투표하기 🗳️',
+                btn_vote_disabled: '투표하기 비활성화',
+                js_countdown_day_unit: '일',
                 creator_btn_view: '작품 보기',
                 creator_archive_countdown: '⏳ {d}일 {h}시간 {m}분 뒤 블루 아카이브로 이동됩니다',
 
@@ -2695,6 +2699,10 @@ html, body {
                 creator_author_label: 'Author: {author}',
                 creator_author_colon: 'Author: {author}',
                 creator_btn_follow: '+ Follow',
+                creator_btn_following: '✓ Following',
+                btn_vote_this_candidate: 'Vote for Candidate 🗳️',
+                btn_vote_disabled: 'Voting Disabled',
+                js_countdown_day_unit: 'd',
                 creator_btn_view: 'Read Series',
                 creator_archive_countdown: '⏳ Moves to Blue Archive in {d}d {h}h {m}m',
 
@@ -3191,6 +3199,10 @@ html, body {
                 creator_author_label: '作者 : {author}',
                 creator_author_colon: '作者: {author}',
                 creator_btn_follow: '+ 关注',
+                creator_btn_following: '✓ 已关注',
+                btn_vote_this_candidate: '投此候选作 🗳️',
+                btn_vote_disabled: '投票已禁用',
+                js_countdown_day_unit: '天',
                 creator_btn_view: '查看作品',
                 creator_archive_countdown: '⏳ {d}天 {h}小时 {m}分钟后移入蓝色档案馆',
 
@@ -3687,6 +3699,10 @@ html, body {
                 creator_author_label: 'Penulis : {author}',
                 creator_author_colon: 'Penulis: {author}',
                 creator_btn_follow: '+ Ikuti',
+                creator_btn_following: '✓ Mengikuti',
+                btn_vote_this_candidate: 'Pilih Kandidat Ini 🗳️',
+                btn_vote_disabled: 'Voting Dinonaktifkan',
+                js_countdown_day_unit: 'h',
                 creator_btn_view: 'Lihat Karya',
                 creator_archive_countdown: '⏳ Akan dipindahkan ke Arsip Biru dalam {d}h {h}j {m}m',
 
@@ -4183,6 +4199,10 @@ html, body {
                 creator_author_label: 'Autor : {author}',
                 creator_author_colon: 'Autor: {author}',
                 creator_btn_follow: '+ Seguir',
+                creator_btn_following: '✓ Siguiendo',
+                btn_vote_this_candidate: 'Votar por Candidato 🗳️',
+                btn_vote_disabled: 'Votación Deshabilitada',
+                js_countdown_day_unit: 'd',
                 creator_btn_view: 'Ver Obra',
                 creator_archive_countdown: '⏳ Se moverá al Archivo Azul en {d}d {h}h {m}m',
 
@@ -4679,6 +4699,10 @@ html, body {
                 creator_author_label: 'Tác giả : {author}',
                 creator_author_colon: 'Tác giả: {author}',
                 creator_btn_follow: '+ Theo dõi',
+                creator_btn_following: '✓ Đang theo dõi',
+                btn_vote_this_candidate: 'Bình chọn Ứng viên 🗳️',
+                btn_vote_disabled: 'Đã tắt bình chọn',
+                js_countdown_day_unit: 'n',
                 creator_btn_view: 'Xem tác phẩm',
                 creator_archive_countdown: '⏳ Chuyển sang Thư Viện Xanh sau {d}ngày {h}giờ {m}phút',
 
@@ -6226,6 +6250,7 @@ function processRelayLifecycle(item, now = Date.now()) {
             } else {
                 item.phase = 'vote';
                 item.voteStartedAt = writeStart + FIVE_DAYS_MS;
+                item.deadlineAt = new Date(item.voteStartedAt + THREE_DAYS_MS).toISOString();
             }
             changed = true;
         }
@@ -6235,6 +6260,7 @@ function processRelayLifecycle(item, now = Date.now()) {
     if (item.phase === 'vote') {
         if (!item.voteStartedAt) {
             item.voteStartedAt = now;
+            item.deadlineAt = new Date(now + THREE_DAYS_MS).toISOString();
             changed = true;
         }
 
@@ -8415,6 +8441,7 @@ async function forceSettleRelayNow(relayId) {
             } else {
                 item.phase = 'vote';
                 item.voteStartedAt = writeStart + FIVE_DAYS_MS;
+                item.deadlineAt = new Date(item.voteStartedAt + THREE_DAYS_MS).toISOString();
             }
             changed = true;
         }
@@ -8424,6 +8451,7 @@ async function forceSettleRelayNow(relayId) {
     if (item.phase === 'vote') {
         if (!item.voteStartedAt) {
             item.voteStartedAt = now;
+            item.deadlineAt = new Date(now + THREE_DAYS_MS).toISOString();
             changed = true;
         }
 
@@ -8808,7 +8836,10 @@ function renderCreatorListViewContent() {
                         </div>
                         ${listCountdownHtml}
                     </div>
-                    <span class="board-col-action"><button class="board-mini-btn">${t('creator_btn_view')}</button></span>
+                    <span class="board-col-action" style="display: flex; flex-direction: column; gap: 4px; align-items: stretch; flex-shrink: 0;">
+                        <button type="button" class="board-mini-btn" onclick="event.stopPropagation(); openCreatorReadModal('${item.title}', ${item.currentCh}, '${item.author}')">${t('creator_btn_view')}</button>
+                        <button type="button" class="board-mini-btn" style="${Array.isArray(followingWriters) && followingWriters.includes(item.author) ? 'border-color: var(--text-sub); color: var(--text-sub); background: rgba(255,255,255,0.06);' : 'border-color: var(--success-green); color: var(--success-green); background: rgba(74,222,128,0.12);'}" onclick="event.stopPropagation(); toggleFollow('${item.author}')">${Array.isArray(followingWriters) && followingWriters.includes(item.author) ? t('creator_btn_following') : t('creator_btn_follow')}</button>
+                    </span>
                 </div>
             `;
         } else {
@@ -9946,16 +9977,30 @@ function renderAdminContentList() {
         let liveRelayInterval = null;
 
         function getRelayDeadlineTimestamp(item) {
-            if (!item) return Date.now() + 5 * 24 * 60 * 60 * 1000;
+            const FIVE_DAYS_MS = 5 * 24 * 60 * 60 * 1000;
+            const THREE_DAYS_MS = 3 * 24 * 60 * 60 * 1000;
+            if (!item) return Date.now() + FIVE_DAYS_MS;
+
+            const isVote = item.phase === 'vote';
+            if (isVote) {
+                const voteStart = item.voteStartedAt ? new Date(item.voteStartedAt).getTime() : NaN;
+                if (Number.isFinite(voteStart)) {
+                    const parsedDeadline = item.deadlineAt ? new Date(item.deadlineAt).getTime() : NaN;
+                    if (Number.isFinite(parsedDeadline) && parsedDeadline > voteStart) {
+                        return parsedDeadline;
+                    }
+                    return voteStart + THREE_DAYS_MS;
+                }
+            }
+
             const parsedDeadline = item.deadlineAt ? new Date(item.deadlineAt).getTime() : NaN;
             if (Number.isFinite(parsedDeadline)) return parsedDeadline;
-            const isVote = item.phase === 'vote';
             const rawBase = isVote
                 ? (item.voteStartedAt ?? item.createdAt)
                 : (item.writeStartedAt ?? item.createdAt);
             const parsedBase = rawBase ? new Date(rawBase).getTime() : NaN;
             const base = Number.isFinite(parsedBase) ? parsedBase : Date.now();
-            const durationMs = isVote ? (3 * 24 * 60 * 60 * 1000) : (5 * 24 * 60 * 60 * 1000);
+            const durationMs = isVote ? THREE_DAYS_MS : FIVE_DAYS_MS;
             return base + durationMs;
         }
 
@@ -9966,7 +10011,8 @@ function renderAdminContentList() {
             const mins = Math.floor((diffSec % 3600) / 60);
             const secs = diffSec % 60;
             const pad = n => String(n).padStart(2, '0');
-            return `${pad(days)}일 ${pad(hours)}:${pad(mins)}:${pad(secs)}`;
+            const dayUnit = (typeof t === 'function') ? t('js_countdown_day_unit') : '일';
+            return `${pad(days)}${dayUnit} ${pad(hours)}:${pad(mins)}:${pad(secs)}`;
         }
 
         function startLiveCountdownUpdater(relayId) {
@@ -10126,6 +10172,7 @@ function renderAdminContentList() {
                     if (updatedCount >= maxSlots || serverRelayData?.phase === 'vote') {
                         targetRelay.phase = 'vote';
                         targetRelay.voteStartedAt = targetRelay.voteStartedAt || Date.now();
+                        targetRelay.deadlineAt = new Date(targetRelay.voteStartedAt + (3 * 24 * 60 * 60 * 1000)).toISOString();
                     }
 
                     userSpentPi += 1.0;
@@ -10362,8 +10409,8 @@ function renderAdminContentList() {
     const phaseNotice = document.getElementById('integratedPhaseNotice');
     if (phaseNotice) {
         const baseText = isVoteMode
-            ? `🗳️ [제 ${targetWritingCh}화 후보작 투표 진행 중] (${currentParticipants}/${maxSlots}명)`
-            : `✍️ [제 ${targetWritingCh}화 이어쓰기 진행 중] (${currentParticipants}/${maxSlots}명)`;
+            ? t('js_relay_vote_header', { ch: targetWritingCh, cur: currentParticipants, max: maxSlots })
+            : t('js_relay_write_header', { ch: targetWritingCh, cur: currentParticipants, max: maxSlots });
         phaseNotice.dataset.baseText = baseText;
         phaseNotice.innerText = `${baseText} · ⏳ ${formatSecondsCountdown(getRelayDeadlineTimestamp(targetRelay))}`;
     }
@@ -10405,25 +10452,25 @@ function renderAdminContentList() {
 
         if (combinedPreviewList.length > 0) {
             const headingText = isVoteMode
-                ? `🗳️ 제 ${targetWritingCh}화 후보작 목록 (${candidates.length}개)`
-                : `✍️ 현재 참여 중인 제 ${targetWritingCh}화 목록 (${currentParticipants}/${maxSlots}명)`;
+                ? t('js_cand_list_vote', { ch: targetWritingCh, count: candidates.length })
+                : t('js_cand_list_write', { ch: targetWritingCh, cur: currentParticipants, max: maxSlots });
             const headingColor = isVoteMode ? 'var(--warning-orange)' : 'var(--success-green)';
 
             let candHtml = `<div style="font-size:0.82rem; font-weight:700; color:${headingColor}; margin-bottom:8px;">${headingText}</div>`;
             combinedPreviewList.forEach(item => {
                 const isDraftItem = Boolean(item.isDraft);
-                const displayTitle = item.subtitle || item.title || (isDraftItem ? '집필 중' : '무제');
+                const displayTitle = item.subtitle || item.title || (isDraftItem ? t('js_writing_in_progress') : t('js_untitled'));
                 const clickAttr = isDraftItem
                     ? `onclick="alert(t('alert_cand_still_drafting'))"`
                     : `onclick="openCandidateDetailReader('${targetRelay.id}', ${item.candIdx}, ${isVoteMode})"`;
                 const actionBadgeHtml = isDraftItem
-                    ? `<span class="draft-badge" style="color:var(--warning-orange); background:rgba(255,165,0,0.12); border:1px solid rgba(255,165,0,0.35); padding:2px 7px; border-radius:999px; font-size:0.72rem; font-weight:700; flex-shrink:0; margin-left:8px;">연재중</span>`
-                    : `<span style="color:var(--primary-cyan); font-size:0.75rem; flex-shrink:0; margin-left:8px;">${isVoteMode ? '열람·투표 ➔' : '보기 ➔'}</span>`;
+                    ? `<span class="draft-badge" style="color:var(--warning-orange); background:rgba(255,165,0,0.12); border:1px solid rgba(255,165,0,0.35); padding:2px 7px; border-radius:999px; font-size:0.72rem; font-weight:700; flex-shrink:0; margin-left:8px;">${t('js_status_ongoing')}</span>`
+                    : `<span style="color:var(--primary-cyan); font-size:0.75rem; flex-shrink:0; margin-left:8px;">${isVoteMode ? t('btn_read_vote_arrow') : t('btn_view_arrow')}</span>`;
 
                 candHtml += `
                     <div class="chapter-list-item" ${clickAttr} style="padding: 10px 12px; margin-bottom: 6px; font-size: 0.82rem;">
                         <div style="flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
-                            <b style="color:var(--primary-cyan);">${displayTitle}</b> <span style="color:var(--text-sub);">| 작가: ${item.author}</span>
+                            <b style="color:var(--primary-cyan);">${displayTitle}</b> <span style="color:var(--text-sub);">| ${t('js_writer_short', { author: item.author })}</span>
                         </div>
                         ${actionBadgeHtml}
                     </div>
@@ -10431,7 +10478,7 @@ function renderAdminContentList() {
             });
             candidatePreviewContainer.innerHTML = candHtml;
         } else {
-            candidatePreviewContainer.innerHTML = `<div style="font-size:0.80rem; color:var(--text-sub); background:rgba(255,255,255,0.03); padding:10px; border-radius:8px; text-align:center;">등록된 제 ${targetWritingCh}화 후보작이 없습니다.</div>`;
+            candidatePreviewContainer.innerHTML = `<div style="font-size:0.80rem; color:var(--text-sub); background:rgba(255,255,255,0.03); padding:10px; border-radius:8px; text-align:center;">${t('js_no_candidates_ch', { ch: targetWritingCh })}</div>`;
         }
     }
 
@@ -11063,6 +11110,7 @@ async function executeActualWriterSubmission(relayId, subtitle, content) {
     if (candidates.length >= MAX_RELAY_SLOTS) {
         targetRelay.phase = 'vote';
         targetRelay.voteStartedAt = Date.now();
+        targetRelay.deadlineAt = new Date(targetRelay.voteStartedAt + (3 * 24 * 60 * 60 * 1000)).toISOString();
     } else {
         targetRelay.phase = 'write';
     }
@@ -11928,18 +11976,21 @@ async function submitCreatorContinueChapter() {
         const visibleIdx = visibleCandidates.indexOf(cand);
         const safeAuthor = String(cand.author || '').replace(/'/g, "\'");
 
+        const candTitleText = t('js_cand_num', { num: idx + 1, title: cand.subtitle || cand.title || t('js_untitled') });
+        const candAuthorText = t('js_writer_short', { author: cand.author || t('js_anonymous') });
+
         if (blinded) {
             html += `
                 <div style="background: rgba(239,68,68,0.06); border: 1px solid rgba(239,68,68,0.35); padding: 14px; border-radius: 12px; margin-bottom: 12px; opacity: 0.85;">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-                        <span style="font-weight: 800; color: var(--text-sub);">후보 #${idx + 1} : ${cand.subtitle || cand.title || '무제'}</span>
-                        <span style="font-size: 0.75rem; color: var(--text-sub);">작자: ${cand.author || '익명'}</span>
+                        <span style="font-weight: 800; color: var(--text-sub);">${candTitleText}</span>
+                        <span style="font-size: 0.75rem; color: var(--text-sub);">${candAuthorText}</span>
                     </div>
-                    <p style="font-size: 0.85rem; color: #fca5a5; font-weight: 700; line-height: 1.6; margin-bottom: 10px;">🚫 20회 이상 신고되어 블라인드 된 글입니다</p>
+                    <p style="font-size: 0.85rem; color: #fca5a5; font-weight: 700; line-height: 1.6; margin-bottom: 10px;">${t('js_blinded_post_msg')}</p>
                     <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
-                        <span style="font-size: 0.78rem; color: var(--text-sub);">상금풀 제외 · 환불 처리됨</span>
+                        <span style="font-size: 0.78rem; color: var(--text-sub);">${t('js_excluded_refunded')}</span>
                         <div style="display: flex; gap: 6px;">
-                            <button class="btn btn-primary" style="width: auto; margin: 0; padding: 6px 12px; font-size: 0.78rem; opacity: 0.45; cursor: not-allowed;" disabled>투표하기 비활성화</button>
+                            <button class="btn btn-primary" style="width: auto; margin: 0; padding: 6px 12px; font-size: 0.78rem; opacity: 0.45; cursor: not-allowed;" disabled>${t('btn_vote_disabled')}</button>
                         </div>
                     </div>
                 </div>
@@ -11950,15 +12001,15 @@ async function submitCreatorContinueChapter() {
         html += `
             <div style="background: rgba(255,255,255,0.04); border: 1px solid var(--border-glow); padding: 14px; border-radius: 12px; margin-bottom: 12px;">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-                    <span style="font-weight: 800; color: var(--warning-orange);">후보 #${idx + 1} : ${cand.subtitle || cand.title || '무제'}</span>
-                    <span style="font-size: 0.75rem; color: var(--success-green);">작자: ${cand.author || '익명'}</span>
+                    <span style="font-weight: 800; color: var(--warning-orange);">${candTitleText}</span>
+                    <span style="font-size: 0.75rem; color: var(--success-green);">${candAuthorText}</span>
                 </div>
                 <p style="font-size: 0.85rem; color: var(--text-bright); line-height: 1.6; margin-bottom: 10px; white-space: pre-wrap;">${cand.content}</p>
                 <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
-                    <span style="font-size: 0.78rem; color: var(--primary-cyan);">현재 득표수: ${cand.votes || 0}표</span>
+                    <span style="font-size: 0.78rem; color: var(--primary-cyan);">${t('js_cur_votes', { votes: cand.votes || 0 })}</span>
                     <div style="display: flex; gap: 6px;">
-                        <button class="btn btn-outline" style="width: auto; margin: 0; padding: 6px 10px; font-size: 0.78rem;" onclick="openCandidateDetailReader('${targetRelay.id}', ${visibleIdx}, true)">본문 보기</button>
-                        <button class="btn btn-primary" style="width: auto; margin: 0; padding: 6px 12px; font-size: 0.78rem;" onclick="submitVoteForCandidate('${targetRelay.id}', ${chapterNum}, '${safeAuthor}', ${visibleIdx})">이 후보에 투표하기 🗳️</button>
+                        <button class="btn btn-outline" style="width: auto; margin: 0; padding: 6px 10px; font-size: 0.78rem;" onclick="openCandidateDetailReader('${targetRelay.id}', ${visibleIdx}, true)">${t('btn_view_body')}</button>
+                        <button class="btn btn-primary" style="width: auto; margin: 0; padding: 6px 12px; font-size: 0.78rem;" onclick="submitVoteForCandidate('${targetRelay.id}', ${chapterNum}, '${safeAuthor}', ${visibleIdx})">${t('btn_vote_this_candidate')}</button>
                     </div>
                 </div>
             </div>
