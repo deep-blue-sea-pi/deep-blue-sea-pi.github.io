@@ -5217,6 +5217,53 @@ html, body {
                 text = t('char_unit_label');
             }
 
+            // 5-1. 아카이브 페이지네이션 및 검색 결과 건수 치환 (총 1건 · 1 / 1 페이지 (20개 단위) 등)
+            text = text.replace(/총\s*(\d+)\s*건\s*·\s*(\d+)\s*\/\s*(\d+)\s*페이지\s*\(20개\s*단위\)/g, (_, total, cur, pages) =>
+                t('js_pagination_info', { total, cur, pages })
+            );
+            text = text.replace(/총\s*(\d+)\s*건\s*·\s*(\d+)\s*\/\s*(\d+)\s*페이지/g, (_, total, cur, pages) =>
+                t('js_pagination_info', { total, cur, pages }).replace(/\s*[\(（][^\)）]*20[^\)）]*[\)）]/g, '')
+            );
+
+            // 5-2. 릴레이 후보작 목록 / 참여 중 목록 헤더 치환 (현재 참여 중인 제 2화 목록 (1/10명) 등)
+            text = text.replace(/현재\s*참여\s*중인\s*제\s*(\d+)\s*화\s*목록\s*\((\d+)\s*\/\s*(\d+)\s*명\)/g, (_, ch, cur, max) =>
+                t('js_cand_list_write', { ch, cur, max })
+            );
+            text = text.replace(/제\s*(\d+)\s*화\s*후보작\s*목록\s*\((\d+)\s*개\)/g, (_, ch, count) =>
+                t('js_cand_list_vote', { ch, count })
+            );
+
+            // 5-3. 아카이브/카드 메타 내 '총 N화' 및 단독 'N화' 표기 치환 (총 10화 / 2화)
+            text = text.replace(/총\s*(\d+)\s*화/g, (_, ch) => t('archive_total_ch', { ch }));
+            if (/^\d+\s*화$/.test(text)) {
+                const m = text.match(/^(\d+)\s*화$/);
+                if (m) text = t('relay_ch_label', { ch: m[1] });
+            }
+
+            // 5-4. 분량 구분(단편/장편) 및 상태/버튼 라벨 보조 치환
+            if (text === '단편') text = t('length_short');
+            else if (text === '장편') text = t('length_long');
+            else if (text === '연재중') text = t('js_status_ongoing');
+            else if (text === '완결' || text === '완결됨') text = t('js_status_completed');
+            else if (text === '집필 중') text = t('js_writing_in_progress');
+            else if (text === '준비중') text = t('js_preparing');
+            else if (text === '무제') text = t('js_untitled');
+            else if (text === '무제 소제목') text = t('js_untitled_sub');
+            else if (text === '제목 없음') text = t('js_no_title');
+            else if (text === '익명') text = t('js_anonymous');
+            else if (text === '보기 ➔') text = t('btn_view_arrow');
+            else if (text === '열람·투표 ➔') text = t('btn_read_vote_arrow');
+            else if (text === '본문 보기 ➔') text = t('btn_view_body_arrow');
+            else if (text === '본문 보기') text = t('btn_view_body');
+
+            // 5-5. 잔여 숫자+단위 조합 보조 치환 (N명, N개, N건, N권, N편, N부, N일 N시간 N분 남음)
+            text = text.replace(/^(\d+)\s*일\s*(\d+)\s*시간\s*(\d+)\s*분\s*남음$/, (_, d, h, m) => t('js_time_left', { d, h, m }));
+            text = text.replace(/^(\d+)\s*\/\s*(\d+)\s*참여중$/, (_, cur, max) => t('relay_participants_status', { cur, max }));
+            text = text.replace(/^구독\s*(\d+)\s*명$/, (_, count) => t('archive_subscribers', { count }));
+            text = text.replace(/^후보\s*(\d+)\s*개$/, (_, count) => t('relay_candidates_count', { count }));
+            text = text.replace(/^(\d+)\s*건\s*진행\s*중$/, (_, count) => t('count_in_progress', { count }));
+            text = text.replace(/^현재\s*(\d+)\s*건\s*연재\s*중$/, (_, count) => t('count_serializing', { count }));
+
             // 6. 글종류(Format) 및 하위 장르(Sub-Genre) 치환 (Scenario/Script -> Scenario 통일 포함)
             text = text.replace(/Scenario\s*\/\s*Script/gi, 'Scenario');
             const exactFmt = translateFormatLabel(text);
@@ -5228,6 +5275,9 @@ html, body {
             if (/[·|/]/.test(text)) {
                 text = text.split(/(\s*[·|/]\s*)/).map(part => {
                     if (/^\s*[·|/]\s*$/.test(part)) return part;
+                    const trimmedPart = part.trim();
+                    if (trimmedPart === '단편') return t('length_short');
+                    if (trimmedPart === '장편') return t('length_long');
                     const f = translateFormatLabel(part);
                     if (f !== part) return f;
                     const g = translateGenreLabel(part);
