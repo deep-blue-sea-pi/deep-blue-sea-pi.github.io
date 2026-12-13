@@ -885,6 +885,9 @@ html, body {
 }
         
     </style>
+    <meta http-equiv="X-Content-Type-Options" content="nosniff">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob:; script-src 'self' 'unsafe-inline' https://sdk.minepi.com; style-src 'self' 'unsafe-inline' https:; img-src 'self' https: data: blob:; connect-src 'self' https: wss:; frame-src 'self' https:;">
 </head>
 
 <body class="landing-mode">  
@@ -1058,7 +1061,47 @@ html, body {
                     </select>
                 </div>
 
-                <div id="relay-card-container" class="board-list-container"></div>
+                <div id="relay-card-container" class="board-list-container">
+                <div class="relay-list-row-v2" onclick="handleListCardClick('card_1796748854216')">
+                    <div class="relay-list-left">
+                        <div class="relay-list-line1">
+                            <span class="relay-list-nation">KR</span>
+                            <span class="relay-list-title">무제 테스트</span>
+                        </div>
+                        <div class="relay-list-line2">
+                            <span style="color: var(--primary-cyan); font-weight: 700;">2화</span>
+                            <span>·</span>
+                            <span style="color: var(--success-green); font-weight: 700;">1/10 참여중</span>
+                            <span>·</span>
+                            <span style="color: var(--warning-orange);">⏳ 00일 14:26:03</span>
+                        </div>
+                    </div>
+                    <button type="button" class="relay-list-action-box " onclick="event.stopPropagation(); handleListCardClick('card_1796748854216')">
+                        <span class="relay-list-action-main">이어쓰기</span>
+                        <span class="relay-list-action-sub">1.0 Pi</span>
+                    </button>
+                </div>
+            
+                <div class="relay-list-row-v2" onclick="handleListCardClick('card_1796741321359')">
+                    <div class="relay-list-left">
+                        <div class="relay-list-line1">
+                            <span class="relay-list-nation">KR</span>
+                            <span class="relay-list-title">임시저장 테스트</span>
+                        </div>
+                        <div class="relay-list-line2">
+                            <span style="color: var(--primary-cyan); font-weight: 700;">2화</span>
+                            <span>·</span>
+                            <span style="color: var(--success-green); font-weight: 700;">1/10 참여중</span>
+                            <span>·</span>
+                            <span style="color: var(--warning-orange);">⏳ 00일 12:20:30</span>
+                        </div>
+                    </div>
+                    <button type="button" class="relay-list-action-box " onclick="event.stopPropagation(); handleListCardClick('card_1796741321359')">
+                        <span class="relay-list-action-main">이어쓰기</span>
+                        <span class="relay-list-action-sub">1.0 Pi</span>
+                    </button>
+                </div>
+            </div>
             </div>
         </div>
 
@@ -1118,7 +1161,51 @@ html, body {
                     </select>
                 </div>
 
-                <div id="creator-card-container" class="board-list-container"></div>
+                <div id="creator-card-container" class="board-list-container">
+                <div class="creator-list-row-v2" onclick="openCreatorReadModal('테스트 오리지널 (결제검증용)', 3, 'test_creator')">
+                    <div class="creator-list-left">
+                        <div class="creator-list-line1">
+                            <span class="relay-list-nation">KR</span>
+                            <span class="relay-list-title">테스트 오리지널 (결제검증용)</span>
+                        </div>
+                        <div class="creator-list-line2">
+                            <span style="color: var(--primary-cyan); font-weight: 700;">단편</span>
+                            <span>·</span>
+                            <span>소설</span>
+                            <span>·</span>
+                            <span style="color: var(--warning-orange); font-weight: 700;">판타지</span>
+                            <span>·</span>
+                            <span style="color: var(--success-green); font-weight: 700;">3화 연재중</span>
+                            <span>·</span>
+                            <span>작가: test_creator</span>
+                        </div>
+                        
+                    </div>
+                    <span class="board-col-action"><button class="board-mini-btn">작품 보기</button></span>
+                </div>
+            
+                <div class="creator-list-row-v2" onclick="openCreatorReadModal('애국가', 2, 'wnalsdud88')">
+                    <div class="creator-list-left">
+                        <div class="creator-list-line1">
+                            <span class="relay-list-nation">KR</span>
+                            <span class="relay-list-title">애국가</span>
+                        </div>
+                        <div class="creator-list-line2">
+                            <span style="color: var(--primary-cyan); font-weight: 700;">단편</span>
+                            <span>·</span>
+                            <span>시나리오</span>
+                            <span>·</span>
+                            <span style="color: var(--warning-orange); font-weight: 700;">역사</span>
+                            <span>·</span>
+                            <span style="color: var(--success-green); font-weight: 700;">2화 연재중</span>
+                            <span>·</span>
+                            <span>작가: wnalsdud88</span>
+                        </div>
+                        
+                    </div>
+                    <span class="board-col-action"><button class="board-mini-btn">작품 보기</button></span>
+                </div>
+            </div>
             </div>
         </div>
 
@@ -1216,7 +1303,22 @@ html, body {
                     <span id="studioHistoryHeader">📚 내가 참여한 릴레이 및 오리지널 연재 이력 (지분 현황)</span>
                     <span id="studioIntegratedArrow">▼</span>
                 </div>
-                <div class="modal-accordion-body" id="studioIntegratedAccordion"></div>
+                <div class="modal-accordion-body" id="studioIntegratedAccordion">
+                        <div class="modal-sub-item" style="gap: 8px;" onclick="navigateToActivity('relay', 'card_1796748854216')">
+                            <span style="flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">✍️ 무제 테스트 (제 2화 제출 - 지분 지분산정중)</span>
+                            <button type="button" title="삭제" aria-label="이력 항목 삭제" onclick="deleteStudioHistoryItem('relay_card_1796748854216', '무제 테스트', event)" style="background:rgba(248,113,113,0.16); border:1px solid rgba(248,113,113,0.45); color:#fca5a5; width:22px; height:22px; border-radius:50%; font-size:0.74rem; font-weight:800; line-height:1; cursor:pointer; flex-shrink:0; display:inline-flex; align-items:center; justify-content:center;">✕</button>
+                        </div>
+                    
+                        <div class="modal-sub-item" style="gap: 8px;" onclick="navigateToActivity('relay', 'card_1796741321359')">
+                            <span style="flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">✍️ 임시저장 테스트 (제 2화 제출 - 지분 지분산정중)</span>
+                            <button type="button" title="삭제" aria-label="이력 항목 삭제" onclick="deleteStudioHistoryItem('relay_card_1796741321359', '임시저장 테스트', event)" style="background:rgba(248,113,113,0.16); border:1px solid rgba(248,113,113,0.45); color:#fca5a5; width:22px; height:22px; border-radius:50%; font-size:0.74rem; font-weight:800; line-height:1; cursor:pointer; flex-shrink:0; display:inline-flex; align-items:center; justify-content:center;">✕</button>
+                        </div>
+                    
+                        <div class="modal-sub-item" style="gap: 8px;" onclick="navigateToActivity('creator', 'c_1796478242440')">
+                            <span style="flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">🟢 애국가 (연재중 (2화) - 지분 95%)</span>
+                            <button type="button" title="삭제" aria-label="이력 항목 삭제" onclick="deleteStudioHistoryItem('creator_c_1796478242440', '애국가', event)" style="background:rgba(248,113,113,0.16); border:1px solid rgba(248,113,113,0.45); color:#fca5a5; width:22px; height:22px; border-radius:50%; font-size:0.74rem; font-weight:800; line-height:1; cursor:pointer; flex-shrink:0; display:inline-flex; align-items:center; justify-content:center;">✕</button>
+                        </div>
+                    </div>
 
                 <div class="modal-accordion-header" onclick="toggleModalAccordion('studioDraftAccordion')">
                     <span id="studioDraftHeader">📝 임시 저장된 글 (0건)</span>
@@ -1363,7 +1465,7 @@ html, body {
                 <button class="close-btn" onclick="closeModal('chapterCommentModal')">×</button>
             </div>
             <div style="font-size: 0.78rem; color: var(--warning-orange); background: rgba(251,191,36,0.12); padding: 8px 12px; border-radius: 8px; margin-bottom: 12px; line-height: 1.5;">
-                ℹ️ <b>ⓒ</b> 표기된 아이디는 해당 회차를 집필한 원작 작가(Creator)입니다.
+                ℹ️ <b> 표기된 아이디는 해당 회차를 집필한 원작 작가(Creator)입니다.</b> 표기된 아이디는 해당 회차를 집필한 원작 작가(Creator)입니다.
             </div>
             <div class="form-group">
                 <textarea class="form-control" id="inputCommentText" maxlength="500" style="min-height: 70px;" oninput="updateCharCounterUI(this, 'comment-char-count', 0, 500, 'btn-submit-comment')" placeholder="작품 감상이나 소통 메시지를 남겨주세요 (최대 500자)..."></textarea>
@@ -1737,9 +1839,7 @@ html, body {
             
             <!-- 3. 하단 액션 버튼 영역 (이어쓰기 참가하기 1.0 PI / 투표 버튼 동적 생성) -->
             <div class="button-group" style="flex-direction: column;" id="integratedButtonContainer"></div>
-            <button type="button" class="btn btn-outline" style="border-color: var(--success-green); color: var(--success-green); margin-top: 8px;" onclick="openActiveRelayCommentRoom()">
-                💬 작품 댓글 소통방 입장하기
-            </button>
+            <button type="button" class="btn btn-outline" style="border-color: var(--success-green); color: var(--success-green); margin-top: 8px;" onclick="openActiveRelayCommentRoom()">💬 작품 댓글 소통방 입장하기</button>
 
             <!-- 3-1. 슬롯 확보 시 바로 열리는 작성 창 -->
             <div id="integratedInlineEditor" style="display: none; margin-top: 10px; padding-top: 12px; border-top: 1px solid rgba(56,189,248,0.22);">
@@ -1793,9 +1893,7 @@ html, body {
             </div>
             <div id="creatorChapterListContainer"></div>
             
-            <button type="button" class="btn btn-outline" style="border-color: var(--success-green); color: var(--success-green); margin-top: 12px;" onclick="openActiveCreatorCommentRoom()">
-                💬 작품 댓글 소통방 입장하기
-            </button>
+            <button type="button" class="btn btn-outline" style="border-color: var(--success-green); color: var(--success-green); margin-top: 12px;" onclick="openActiveCreatorCommentRoom()">💬 작품 댓글 소통방 입장하기</button>
             <button class="btn btn-primary" id="btnContinueCreatorWrite" style="margin-top: 10px; background: var(--success-green); color: #020916; display: none;" onclick="openCreatorContinueWriteModal()">✍️ 다음 회차 연재하기</button>
             
             <button class="btn btn-outline" style="margin-top: 8px;" onclick="closeModal('creatorReadModal')">닫기</button>
@@ -1834,9 +1932,7 @@ html, body {
                 <span class="guide-text">최소 1,000자 ~ 최대 4,000자 (실질 내용 기준)</span>
                 <span class="byte-status" id="creator-continue-byte">0 / 4,000자 (최소 1,000자)</span>
             </div>
-            <div id="creatorContinueRuleNotice" style="font-size: 0.75rem; color: var(--text-sub); background: rgba(56, 189, 248, 0.08); border: 1px solid rgba(56, 189, 248, 0.25); border-radius: 8px; padding: 8px 10px; margin-top: 8px; line-height: 1.5;">
-                ℹ️ <b>연재 안내:</b> 누적 <b>신고 20회</b> 도달 시 자동으로 가리기(블라인드) 처리됩니다.
-            </div>
+            <div id="creatorContinueRuleNotice" style="font-size: 0.75rem; color: var(--text-sub); background: rgba(56, 189, 248, 0.08); border: 1px solid rgba(56, 189, 248, 0.25); border-radius: 8px; padding: 8px 10px; margin-top: 8px; line-height: 1.5;">ℹ️ <b>연재 안내:</b> 누적 <b>신고 20회</b> 도달 시 자동으로 가리기(블라인드) 처리됩니다.</div>
         </div>
         <button class="btn btn-primary" id="btn-submit-creator-continue" disabled="" onclick="submitCreatorContinueChapter()">🚀 다음 회차 연재 등록하기 (무료연재)</button>
     </div>
@@ -1877,6 +1973,20 @@ html, body {
             PAYMENT_MEMO_MAX: 100
         };
         const MIN_STORY_CHARS = CONTENT_LIMITS.STORY_BODY_MIN;
+
+        function escapeHtml(unsafe) {
+            if (unsafe === null || unsafe === undefined) return '';
+            return String(unsafe)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+        function escapeAttr(unsafe) {
+            return escapeHtml(unsafe).replace(/`/g, '&#96;');
+        }
+
         const MAX_STORY_CHARS = CONTENT_LIMITS.STORY_BODY_MAX;
 
         // 공백 도배 방지: 연속 3개 이상 공백/줄바꿈을 축약하고 앞뒤 공백 제거 후 실질 길이 측정
@@ -12114,7 +12224,7 @@ function rateArchiveBook(score) {
             }
             commentListContainer.innerHTML = list.map(c => `
                 <div class="comment-item">
-                    <div class="comment-author"><span>${c.author}</span><span>${c.date || ''}</span></div>
+                    <div class="comment-author"><span>${escapeHtml(c.author)}</span><span>${escapeHtml(c.date || '')}</span></div>
                     <div>${c.text}</div>
                 </div>
             `).join('');
@@ -12174,7 +12284,10 @@ function rateArchiveBook(score) {
             alert(t("alert_comment_posted"));
         }
 
-    </script>
+    
+
+</script>
+
 
 
 </body></html>
