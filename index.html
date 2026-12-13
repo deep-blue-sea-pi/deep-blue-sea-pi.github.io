@@ -661,8 +661,8 @@ div[id$="-card-container"] p {
         gap: 4px;
     }
     .archive-list-row-v2 .board-mini-btn {
-        padding: 4px 8px;
-        font-size: 0.7rem;
+        padding: 5px 8px;
+        font-size: 0.68rem;
         white-space: nowrap;
     }
 }
@@ -2326,7 +2326,6 @@ html, body {
                 modal_prev_desc: '현재 진행 중인 챕터 직전까지 채택되어 연재된 누적 본문입니다.',
                 modal_cand_reader_title: '후보작 본문 읽기',
                 modal_comment_title: '💬 작품 댓글 소통방',
-                comment_creator_note: 'ℹ️ ⓒ 표기된 아이디는 해당 회차를 집필한 원작 작가(Creator)입니다.',
                 comment_placeholder: '작품 감상이나 소통 메시지를 남겨주세요 (최대 500자)...',
                 comment_guide_500: '최대 500자 (공백만 입력 불가)',
                 comment_submit_btn: '댓글 남기기',
@@ -2823,7 +2822,6 @@ html, body {
                 modal_prev_desc: 'Accumulated chapters adopted up to the current round.',
                 modal_cand_reader_title: 'Read Candidate Entry',
                 modal_comment_title: '💬 Story Comment Room',
-                comment_creator_note: 'ℹ️ ⓒ indicates the original creator of that chapter.',
                 comment_placeholder: 'Leave your thoughts or message (max 500 chars)...',
                 comment_guide_500: 'Max 500 chars (whitespace only not allowed)',
                 comment_submit_btn: 'Post Comment',
@@ -3320,7 +3318,6 @@ html, body {
                 modal_prev_desc: '截至当前回合前已采纳连载的累计正文。',
                 modal_cand_reader_title: '阅读候选作品正文',
                 modal_comment_title: '💬 作品评论交流室',
-                comment_creator_note: 'ℹ️ 标注 ⓒ 的账号为该章节的原作者 (Creator)。',
                 comment_placeholder: '请留下您的读后感或交流留言（最多500字）...',
                 comment_guide_500: '最多500字（不可仅输入空格）',
                 comment_submit_btn: '发表评论',
@@ -3817,7 +3814,6 @@ html, body {
                 modal_prev_desc: 'Kumpulan bab terpilih hingga babak saat ini.',
                 modal_cand_reader_title: 'Baca Isi Karya Kandidat',
                 modal_comment_title: '💬 Ruang Komentar Karya',
-                comment_creator_note: 'ℹ️ ⓒ menunjukkan penulis asli (Creator) dari bab tersebut.',
                 comment_placeholder: 'Tinggalkan kesan atau pesan Anda (maks 500 karakter)...',
                 comment_guide_500: 'Maks 500 karakter (tidak boleh spasi saja)',
                 comment_submit_btn: 'Kirim Komentar',
@@ -4314,7 +4310,6 @@ html, body {
                 modal_prev_desc: 'Capítulos acumulados hasta la ronda actual.',
                 modal_cand_reader_title: 'Leer obra candidata',
                 modal_comment_title: '💬 Sala de comentarios',
-                comment_creator_note: 'ℹ️ ⓒ indica el autor original (Creator) de ese capítulo.',
                 comment_placeholder: 'Deja tu comentario o mensaje (máx. 500 caracteres)...',
                 comment_guide_500: 'Máx. 500 caracteres (sin solo espacios)',
                 comment_submit_btn: 'Publicar comentario',
@@ -4811,7 +4806,6 @@ html, body {
                 modal_prev_desc: 'Nội dung các chương đã được chọn tính đến hiện tại.',
                 modal_cand_reader_title: 'Đọc nội dung bài dự thi',
                 modal_comment_title: '💬 Phòng bình luận tác phẩm',
-                comment_creator_note: 'ℹ️ ⓒ biểu thị tác giả gốc (Creator) của chương đó.',
                 comment_placeholder: 'Để lại cảm nhận hoặc bình luận (tối đa 500 ký tự)...',
                 comment_guide_500: 'Tối đa 500 ký tự (không chỉ nhập khoảng trắng)',
                 comment_submit_btn: 'Gửi bình luận',
@@ -5219,11 +5213,12 @@ html, body {
             // 2. 아카이브 완결도서 접두사 치환 ([완결 도서] / [완결도서])
             text = text.replace(/^\[완결\s*도서\]\s*(.*)$/, (_, rest) => t('js_completed_book_title', { title: rest }).trim());
 
-            // 3. 회차 집필 중 대기 문구 및 회차 표기 치환 (4화 집필 중... / 제 1화 / 제1화)
-            if (/^\d+\s*화\s*집필\s*중\s*\.{0,3}$/.test(text)) {
-                const m = text.match(/^(\d+)\s*화/);
+            // 3. 회차 집필 중 대기 문구 및 회차 표기 치환 (4화 집필중... / 4화 집필 중... / 제 1화 / 제1화)
+            if (/^(?:⏳\s*)?\d+\s*화\s*집필\s*중\s*(?:\.{0,3}|…)?$/.test(text)) {
+                const m = text.match(/(\d+)\s*화/);
                 if (m) return leading + t('js_ch_writing_wait', { ch: m[1] }) + trailing;
             }
+            text = text.replace(/(?:⏳\s*)?(\d+)\s*화\s*집필\s*중\s*(?:\.{0,3}|…)?/g, (_, ch) => t('js_ch_writing_wait', { ch }));
             text = text.replace(/제\s*(\d+)\s*화/g, (_, ch) => t('js_ch_num', { ch }));
 
             // 4. 작가 표기 치환 (작가 : 홍길동 / 작가: 홍길동 / 단독 '작가')
@@ -5270,23 +5265,28 @@ html, body {
                 if (m) text = t('relay_ch_label', { ch: m[1] });
             }
 
-            // 5-3b. 스튜디오/이력 상태 문구 치환 ('제 N화 우승', '제 N화 제출', '지분산정중', '우승', '지분', '제출')
-            // 작가가 직접 작성한 제목은 건드리지 않고, 시스템 상태/지분 표기만 치환합니다.
+            // 5-3b. 스튜디오/이력 상태 문구 치환 ('제 N화 우승', '제 N화 제출', 'N화 연재중', '지분산정중', '우승', '지분', '제출', '연재중')
+            // "지분 지분산정중" 중복 표기 방지: 앞쪽 중복 '지분 ' 접두사를 제거하고 단일 번역 문구로 치환합니다.
+            text = text.replace(/지분\s+지분\s*산정\s*중/g, () => t('js_share_pending'));
+            text = text.replace(/지분\s*산정\s*중/g, () => t('js_share_pending'));
+            text = text.replace(/지분\s+(?=Share Pending|份额计算中|Saham Dihitung|Participación pendiente|Đang tính cổ phần|지분산정중)/g, '');
+
             text = text.replace(/제\s*(\d+)\s*화\s*우승/g, (_, ch) => t('js_ch_win_fmt', { ch }));
             text = text.replace(/제\s*(\d+)\s*화\s*제출/g, (_, ch) => t('js_ch_submit_fmt', { ch }));
-            text = text.replace(/지분\s*산정\s*중/g, () => t('js_share_pending'));
-            text = text.replace(/지분산정중/g, () => t('js_share_pending'));
+            text = text.replace(/(\d+)\s*화\s*연재\s*중/g, (_, ch) => t('creator_state_short_ongoing', { ch }));
+
             if (text === '우승') text = t('js_win_label');
             else if (text === '지분') text = t('js_share_label');
             else if (text === '제출') text = t('js_submit_label');
+            else if (text === '연재중' || text === '연재 중') text = t('js_status_ongoing');
 
-            // 괄호 안 또는 상태 꼬리표 내 단독 '우승', '지분', '제출' 토큰 치환
-            text = text.replace(/(\([^)]*)\b우승\b([^)]*\))/g, (_, pre, post) => `${pre}${t('js_win_label')}${post}`);
-            text = text.replace(/(\([^)]*)\b제출\b([^)]*\))/g, (_, pre, post) => `${pre}${t('js_submit_label')}${post}`);
-            text = text.replace(/(\([^)]*)\b지분\b([^)]*\))/g, (_, pre, post) => `${pre}${t('js_share_label')}${post}`);
-            text = text.replace(/(\s-\s*)지분(\s*[+\-\d%])/g, (_, sep, rest) => `${sep}${t('js_share_label')}${rest}`);
-            text = text.replace(/(\s-\s*)지분(\s*\))/g, (_, sep, rest) => `${sep}${t('js_share_label')}${rest}`);
-            text = text.replace(/\b지분\s*(?=산정중|Share Pending|份额计算中|Saham Dihitung|Participación pendiente|Đang tính cổ phần)/g, () => `${t('js_share_label')} `);
+            // 단독 또는 구분자/괄호/회차 조합으로 나타나는 '우승', '제출', '연재중', '지분' 치환 (\b는 한글에서 동작하지 않으므로 경계 패턴 사용)
+            const koBoundaryStart = '(^|[\\s(\\[{\\<|·•:/\\-])';
+            const koBoundaryEnd = '(?=$|[\\s)\\]}\\>|·•:,\\./\\-])';
+            text = text.replace(new RegExp(`${koBoundaryStart}우승${koBoundaryEnd}`, 'g'), (_, pre) => `${pre}${t('js_win_label')}`);
+            text = text.replace(new RegExp(`${koBoundaryStart}제출${koBoundaryEnd}`, 'g'), (_, pre) => `${pre}${t('js_submit_label')}`);
+            text = text.replace(new RegExp(`${koBoundaryStart}연재\s*중${koBoundaryEnd}`, 'g'), (_, pre) => `${pre}${t('js_status_ongoing')}`);
+            text = text.replace(new RegExp(`${koBoundaryStart}지분(?=$|[\\s)\\]}\\>|·•:,\\./\\-+\\-\\d%])`, 'g'), (_, pre) => `${pre}${t('js_share_label')}`);
 
             // 5-4. 분량 구분(단편/장편) 및 상태/버튼 라벨 보조 치환
             if (text === '단편') text = t('length_short');
@@ -5354,16 +5354,6 @@ html, body {
                     const parent = node.parentElement;
                     if (!parent) return NodeFilter.FILTER_REJECT;
                     if (parent.closest('script,style,textarea,input,select option,[contenteditable="true"],.notranslate,.reader-body')) return NodeFilter.FILTER_REJECT;
-                    if (parent.tagName === 'B' || parent.tagName === 'STRONG') {
-                        const pParent = parent.parentElement;
-                        if (pParent && pParent.childNodes.length === 3 && pParent.childNodes[1] === parent) {
-                            const combined = Array.from(pParent.childNodes).map(n => n.textContent || '').join('').trim();
-                            const htmlCombined = `${pParent.childNodes[0].textContent || ''}<b>${parent.textContent || ''}</b>${pParent.childNodes[2].textContent || ''}`.trim();
-                            if (combined === 'ℹ️ ⓒ 표기된 아이디는 해당 회차를 집필한 원작 작가(Creator)입니다.' || htmlCombined === I18N.ko.comment_creator_note) {
-                                return NodeFilter.FILTER_ACCEPT;
-                            }
-                        }
-                    }
                     const saved = i18nOriginalTextByNode.get(node);
                     const original = (saved && node.nodeValue === saved.translated) ? saved.original : node.nodeValue;
                     const normalized = original.trim();
@@ -5372,6 +5362,8 @@ html, body {
                     if (selectedUserLang && selectedUserLang !== 'ko') {
                         const dynamicResult = translateDynamicTextString(original);
                         if (dynamicResult !== original) return NodeFilter.FILTER_ACCEPT;
+                    } else if (/지분\s+지분\s*산정\s*중/.test(original)) {
+                        return NodeFilter.FILTER_ACCEPT;
                     }
                     return NodeFilter.FILTER_REJECT;
                 }
@@ -5386,28 +5378,6 @@ html, body {
                 const normalized = original.trim();
                 const key = sourceToKey.get(normalized);
                 let translated;
-                const pEl = node.parentElement;
-                const pGrand = pEl && (pEl.tagName === 'B' || pEl.tagName === 'STRONG') ? pEl.parentElement : null;
-                if (pGrand && pGrand.childNodes.length === 3 && pGrand.childNodes[1] === pEl) {
-                    const combined = Array.from(pGrand.childNodes).map(n => n.textContent || '').join('').trim();
-                    if (combined === 'ℹ️ ⓒ 표기된 아이디는 해당 회차를 집필한 원작 작가(Creator)입니다.') {
-                        const fullTranslated = t('comment_creator_note').replace(/<[^>]+>/g, '');
-                        if (node === pGrand.childNodes[0]) {
-                            const idx = fullTranslated.indexOf('ⓒ');
-                            translated = idx >= 0 ? fullTranslated.slice(0, idx) : fullTranslated;
-                        } else if (node === pEl) {
-                            translated = 'ⓒ';
-                        } else {
-                            const idx = fullTranslated.indexOf('ⓒ');
-                            translated = idx >= 0 ? fullTranslated.slice(idx + 1) : '';
-                        }
-                        if (translated !== node.nodeValue) {
-                            i18nOriginalTextByNode.set(node, { original, translated });
-                            node.nodeValue = translated;
-                        }
-                        return;
-                    }
-                }
                 if (key) {
                     translated = leading + t(key) + trailing;
                 } else {
@@ -5805,9 +5775,6 @@ html, body {
 
             setTxt('#commentModalTitle', 'modal_comment_title');
             setTxt('#btn-submit-comment', 'comment_submit_btn');
-            document.querySelectorAll('#commentModal .comment-creator-note, #chapterCommentModal .comment-creator-note, [data-i18n="comment_creator_note"]').forEach(el => {
-                el.innerHTML = t('comment_creator_note');
-            });
 
             setTxt('#aboutModal .modal-title', 'modal_about_title');
             setHtml('#aboutModal .modal-content > div:nth-child(2)', `<b>${t('about_vision_heading')}</b><br>${t('about_vision_body')}`);
@@ -8998,7 +8965,7 @@ function renderArchiveList(page) {
                         </div>
                     </div>
                     <span class="board-col-action" style="display:flex; flex-direction:column; align-items:center; gap:4px;">
-                        <button type="button" class="board-mini-btn" onclick="event.stopPropagation(); openArchiveItemById('${item.id}')">${t('archive_btn_read')}</button>
+                        <button type="button" class="board-mini-btn" onclick="event.stopPropagation(); openArchiveItemById('${item.id}')">${t('archive_btn_read_price', { price: bookPrice.toFixed(1) })}</button>
                         ${completedDateStr ? `<span style="font-size:0.7rem; color:var(--text-sub); white-space:nowrap;">${completedDateStr}</span>` : ''}
                     </span>
                 </div>
@@ -9064,8 +9031,11 @@ function renderArchiveList(page) {
         function getArchiveBookPrice(item) {
             if (!item) return 0.5;
             const totalCh = Number(item.totalCh) || (Array.isArray(item.chapters) ? item.chapters.length : 1);
-            const metaText = `${item.format || ''} ${item.length || ''}`;
-            const isLong = Boolean(item.isLong) || totalCh >= 11 || metaText.includes('장편') || metaText.includes('10+');
+            const metaText = `${item.format || ''} ${item.length || ''}`.toLowerCase();
+            if (item.isLong === false && totalCh < 11 && !metaText.includes('장편') && !metaText.includes('10+') && !metaText.includes('11+') && !metaText.includes('long')) {
+                return 0.5;
+            }
+            const isLong = Boolean(item.isLong) || totalCh >= 11 || metaText.includes('장편') || metaText.includes('10+') || metaText.includes('11+') || metaText.includes('long');
             return isLong ? 1.0 : 0.5;
         }
 
