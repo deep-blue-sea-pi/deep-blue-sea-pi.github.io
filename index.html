@@ -1989,29 +1989,7 @@ html, body {
         
         let creatorStudioHistory = [];    // 크리에이터 스튜디오 참여 이력 (빈 배열로 시작
         let alarmList = [];           // 💡 가짜 알림 샘플을 비우고 실시간 알림을 담을 배열
-        let archiveDataList = [
-            {
-                id: 'arc_01',
-                title: '심해의 소용돌이 속에서',
-                type: 'relay',
-                format: '소설',
-                genre: '공상 과학',
-                flag: '🇰🇷',
-                nation: 'KR',
-                totalCh: 8,
-                isLong: false,
-                views: 0,
-                ratingSum: 0,
-                ratingCount: 0,
-                timestamp: Date.now() - 100000000,
-                desc: '심해 10,000m 바닥에서 발견된 정체불명의 외계 구조물과 인류 최초의 교신 기록...',
-                creatorName: 'OceanMaster',
-                chapters: [
-                    { ch: 1, title: '심해의 문이 열리다', author: 'OceanMaster', content: '심해 10,000m 바닥에서 정체불명의 신호가 감지되었다.', comments: [{author: 'OceanMaster ⓒ', text: '첫 화 집필 소감입니다!'}] }
-                ],
-                reviews: []
-            }
-        ];
+        let archiveDataList = [];
 
         let relayMockList = JSON.parse(localStorage.getItem('saved_relay_list')) || [];
         let creatorMockList = JSON.parse(localStorage.getItem('saved_creator_list')) || [];
@@ -5842,7 +5820,16 @@ function getNationCode(selectElementId) {
 
             // 4. 나의 구독 활동에 반영
             if (!userVotedRelays.some(v => v.id === relayId)) {
-                userVotedRelays.push({ id: relayId, title: targetRelay.title, choice: candidate ? candidate.title : '후보작' });
+                const choiceTitle = candidate ? candidate.title : '후보작';
+                userVotedRelays.push({ id: relayId, title: targetRelay.title, choice: choiceTitle });
+                const itemId = `vote:${relayId}`;
+                removeHiddenSubscriptionKeys([itemId, relayId, targetRelay.title]);
+                syncSubscriptionUpsertToServer({
+                    itemId,
+                    title: targetRelay.title,
+                    meta: { category: 'vote', relayId, choice: choiceTitle },
+                    forceUnhide: true
+                });
                 renderAllSubscriptionActivities();
             }
 
@@ -6859,6 +6846,9 @@ function parseArchiveMeta(item) {
 
             loadDraftsFromStorage();
             renderAllSubscriptionActivities();
+            if (typeof fetchSubscriptionsFromServer === 'function') {
+                fetchSubscriptionsFromServer();
+            }
             renderAlarmList();
             fetchRelayList();
             fetchCreatorList();
@@ -6922,6 +6912,9 @@ function parseArchiveMeta(item) {
 
         const drawerUser = document.getElementById('drawerUserName');
         if (drawerUser) drawerUser.innerText = auth.user.username;
+        if (typeof fetchSubscriptionsFromServer === 'function') {
+            fetchSubscriptionsFromServer();
+        }
 
         alert(t('alert_pi_login_ok', { user: auth.user.username }));
         return auth;
@@ -6983,6 +6976,9 @@ function parseArchiveMeta(item) {
     }
     if (modalId === 'creatorStudioModal' && typeof fetchCreatorEarningsFromServer === 'function') {
         fetchCreatorEarningsFromServer();
+    }
+    if (modalId === 'subscriptionActivityModal' && typeof fetchSubscriptionsFromServer === 'function') {
+        fetchSubscriptionsFromServer();
     }
     openModal(modalId);
 }
@@ -7314,6 +7310,160 @@ async function clearAllAlarms() {
             }
         }
 
+        function getHiddenSubscriptionStorageKey(userId) {
+            return `dbs_hidden_subscriptions_${userId || 'guest'}`;
+        }
+
+        function getHiddenSubscriptionKeys(userId) {
+            try {
+                const raw = JSON.parse(localStorage.getItem(getHiddenSubscriptionStorageKey(userId)) || '[]');
+                return new Set(Array.isArray(raw) ? raw.map(v => String(v || '').trim()).filter(Boolean) : []);
+            } catch (_) {
+                return new Set();
+            }
+        }
+
+        function addHiddenSubscriptionKeys(keys = [], userId = currentUserId) {
+            const set = getHiddenSubscriptionKeys(userId);
+            keys.forEach(k => {
+                const clean = String(k || '').trim();
+                if (clean) {
+                    set.add(clean);
+                    if (clean.startsWith('arc_')) set.add(clean.slice(4));
+                    else if (!clean.includes(':')) set.add('arc_' + clean);
+                }
+            });
+            try {
+                localStorage.setItem(getHiddenSubscriptionStorageKey(userId), JSON.stringify(Array.from(set)));
+            } catch (_) {}
+            return set;
+        }
+
+        function removeHiddenSubscriptionKeys(keys = [], userId = currentUserId) {
+            const set = getHiddenSubscriptionKeys(userId);
+            keys.forEach(k => {
+                const clean = String(k || '').trim();
+                if (clean) {
+                    set.delete(clean);
+                    if (clean.startsWith('arc_')) set.delete(clean.slice(4));
+                    else if (!clean.includes(':')) set.delete('arc_' + clean);
+                }
+            });
+            try {
+                localStorage.setItem(getHiddenSubscriptionStorageKey(userId), JSON.stringify(Array.from(set)));
+            } catch (_) {}
+            return set;
+        }
+
+        function isSubscriptionHiddenLocal(keys = [], userId = currentUserId) {
+            const set = getHiddenSubscriptionKeys(userId);
+            return keys.some(k => {
+                const clean = String(k || '').trim();
+                if (!clean) return false;
+                if (set.has(clean)) return true;
+                if (clean.startsWith('arc_') && set.has(clean.slice(4))) return true;
+                if (!clean.includes(':') && set.has('arc_' + clean)) return true;
+                return false;
+            });
+        }
+
+        async function syncSubscriptionUpsertToServer({ itemId, title, meta = {}, forceUnhide = false }) {
+            const cleanUserId = String(currentUserId || '').trim();
+            const cleanItemId = String(itemId || '').trim();
+            if (!cleanUserId || !cleanItemId || typeof BACKEND_URL === 'undefined' || !BACKEND_URL) return;
+            try {
+                const baseUrl = String(BACKEND_URL).replace(/\/+$/, '');
+                await fetch(`${baseUrl}/api/subscriptions`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        userId: cleanUserId,
+                        itemId: cleanItemId,
+                        title: String(title || '').trim(),
+                        meta,
+                        forceUnhide
+                    })
+                });
+            } catch (err) {
+                console.warn('⚠️ 구독 활동 서버 동기화 실패:', err);
+            }
+        }
+
+        async function syncSubscriptionDeleteToServer({ itemId, title = '' }) {
+            const cleanUserId = String(currentUserId || '').trim();
+            const cleanItemId = String(itemId || '').trim();
+            if (!cleanUserId || !cleanItemId || typeof BACKEND_URL === 'undefined' || !BACKEND_URL) return;
+            try {
+                const baseUrl = String(BACKEND_URL).replace(/\/+$/, '');
+                const query = title ? `?title=${encodeURIComponent(title)}` : '';
+                await fetch(`${baseUrl}/api/subscriptions/${encodeURIComponent(cleanUserId)}/${encodeURIComponent(cleanItemId)}${query}`, {
+                    method: 'DELETE'
+                });
+            } catch (err) {
+                console.warn('⚠️ 구독 활동 서버 삭제 동기화 실패:', err);
+            }
+        }
+
+        async function fetchSubscriptionsFromServer() {
+            const cleanUserId = String(currentUserId || '').trim();
+            if (!cleanUserId || typeof BACKEND_URL === 'undefined' || !BACKEND_URL) return;
+            try {
+                const baseUrl = String(BACKEND_URL).replace(/\/+$/, '');
+                const res = await fetch(`${baseUrl}/api/subscriptions/${encodeURIComponent(cleanUserId)}`, {
+                    cache: 'no-store'
+                });
+                const result = await res.json().catch(() => ({}));
+                if (!res.ok || !result.success || !Array.isArray(result.data)) return;
+
+                const hiddenSet = getHiddenSubscriptionKeys(cleanUserId);
+                result.data.forEach(doc => {
+                    const itemId = String(doc.itemId || '').trim();
+                    const title = String(doc.title || '').trim();
+                    const meta = (doc.meta && typeof doc.meta === 'object') ? doc.meta : {};
+                    const category = String(meta.category || '').trim();
+                    if (!itemId) return;
+
+                    if (
+                        hiddenSet.has(itemId) ||
+                        (title && hiddenSet.has(title)) ||
+                        (category && title && hiddenSet.has(`${category}:${title}`))
+                    ) {
+                        return;
+                    }
+
+                    if (category === 'writer' || itemId.startsWith('writer:')) {
+                        const authorName = title || itemId.replace(/^writer:/, '');
+                        if (authorName && !followingWriters.includes(authorName)) {
+                            followingWriters.push(authorName);
+                        }
+                    } else if (category === 'vote' || itemId.startsWith('vote:')) {
+                        const relayId = String(meta.relayId || itemId.replace(/^vote:/, '')).trim();
+                        if (relayId && !userVotedRelays.some(v => v.id === relayId)) {
+                            userVotedRelays.push({
+                                id: relayId,
+                                title: title || relayId,
+                                choice: meta.choice || '후보작'
+                            });
+                        }
+                    } else if (category === 'creator' || itemId.startsWith('creator:')) {
+                        const seriesTitle = title || itemId.replace(/^creator:/, '');
+                        if (seriesTitle && !subscribedCreators.includes(seriesTitle)) {
+                            subscribedCreators.push(seriesTitle);
+                        }
+                    } else {
+                        const archiveId = String(meta.archiveId || itemId).trim();
+                        if (archiveId && !ownedArchives.some(a => a.id === archiveId || (title && a.title === title))) {
+                            ownedArchives.push({ id: archiveId, title: title || archiveId });
+                        }
+                    }
+                });
+
+                renderAllSubscriptionActivities();
+            } catch (err) {
+                console.warn('⚠️ 구독 활동 서버 조회 실패:', err);
+            }
+        }
+
         function deleteSubscriptionActivityItem(category, index, event) {
             if (event) event.stopPropagation();
             const idx = Number(index);
@@ -7335,11 +7485,26 @@ async function clearAllAlarms() {
             if (!confirm(t('confirm_delete_item', { label: targetLabel }))) return;
 
             if (category === 'writer') {
-                followingWriters.splice(idx, 1);
+                const removedWriter = followingWriters.splice(idx, 1)[0];
+                if (removedWriter) {
+                    const itemId = `writer:${removedWriter}`;
+                    addHiddenSubscriptionKeys([itemId, `writer:${removedWriter}`, removedWriter]);
+                    syncSubscriptionDeleteToServer({ itemId, title: removedWriter });
+                }
             } else if (category === 'vote') {
-                userVotedRelays.splice(idx, 1);
+                const removedVote = userVotedRelays.splice(idx, 1)[0];
+                if (removedVote) {
+                    const itemId = `vote:${removedVote.id}`;
+                    addHiddenSubscriptionKeys([itemId, removedVote.id, removedVote.title]);
+                    syncSubscriptionDeleteToServer({ itemId, title: removedVote.title || '' });
+                }
             } else if (category === 'creator') {
-                subscribedCreators.splice(idx, 1);
+                const removedCreator = subscribedCreators.splice(idx, 1)[0];
+                if (removedCreator) {
+                    const itemId = `creator:${removedCreator}`;
+                    addHiddenSubscriptionKeys([itemId, `creator:${removedCreator}`, removedCreator]);
+                    syncSubscriptionDeleteToServer({ itemId, title: removedCreator });
+                }
             } else if (category === 'archive') {
                 const removed = ownedArchives.splice(idx, 1)[0];
                 if (removed) {
@@ -7356,6 +7521,11 @@ async function clearAllAlarms() {
                             localStorage.setItem(storageKey, JSON.stringify(filtered));
                         }
                     } catch (e) {}
+                    const itemId = String(removed.id || removed.title || '').trim();
+                    addHiddenSubscriptionKeys([removed.id, removed.title, itemId]);
+                    if (itemId) {
+                        syncSubscriptionDeleteToServer({ itemId, title: removed.title || '' });
+                    }
                 }
             }
 
@@ -7440,6 +7610,14 @@ async function clearAllAlarms() {
         function toggleFollow(authorName) {
             if (!followingWriters.includes(authorName)) {
                 followingWriters.push(authorName);
+                const itemId = `writer:${authorName}`;
+                removeHiddenSubscriptionKeys([itemId, authorName]);
+                syncSubscriptionUpsertToServer({
+                    itemId,
+                    title: authorName,
+                    meta: { category: 'writer' },
+                    forceUnhide: true
+                });
                 alert(t('alert_followed_writer', { name: authorName }));
             } else {
                 alert(t('alert_already_following'));
@@ -8539,15 +8717,27 @@ function renderArchiveList(page) {
             return `dbs_owned_archives_${userId || 'guest'}`;
         }
 
-        function markArchiveOwnedLocal({ archiveId, title, userId }) {
+        function markArchiveOwnedLocal({ archiveId, title, userId, forceUnhide = false }) {
+            if (forceUnhide) {
+                removeHiddenSubscriptionKeys([archiveId, title], userId);
+            }
+            if (isSubscriptionHiddenLocal([archiveId, title], userId)) {
+                return;
+            }
             const key = getOwnedArchiveStorageKey(userId);
             const list = JSON.parse(localStorage.getItem(key) || '[]');
             if (!list.some(a => a.id === archiveId || (title && a.title === title))) {
                 list.push({ id: archiveId, title: title || '' });
                 localStorage.setItem(key, JSON.stringify(list));
             }
-            if (!ownedArchives.some(a => a.id === archiveId)) {
+            if (!ownedArchives.some(a => a.id === archiveId || (title && a.title === title))) {
                 ownedArchives.push({ id: archiveId, title: title || '' });
+                syncSubscriptionUpsertToServer({
+                    itemId: String(archiveId || title),
+                    title: title || String(archiveId || ''),
+                    meta: { category: 'archive', archiveId: String(archiveId || '') },
+                    forceUnhide
+                });
                 if (typeof renderAllSubscriptionActivities === 'function') {
                     renderAllSubscriptionActivities();
                 }
@@ -8661,7 +8851,7 @@ function renderArchiveList(page) {
                 onPaymentSuccess: async () => {
                     userSpentPi = Number((userSpentPi + finalPrice).toFixed(4));
                     updateWalletDisplay();
-                    markArchiveOwnedLocal({ archiveId: bookId, title: bookTitle, userId: currentUserId });
+                    markArchiveOwnedLocal({ archiveId: bookId, title: bookTitle, userId: currentUserId, forceUnhide: true });
                     item.views = (Number(item.views) || 0) + 1;
                     item.subscribers = (Number(item.subscribers) || item.views || 1);
                     if (typeof renderArchiveList === 'function') renderArchiveList();
@@ -10593,8 +10783,14 @@ async function executeActualWriterSubmission(relayId, subtitle, content) {
             const targetCreator = creatorMockList.find(item => item.title === title);
             const isCompleted = targetCreator ? targetCreator.isCompleted : false;
 
-            if (!isMyWork && !subscribedCreators.includes(title)) {
+            if (!isMyWork && !subscribedCreators.includes(title) && !isSubscriptionHiddenLocal([`creator:${title}`, title])) {
                 subscribedCreators.push(title);
+                syncSubscriptionUpsertToServer({
+                    itemId: `creator:${title}`,
+                    title,
+                    meta: { category: 'creator' },
+                    forceUnhide: false
+                });
                 renderAllSubscriptionActivities();
             }
             
@@ -11115,8 +11311,8 @@ async function submitCreatorContinueChapter() {
             // 1. 데이터 방어 코드
             if (!activeArchiveReaderItem) {
                 activeArchiveReaderItem = archiveDataList[0] || {
-                    title: "심해의 소용돌이 속에서",
-                    chapters: [{ ch: 1, title: '제 1화', author: 'OceanMaster', content: '내용 없음' }]
+                    title: "",
+                    chapters: [{ ch: 1, title: '제 1화', author: '', content: '' }]
                 };
             }
             if (!activeArchiveReaderItem.chapters || activeArchiveReaderItem.chapters.length === 0) {
