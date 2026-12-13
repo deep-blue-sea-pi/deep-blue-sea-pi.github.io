@@ -2844,7 +2844,7 @@ html, body {
                 country_id: '🇮🇩 Indonesian',
                 country_id_short: '🇮🇩 Indonesian',
                 fmt_novel_opt: 'Novel',
-                fmt_scenario_opt: 'Scenario / Script',
+                fmt_scenario_opt: 'Scenario',
                 fmt_essay_opt: 'Essay',
                 genre_hist_opt: 'Historical',
                 genre_myst_opt: 'Mystery',
@@ -2853,7 +2853,7 @@ html, body {
                 genre_rom_opt: 'Romance',
                 genre_drama_opt: 'Drama',
                 fmt_novel: 'Novel',
-                fmt_scenario: 'Scenario / Script',
+                fmt_scenario: 'Scenario',
                 fmt_script: 'Script',
                 fmt_essay: 'Essay',
                 genre_hist: 'Historical',
@@ -5213,8 +5213,20 @@ html, body {
             if (!val) return '';
             const norm = val.toLowerCase();
             if (val === '소설' || norm === 'novel' || norm.startsWith('소설')) return t('fmt_novel');
-            if (val === '시나리오/대본' || norm === 'scenario' || norm === 'scenario / script' || norm.startsWith('시나리오')) return t('fmt_scenario');
-            if (val === '대본' || norm === 'script') return t('fmt_script');
+            if (
+                val === '시나리오/대본' ||
+                val === '시나리오' ||
+                val === '대본' ||
+                val === '스크립트' ||
+                norm === 'scenario' ||
+                norm === 'script' ||
+                norm === 'scenario / script' ||
+                norm === 'scenario/script' ||
+                norm.startsWith('시나리오') ||
+                norm.startsWith('scenario')
+            ) {
+                return t('fmt_scenario');
+            }
             if (val === '에세이' || norm === 'essay' || norm.startsWith('에세이')) return t('fmt_essay');
             return val;
         }
@@ -5309,13 +5321,14 @@ html, body {
                 text = t('char_unit_label');
             }
 
-            // 6. 글종류(Format) 및 하위 장르(Sub-Genre) 치환 (단독 및 구분자 메타 영역)
+            // 6. 글종류(Format) 및 하위 장르(Sub-Genre) 치환 (Scenario/Script -> Scenario 통일 포함)
+            text = text.replace(/Scenario\s*\/\s*Script/gi, 'Scenario');
             const exactFmt = translateFormatLabel(text);
             if (exactFmt !== text) text = exactFmt;
             const exactGenre = translateGenreLabel(text);
             if (exactGenre !== text) text = exactGenre;
 
-            // 메타 구분자(·, |, /, ,)로 결합된 경우 각 토큰별 번역 처리
+            // 메타 구분자(·, |, /)로 결합된 경우 각 토큰별 번역 처리
             if (/[·|/]/.test(text)) {
                 text = text.split(/(\s*[·|/]\s*)/).map(part => {
                     if (/^\s*[·|/]\s*$/.test(part)) return part;
@@ -5798,6 +5811,9 @@ html, body {
 
             setTxt('#commentModalTitle', 'modal_comment_title');
             setTxt('#btn-submit-comment', 'comment_submit_btn');
+            document.querySelectorAll('#commentModal .comment-creator-note, #chapterCommentModal .comment-creator-note, [data-i18n="comment_creator_note"]').forEach(el => {
+                el.innerHTML = t('comment_creator_note');
+            });
 
             setTxt('#aboutModal .modal-title', 'modal_about_title');
             setHtml('#aboutModal .modal-content > div:nth-child(2)', `<b>${t('about_vision_heading')}</b><br>${t('about_vision_body')}`);
@@ -8165,6 +8181,70 @@ async function forceSettleRelayNow(relayId) {
 
     return changed;
 }
+
+function dedupeRelayItems(items = []) {
+    const seenIds = new Set();
+    const result = [];
+
+    for (const item of items) {
+        if (!item) continue;
+        const rawId = item.id ?? item._id ?? item.storyId;
+        const key = rawId !== undefined && rawId !== null ? String(rawId).trim() : '';
+
+        if (key) {
+            if (seenIds.has(key)) continue;
+            seenIds.add(key);
+        }
+        result.push(item);
+    }
+    return result;
+}        
+        
+function getUniqueNormalizedList(rawList = []) {
+    const seenIds = new Set();
+    const cleaned = [];
+
+    for (const item of rawList) {
+        if (!item) continue;
+        const itemId = String(item.id ?? item._id ?? item.storyId ?? '').trim();
+        if (itemId) {
+            if (seenIds.has(itemId)) continue;
+            seenIds.add(itemId);
+        }
+
+        const rawFmt = String(item.format || '').trim();
+        let normalizedFormat = rawFmt;
+
+        if (rawFmt) {
+            if (rawFmt.includes('/')) {
+                normalizedFormat = rawFmt
+                    .split('/')
+                    .map(part => {
+                        const p = part.trim();
+                        if (p === '단편') return typeof t === 'function' ? t('length_short') : p;
+                        if (p === '장편') return typeof t === 'function' ? t('length_long') : p;
+                        return typeof translateFormatLabel === 'function' ? translateFormatLabel(p) : p;
+                    })
+                    .join(' / ');
+            } else {
+                normalizedFormat = typeof translateFormatLabel === 'function'
+                    ? translateFormatLabel(rawFmt)
+                    : rawFmt.replace(/\s*\/\s*Script/gi, '');
+            }
+        } else {
+            const defaultFmt = typeof translateFormatLabel === 'function' ? translateFormatLabel('소설') : '소설';
+            const defaultLen = typeof t === 'function' ? t('length_short') : '단편';
+            normalizedFormat = `${defaultFmt} / ${defaultLen}`;
+        }
+
+        cleaned.push({
+            ...item,
+            format: normalizedFormat
+        });
+    }
+    return cleaned;
+}
+
 function renderRelayListContent() {
     const container = document.getElementById('relay-card-container');
     if (!container) return;
@@ -8187,15 +8267,17 @@ function renderRelayListContent() {
         if (typeof updateRelayHubBadges === 'function') updateRelayHubBadges();
     }
 
-    const filteredRelayList = relayMockList.filter(item => {
-        if (item.isBlind) return false;
-        if (selectedNation !== 'ALL' && normalizeNationCode(item.nation) !== normalizeNationCode(selectedNation)) return false;
-        if (typeof currentRelayHubMode !== 'undefined') {
-            if (currentRelayHubMode === 'write') return item.phase === 'write';
-            if (currentRelayHubMode === 'vote') return item.phase === 'vote';
-        }
-        return true;
-    });
+    const filteredRelayList = getUniqueNormalizedList(
+        relayMockList.filter(item => {
+            if (item.isBlind) return false;
+            if (selectedNation !== 'ALL' && normalizeNationCode(item.nation) !== normalizeNationCode(selectedNation)) return false;
+            if (typeof currentRelayHubMode !== 'undefined') {
+                if (currentRelayHubMode === 'write') return item.phase === 'write';
+                if (currentRelayHubMode === 'vote') return item.phase === 'vote';
+            }
+            return true;
+        })
+    );
 
     if (filteredRelayList.length === 0) {
         container.innerHTML = `<p style="text-align:center; color:var(--text-sub); padding:30px;">${t('empty_relay_list')}</p>`;
@@ -8259,7 +8341,7 @@ function renderRelayListContent() {
                 <div class="card" onclick="handleListCardClick('${item.id}')">
                     <div class="tag-group" style="justify-content: space-between; align-items: center;">
                         <span class="tag tag-relay" style="background:rgba(74,222,128,0.15); color:${isVote ? 'var(--warning-orange)' : 'var(--success-green)'};">👤 ${statusLabel}</span>
-                        <span class="tag tag-meta">${item.format || '소설 / 단편'}</span>
+                        <span class="tag tag-meta">${item.format}</span>
                     </div>
                     <div class="title-with-flag"><span class="flag-badge">${item.nation}</span><h3>${item.title}</h3></div>
                     <p style="font-size: 0.88rem; color: var(--text-sub); margin-bottom: 12px;">"${item.content}"</p>
