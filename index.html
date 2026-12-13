@@ -7424,21 +7424,70 @@ async function clearAllAlarms() {
             }
         }
 
+        let serverHiddenHistoryItems = [];
+
         function getHiddenStudioHistoryStorageKey(userId) {
             return `dbs_hidden_studio_history_${userId || 'guest'}`;
+        }
+
+        function normalizeHiddenHistoryEntries(entries) {
+            if (!Array.isArray(entries)) return [];
+            return entries.map(entry => {
+                if (!entry) return null;
+                if (typeof entry === 'string') {
+                    const trimmed = entry.trim();
+                    return trimmed ? { itemKey: trimmed } : null;
+                }
+                if (typeof entry === 'object') {
+                    return {
+                        itemKey: String(entry.itemKey || entry.key || entry.id || '').trim(),
+                        relayId: String(entry.relayId || entry.creatorId || entry.id || '').trim(),
+                        title: String(entry.title || entry.relayTitle || '').trim(),
+                        ch: Number(entry.ch || entry.chapter || 0) || 0
+                    };
+                }
+                return null;
+            }).filter(Boolean);
+        }
+
+        function setServerHiddenHistoryItems(items, userId) {
+            const normalized = normalizeHiddenHistoryEntries(items);
+            serverHiddenHistoryItems = normalized;
+            const key = getHiddenStudioHistoryStorageKey(userId !== undefined ? userId : currentUserId);
+            const set = getHiddenStudioHistoryKeys(userId);
+            normalized.forEach(h => {
+                if (h.itemKey) set.add(h.itemKey);
+                if (h.relayId) {
+                    set.add(h.relayId);
+                    set.add(`relay_${h.relayId}`);
+                    set.add(`creator_${h.relayId}`);
+                }
+            });
+            try {
+                localStorage.setItem(key, JSON.stringify([...set]));
+            } catch (e) {}
         }
 
         function getHiddenStudioHistoryKeys(userId) {
             const key = getHiddenStudioHistoryStorageKey(userId !== undefined ? userId : currentUserId);
             try {
                 const raw = JSON.parse(localStorage.getItem(key) || '[]');
-                return new Set(Array.isArray(raw) ? raw.map(v => String(v)) : []);
+                const set = new Set(Array.isArray(raw) ? raw.map(v => String(v)) : []);
+                (serverHiddenHistoryItems || []).forEach(h => {
+                    if (h.itemKey) set.add(h.itemKey);
+                    if (h.relayId) {
+                        set.add(h.relayId);
+                        set.add(`relay_${h.relayId}`);
+                        set.add(`creator_${h.relayId}`);
+                    }
+                });
+                return set;
             } catch (e) {
                 return new Set();
             }
         }
 
-        function addHiddenStudioHistoryKey(entryKey, userId) {
+        function addHiddenStudioHistoryKey(entryKey, userId, extraMeta = {}) {
             if (!entryKey) return;
             const key = getHiddenStudioHistoryStorageKey(userId !== undefined ? userId : currentUserId);
             const set = getHiddenStudioHistoryKeys(userId);
@@ -7446,28 +7495,107 @@ async function clearAllAlarms() {
             try {
                 localStorage.setItem(key, JSON.stringify([...set]));
             } catch (e) {}
+
+            const candidateMeta = {
+                itemKey: String(entryKey).trim(),
+                relayId: String(extraMeta.relayId || extraMeta.creatorId || '').trim(),
+                title: String(extraMeta.title || extraMeta.relayTitle || '').trim(),
+                ch: Number(extraMeta.ch || extraMeta.chapter || 0) || 0
+            };
+            if (!serverHiddenHistoryItems.some(h => h.itemKey && h.itemKey === candidateMeta.itemKey)) {
+                serverHiddenHistoryItems.push(candidateMeta);
+            }
         }
 
         function getStudioHistoryEntryKey(item) {
             if (!item || typeof item !== 'object') return '';
-            const base = `${item.type || 'relay'}_${item.id || ''}`;
+            if (item.itemKey) return String(item.itemKey);
+            const base = `${item.type || 'relay'}_${item.id || item.relayId || item.creatorId || ''}`;
             return item.ch ? `${base}_${item.ch}` : base;
         }
 
         function isStudioHistoryEntryHidden(item, hiddenSet) {
-            if (!item || !hiddenSet || hiddenSet.size === 0) return false;
-            const baseKey = `${item.type || 'relay'}_${item.id || ''}`;
+            if (!item) return false;
+            const set = hiddenSet || getHiddenStudioHistoryKeys(currentUserId);
+            const baseKey = `${item.type || 'relay'}_${item.id || item.relayId || item.creatorId || ''}`;
             const fullKey = getStudioHistoryEntryKey(item);
-            return hiddenSet.has(baseKey) || (fullKey && hiddenSet.has(fullKey));
+            const rawId = String(item.id || item.relayId || item.creatorId || '').trim();
+            const title = String(item.title || item.relayTitle || '').trim();
+
+            if (set && set.size > 0) {
+                if (set.has(baseKey) || (fullKey && set.has(fullKey)) || (rawId && set.has(rawId))) {
+                    return true;
+                }
+            }
+
+            return (serverHiddenHistoryItems || []).some(h => {
+                if (!h) return false;
+                if (h.itemKey && (h.itemKey === fullKey || h.itemKey === baseKey || h.itemKey === rawId)) return true;
+                if (h.relayId && rawId && h.relayId === rawId) {
+                    if (h.ch && item.ch) return Number(h.ch) === Number(item.ch);
+                    return true;
+                }
+                if (h.title && title && h.title === title) {
+                    if (h.ch && item.ch) return Number(h.ch) === Number(item.ch);
+                    return true;
+                }
+                return false;
+            });
         }
 
-        function deleteStudioHistoryItem(entryKey, titleText, event) {
+        async function hideStudioHistoryItemOnServer(entryKey, titleText, extraMeta = {}) {
+            const baseUrl = (typeof BACKEND_URL !== 'undefined' && BACKEND_URL)
+                ? BACKEND_URL
+                : 'https://deep-blue-server.onrender.com';
+            const author = String(currentUserId || 'wnalsdud88').trim();
+            const rawId = String(extraMeta.relayId || extraMeta.creatorId || '').trim()
+                || String(entryKey).replace(/^(relay_|creator_)/, '');
+            const payload = {
+                author,
+                username: author,
+                itemKey: String(entryKey),
+                relayId: rawId,
+                creatorId: rawId,
+                title: String(extraMeta.title || titleText || '').trim(),
+                ch: Number(extraMeta.ch || 0) || undefined
+            };
+            const res = await fetch(`${baseUrl}/api/creator/history/hide`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok || (data && data.success === false)) {
+                throw new Error(data?.message || data?.error || `HTTP ${res.status}`);
+            }
+            if (Array.isArray(data.hiddenHistoryItems)) {
+                setServerHiddenHistoryItems(data.hiddenHistoryItems, author);
+            }
+            return data;
+        }
+
+        async function deleteStudioHistoryItem(entryKey, titleText, event) {
             if (event) event.stopPropagation();
             if (!entryKey) return;
             const label = titleText || '해당 연재 이력';
             if (!confirm(t('confirm_delete_item', { label }))) return;
 
-            addHiddenStudioHistoryKey(entryKey, currentUserId);
+            const matchedItem = Array.isArray(creatorStudioHistory)
+                ? creatorStudioHistory.find(item => {
+                    const baseKey = `${item.type || 'relay'}_${item.id || ''}`;
+                    const fullKey = getStudioHistoryEntryKey(item);
+                    return baseKey === entryKey || fullKey === entryKey;
+                })
+                : null;
+
+            const extraMeta = {
+                relayId: matchedItem?.id || '',
+                creatorId: matchedItem?.id || '',
+                title: titleText || matchedItem?.title || '',
+                ch: matchedItem?.ch || 0
+            };
+
+            addHiddenStudioHistoryKey(entryKey, currentUserId, extraMeta);
 
             if (Array.isArray(creatorStudioHistory)) {
                 creatorStudioHistory = creatorStudioHistory.filter(item => {
@@ -7478,6 +7606,12 @@ async function clearAllAlarms() {
             }
 
             renderStudioHistoryList();
+
+            try {
+                await hideStudioHistoryItemOnServer(entryKey, titleText, extraMeta);
+            } catch (err) {
+                console.warn('⚠️ /api/creator/history/hide 동기화 실패(로컬 숨김 유지):', err);
+            }
         }
 
         function buildStudioHistoryDeleteBtn(entryKey, titleText) {
@@ -8044,8 +8178,22 @@ async function fetchCreatorEarningsFromServer() {
             creatorClaimablePi = Math.max(0, Number(data.claimablePi) || 0);
             syncRewardedEarningsState(creatorClaimablePi);
             updateWalletDisplay();
+
+            const rawHiddenList = Array.isArray(data.hiddenHistoryItems)
+                ? data.hiddenHistoryItems
+                : (Array.isArray(data.hidden_history_items) ? data.hidden_history_items : null);
+            if (rawHiddenList) {
+                setServerHiddenHistoryItems(rawHiddenList, currentUserId);
+            }
+
+            const hiddenKeys = getHiddenStudioHistoryKeys(currentUserId);
+            if (Array.isArray(creatorStudioHistory)) {
+                creatorStudioHistory = creatorStudioHistory.filter(
+                    item => !isStudioHistoryEntryHidden(item, hiddenKeys)
+                );
+            }
+
             if (Array.isArray(data.history)) {
-                const hiddenKeys = getHiddenStudioHistoryKeys(currentUserId);
                 data.history.filter(h => h.type === 'relay_win').forEach(h => {
                     const entryCandidate = {
                         id: h.relayId || '',
