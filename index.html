@@ -1425,7 +1425,13 @@ html, body {
                         💡 출금 시 파이 네트워크 전송 수수료 0.01 PI가 차감되며, 마스터 관리자(wnalsdud88) 지갑으로 A2U 전송됩니다.
                     </div>
                     <button type="button" class="btn btn-primary" id="btnClaimPlatformEarnings" style="margin: 0; padding: 9px; font-size: 0.82rem;" onclick="claimPlatformEarnings()">🏦 플랫폼 수익 지갑으로 출금하기 (Claim)</button>
-                    <div id="adminPlatformHistoryList" style="margin-top: 10px; max-height: 120px; overflow-y: auto; font-size: 0.76rem; color: var(--text-sub);"></div>
+                    <div class="modal-accordion-header" style="margin-top: 10px; margin-bottom: 6px; padding: 9px 12px; font-size: 0.8rem;" onclick="toggleModalAccordion('adminPlatformHistoryAccordion')">
+                        <span id="adminPlatformHistoryHeader">📜 플랫폼 수익 적립/출금 내역 (0건)</span>
+                        <span id="adminPlatformHistoryArrow">▼</span>
+                    </div>
+                    <div class="modal-accordion-body" id="adminPlatformHistoryAccordion" style="margin-bottom: 0;">
+                        <div id="adminPlatformHistoryList" style="padding: 4px 10px; font-size: 0.76rem; color: var(--text-sub);"></div>
+                    </div>
                 </div>
 
                 <div class="form-group">
@@ -2495,6 +2501,7 @@ html, body {
                 js_no_prev_confirmed: '아직 확정된 이전 회차 내용이 없습니다.',
                 js_no_prev_written: '아직 작성된 이전 회차 내용이 없습니다.',
                 js_platform_hist_empty: '• 아직 플랫폼 수익 적립/출금 내역이 없습니다.',
+                admin_platform_hist_header: '📜 플랫폼 수익 적립/출금 내역 ({count}건)',
                 js_blinded_badge: '🚫 블라인드 ({count}회)',
                 js_report_count: '신고 {count}회',
                 js_blinded_tag: '[블라인드됨]',
@@ -2995,6 +3002,7 @@ html, body {
                 js_no_prev_confirmed: 'No confirmed previous chapters yet.',
                 js_no_prev_written: 'No previous chapters written yet.',
                 js_platform_hist_empty: '• No platform revenue or withdrawal history yet.',
+                admin_platform_hist_header: '📜 Platform Revenue & Withdrawal History ({count})',
                 js_blinded_badge: '🚫 Blinded ({count})',
                 js_report_count: '{count} Reports',
                 js_blinded_tag: '[Blinded]',
@@ -3495,6 +3503,7 @@ html, body {
                 js_no_prev_confirmed: '暂无已确定的前序章节内容。',
                 js_no_prev_written: '暂无已撰写的前序章节内容。',
                 js_platform_hist_empty: '• 暂无平台收益累计/提现记录。',
+                admin_platform_hist_header: '📜 平台收益累计/提现记录 ({count}条)',
                 js_blinded_badge: '🚫 已屏蔽 ({count}次)',
                 js_report_count: '举报 {count}次',
                 js_blinded_tag: '[已屏蔽]',
@@ -3995,6 +4004,7 @@ html, body {
                 js_no_prev_confirmed: 'Belum ada isi bab sebelumnya yang ditetapkan.',
                 js_no_prev_written: 'Belum ada isi bab sebelumnya yang ditulis.',
                 js_platform_hist_empty: '• Belum ada riwayat pendapatan/penarikan platform.',
+                admin_platform_hist_header: '📜 Riwayat Pendapatan & Penarikan Platform ({count})',
                 js_blinded_badge: '🚫 Diblokir ({count}x)',
                 js_report_count: '{count} Laporan',
                 js_blinded_tag: '[Diblokir]',
@@ -4495,6 +4505,7 @@ html, body {
                 js_no_prev_confirmed: 'Aún no hay capítulos anteriores confirmados.',
                 js_no_prev_written: 'Aún no hay capítulos anteriores escritos.',
                 js_platform_hist_empty: '• Aún no hay historial de ingresos o retiros.',
+                admin_platform_hist_header: '📜 Historial de ingresos y retiros ({count})',
                 js_blinded_badge: '🚫 Oculto ({count})',
                 js_report_count: '{count} Reportes',
                 js_blinded_tag: '[Oculto]',
@@ -4995,6 +5006,7 @@ html, body {
                 js_no_prev_confirmed: 'Chưa có nội dung chương trước được xác nhận.',
                 js_no_prev_written: 'Chưa có nội dung chương trước được viết.',
                 js_platform_hist_empty: '• Chưa có lịch sử doanh thu/rút tiền nền tảng.',
+                admin_platform_hist_header: '📜 Lịch sử doanh thu & rút tiền nền tảng ({count})',
                 js_blinded_badge: '🚫 Đã ẩn ({count} lần)',
                 js_report_count: '{count} Báo cáo',
                 js_blinded_tag: '[Đã ẩn]',
@@ -5808,6 +5820,12 @@ html, body {
 
             setTxt('#adminDashboardModal .modal-title', 'modal_admin_title');
             setTxt('#btnClaimPlatformEarnings', 'admin_claim_platform_btn');
+            const platHistHdr = document.getElementById('adminPlatformHistoryHeader');
+            if (platHistHdr) {
+                const m = platHistHdr.textContent.match(/\((\d+)[^)]*\)/);
+                const cnt = m ? Number(m[1]) : 0;
+                platHistHdr.innerHTML = t('admin_platform_hist_header', { count: cnt });
+            }
             setTxt('#adminDashboardModal button[onclick="addSubAdmin()"]', 'admin_grant_btn');
             setTxt('#btnAdminFilterReported', 'admin_filter_reported');
             setTxt('#btnAdminFilterBlind', 'admin_filter_blind');
@@ -9526,22 +9544,62 @@ function applyBlindToLocalContent(contentId, parentId = null, targetCh = null, s
                 if (earnedEl) earnedEl.innerText = `${Number(data.totalEarnedPi || 0).toFixed(4)} PI`;
                 if (withdrawnEl) withdrawnEl.innerText = `${Number(data.totalWithdrawnPi || 0).toFixed(4)} PI`;
 
+                const fullHistory = Array.isArray(data.history) ? [...data.history].reverse() : [];
+                const histHeaderEl = document.getElementById('adminPlatformHistoryHeader');
+                if (histHeaderEl) {
+                    histHeaderEl.innerHTML = t('admin_platform_hist_header', { count: fullHistory.length });
+                }
+
                 if (histEl) {
-                    const list = Array.isArray(data.history) ? [...data.history].reverse().slice(0, 10) : [];
-                    if (list.length === 0) {
-                        histEl.innerHTML = `<div style="padding: 4px 0; color: var(--text-sub);">• 아직 플랫폼 수익 적립/출금 내역이 없습니다.</div>`;
+                    if (fullHistory.length === 0) {
+                        histEl.innerHTML = `<div style="padding: 6px 0; color: var(--text-sub);">${t('js_platform_hist_empty')}</div>`;
                     } else {
-                        histEl.innerHTML = list.map(h => {
+                        histEl.innerHTML = fullHistory.map(h => {
                             const isClaim = h.type === 'platform_claim';
+                            const titleSafe = escapeHtml(h.seriesTitle || '오리지널');
                             const label = isClaim
                                 ? `📤 플랫폼 수익 출금 (실수령 ${Number(h.netAmount || 0).toFixed(4)} PI)`
-                                : `💰 ${h.seriesTitle || '오리지널'} ${h.episodeNumber || ''}화 수수료 (+${Number(h.amount || 0).toFixed(4)} PI)`;
-                            return `<div style="padding: 4px 0; border-bottom: 1px solid rgba(255,255,255,0.06);">${label}</div>`;
+                                : `💰 ${titleSafe} ${h.episodeNumber || ''}화 수수료 (+${Number(h.amount || 0).toFixed(4)} PI)`;
+                            const itemId = String(h._id || '').trim();
+                            const safeItemId = escapeAttr(itemId);
+                            const deleteBtnHtml = itemId
+                                ? `<button type="button" class="close-btn" style="width: 22px; height: 22px; font-size: 0.78rem; flex-shrink: 0;" title="내역 삭제" onclick="event.stopPropagation(); deletePlatformHistoryItem('${safeItemId}')">×</button>`
+                                : '';
+                            return `<div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,0.06);">
+                                <span style="flex: 1; min-width: 0; word-break: break-word;">${label}</span>
+                                ${deleteBtnHtml}
+                            </div>`;
                         }).join('');
                     }
                 }
             } catch (err) {
                 console.warn('⚠️ 플랫폼 수익 조회 통신 오류:', err);
+            }
+        }
+
+        async function deletePlatformHistoryItem(historyId) {
+            if (currentUserId !== 'wnalsdud88') return;
+            const cleanId = String(historyId || '').trim();
+            if (!cleanId) return;
+
+            const baseUrl = (typeof BACKEND_URL !== 'undefined' && BACKEND_URL)
+                ? BACKEND_URL
+                : 'https://deep-blue-server.onrender.com';
+
+            try {
+                const res = await fetch(`${baseUrl}/api/admin/platform-earnings/history/${encodeURIComponent(cleanId)}?author=${encodeURIComponent(currentUserId)}`, {
+                    method: 'DELETE',
+                    headers: { 'x-author': currentUserId }
+                });
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok || !data.success) {
+                    alert(data.message || '내역 삭제에 실패했습니다.');
+                    return;
+                }
+                await fetchPlatformEarningsFromServer();
+            } catch (err) {
+                console.error('❌ 플랫폼 수익 내역 삭제 오류:', err);
+                alert('서버 통신 오류로 내역을 삭제하지 못했습니다.');
             }
         }
 
