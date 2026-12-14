@@ -628,10 +628,41 @@ div[id$="-card-container"] p {
     overflow: hidden;
     text-overflow: ellipsis;
 }
+.list-item-num-top {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.68rem;
+    font-weight: 800;
+    color: var(--text-sub);
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 5px;
+    padding: 1px 5px;
+    line-height: 1.2;
+    flex-shrink: 0;
+}
+.archive-read-btn-2line {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    line-height: 1.2;
+    padding: 5px 10px;
+    text-align: center;
+    white-space: nowrap;
+}
+.archive-read-btn-2line .read-btn-label {
+    font-size: 0.72rem;
+    font-weight: 800;
+}
+.archive-read-btn-2line .read-btn-price {
+    font-size: 0.66rem;
+    font-weight: 700;
+    opacity: 0.92;
+}
 .archive-list-row-v2 .board-col-num {
-    width: auto;
-    min-width: 24px;
-    font-size: 0.75rem;
+    display: none;
 }
 @media (max-width: 480px) {
     #archiveListViewContainer .sort-filter-bar > div {
@@ -703,20 +734,20 @@ html, body {
     inset: 0 !important;
     width: 100vw !important;
     max-width: 100vw !important;
-    padding: 12px !important;
+    padding: 8px 4px !important;
     overflow-x: hidden !important;
     box-sizing: border-box !important;
 }
 
-/* iOS Flexbox 자식이 내부 텍스트 길이만큼 팽창하는 현상 원천 차단 */
+/* iOS Flexbox 자식이 내부 텍스트 길이만큼 팽창하는 현상 원천 차단 + 좌우 여백 1/3 축소 */
 .modal-overlay > .modal-content,
 .modal-content,
 .modal-content.archive-reader-wide {
     min-width: 0 !important;
-    width: calc(100vw - 24px) !important;
-    max-width: 500px !important;
+    width: calc(100vw - 8px) !important;
+    max-width: 592px !important;
     margin: 0 auto !important;
-    padding: 16px 14px !important;
+    padding: 14px 5px !important;
     overflow-x: hidden !important;
     overflow-y: auto !important;
     box-sizing: border-box !important;
@@ -749,12 +780,28 @@ html, body {
     overflow-wrap: anywhere !important;
 }
 
-/* pre-wrap이 필요한 본문 영역만 줄바꿈 유지하면서 가로 넘침 방지 */
+/* pre-wrap이 필요한 본문 영역만 줄바꿈 유지하면서 가로 넘침 방지 + 안쪽 박스 좌우 간격 1/3 축소 */
 .modal-content .reader-body {
     white-space: pre-wrap !important;
     word-break: break-all !important;
     overflow-wrap: anywhere !important;
     width: 100% !important;
+    padding: 14px 6px !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+}
+.modal-content .comment-item,
+.modal-content .chapter-list-item,
+.modal-content .modal-accordion-header,
+.modal-content .modal-sub-item {
+    padding-left: 7px !important;
+    padding-right: 7px !important;
+}
+.modal-content textarea.form-control,
+.modal-content input.form-control,
+.modal-content select.form-control {
+    padding-left: 8px !important;
+    padding-right: 8px !important;
 }
 
 /* 모달 헤더 & 닫기(✕) 버튼 우측 이탈 방지 */
@@ -985,7 +1032,7 @@ html, body {
                         <div style="font-size: 1.15rem; font-weight: 800; color: var(--success-green); margin-bottom: 6px;">오리지널 시리즈</div>
                         <div style="font-size: 0.92rem; color: var(--text-bright); font-weight: 600; margin-bottom: 10px; line-height: 1.5;">📌 한 사람의 작가가 한 스토리의 주인공이 되어<br>끝까지 끌고 가는 나만의 연재 공간</div>
                     </div>
-                    <div style="font-size: 0.85rem; font-weight: 700; color: var(--primary-cyan); text-align: right;">허브 입장 ➔</div>
+                    <div style="font-size: 0.85rem; font-weight: 700; color: var(--primary-cyan); text-align: right;">오리지널 시리즈 허브 입장 ➔</div>
                 </div>
 
                 <div class="landing-action-card" onclick="switchTab('archive')">
@@ -1024,14 +1071,14 @@ html, body {
                 </div>
                 <div class="hub-action-btn-card" onclick="showRelayListView('write')">
                     <div>
-                        <div style="font-size: 0.98rem; font-weight: 800; color: var(--success-green); margin-bottom: 2px;">📖릴레이 참여 가능한 글목록 보기 <br>(<span id="relayWriteCountBadge">2건 진행 중</span>)</div>
+                        <div style="font-size: 0.98rem; font-weight: 800; color: var(--success-green); margin-bottom: 2px;">📖릴레이 참여 가능한 글목록 보기 <br>(<span id="relayWriteCountBadge">0건 진행 중</span>)</div>
                         <div style="font-size: 0.78rem; color: var(--text-sub);">집필 경쟁이 진행 중인 릴레이에 도전하세요.</div>
                     </div>
                     <div style="font-weight: 700; color: var(--success-green);">목록보기 ➔</div>
                 </div>
                 <div class="hub-action-btn-card" onclick="showRelayListView('vote')">
                     <div>
-                        <div style="font-size: 0.98rem; font-weight: 800; color: var(--warning-orange); margin-bottom: 2px;">🗳️릴레이 후보에 투표하기 <br>(<span id="relayVoteCountBadge">0건 진행 중</span>)</div>
+                        <div style="font-size: 0.98rem; font-weight: 800; color: var(--warning-orange); margin-bottom: 2px;">🗳️릴레이 후보에 투표하기 <br>(<span id="relayVoteCountBadge">1건 진행 중</span>)</div>
                         <div style="font-size: 0.78rem; color: var(--text-sub);">독자로 참여하여 마음에 드는 후보작에 투표하세요.</div>
                     </div>
                     <div style="font-weight: 700; color: var(--warning-orange);">투표소 ➔</div>
@@ -1061,47 +1108,7 @@ html, body {
                     </select>
                 </div>
 
-                <div id="relay-card-container" class="board-list-container">
-                <div class="relay-list-row-v2" onclick="handleListCardClick('card_1796748854216')">
-                    <div class="relay-list-left">
-                        <div class="relay-list-line1">
-                            <span class="relay-list-nation">KR</span>
-                            <span class="relay-list-title">무제 테스트</span>
-                        </div>
-                        <div class="relay-list-line2">
-                            <span style="color: var(--primary-cyan); font-weight: 700;">2화</span>
-                            <span>·</span>
-                            <span style="color: var(--success-green); font-weight: 700;">1/10 참여중</span>
-                            <span>·</span>
-                            <span style="color: var(--warning-orange);">⏳ 00일 14:26:03</span>
-                        </div>
-                    </div>
-                    <button type="button" class="relay-list-action-box " onclick="event.stopPropagation(); handleListCardClick('card_1796748854216')">
-                        <span class="relay-list-action-main">이어쓰기</span>
-                        <span class="relay-list-action-sub">1.0 Pi</span>
-                    </button>
-                </div>
-            
-                <div class="relay-list-row-v2" onclick="handleListCardClick('card_1796741321359')">
-                    <div class="relay-list-left">
-                        <div class="relay-list-line1">
-                            <span class="relay-list-nation">KR</span>
-                            <span class="relay-list-title">임시저장 테스트</span>
-                        </div>
-                        <div class="relay-list-line2">
-                            <span style="color: var(--primary-cyan); font-weight: 700;">2화</span>
-                            <span>·</span>
-                            <span style="color: var(--success-green); font-weight: 700;">1/10 참여중</span>
-                            <span>·</span>
-                            <span style="color: var(--warning-orange);">⏳ 00일 12:20:30</span>
-                        </div>
-                    </div>
-                    <button type="button" class="relay-list-action-box " onclick="event.stopPropagation(); handleListCardClick('card_1796741321359')">
-                        <span class="relay-list-action-main">이어쓰기</span>
-                        <span class="relay-list-action-sub">1.0 Pi</span>
-                    </button>
-                </div>
-            </div>
+                <div id="relay-card-container" class="board-list-container"><p style="text-align:center; color:var(--text-sub); padding:30px;">진행 중인 스토리 릴레이가 없습니다.</p></div>
             </div>
         </div>
 
@@ -1165,6 +1172,7 @@ html, body {
                 <div class="creator-list-row-v2" onclick="openCreatorReadModal('테스트 오리지널 (결제검증용)', 3, 'test_creator')">
                     <div class="creator-list-left">
                         <div class="creator-list-line1">
+                            <span class="list-item-num-top">#2</span>
                             <span class="relay-list-nation">KR</span>
                             <span class="relay-list-title">테스트 오리지널 (결제검증용)</span>
                         </div>
@@ -1181,12 +1189,16 @@ html, body {
                         </div>
                         
                     </div>
-                    <span class="board-col-action"><button class="board-mini-btn">작품 보기</button></span>
+                    <span class="board-col-action" style="display: flex; flex-direction: column; gap: 4px; align-items: stretch; flex-shrink: 0;">
+                        <button type="button" class="board-mini-btn" onclick="event.stopPropagation(); openCreatorReadModal('테스트 오리지널 (결제검증용)', 3, 'test_creator')">작품 보기</button>
+                        <button type="button" class="board-mini-btn" style="border-color: var(--success-green); color: var(--success-green); background: rgba(74,222,128,0.12);" onclick="event.stopPropagation(); toggleFollow('test_creator')">+ 팔로우</button>
+                    </span>
                 </div>
             
                 <div class="creator-list-row-v2" onclick="openCreatorReadModal('애국가', 2, 'wnalsdud88')">
                     <div class="creator-list-left">
                         <div class="creator-list-line1">
+                            <span class="list-item-num-top">#1</span>
                             <span class="relay-list-nation">KR</span>
                             <span class="relay-list-title">애국가</span>
                         </div>
@@ -1203,7 +1215,10 @@ html, body {
                         </div>
                         
                     </div>
-                    <span class="board-col-action"><button class="board-mini-btn">작품 보기</button></span>
+                    <span class="board-col-action" style="display: flex; flex-direction: column; gap: 4px; align-items: stretch; flex-shrink: 0;">
+                        <button type="button" class="board-mini-btn" onclick="event.stopPropagation(); openCreatorReadModal('애국가', 2, 'wnalsdud88')">작품 보기</button>
+                        <button type="button" class="board-mini-btn" style="border-color: var(--success-green); color: var(--success-green); background: rgba(74,222,128,0.12);" onclick="event.stopPropagation(); toggleFollow('wnalsdud88')">+ 팔로우</button>
+                    </span>
                 </div>
             </div>
             </div>
@@ -1266,8 +1281,33 @@ html, body {
                     </div>
                 </div>
 
-                <div id="archive-card-container" class="board-list-container"></div>
-                <div id="archive-pagination-container" style="margin-top: 16px;"><div style="display: flex; flex-direction: column; align-items: center; gap: 8px;"><div style="display: flex; justify-content: center; gap: 6px; flex-wrap: wrap;"><button type="button" class="page-btn" style="border-color: var(--primary-cyan) !important; color: #020916 !important; background: var(--primary-cyan) !important; font-weight: 800;" onclick="goToArchivePage(1)">1</button></div><div style="font-size: 0.74rem; color: var(--text-sub);">총 3건 · 1 / 1 페이지 (20개 단위)</div></div></div>
+                <div id="archive-card-container" class="board-list-container">
+                <div class="archive-list-row-v2" data-archive-id="card_1796686226446" onclick="openArchiveItemById('card_1796686226446')">
+                    <div class="creator-list-left">
+                        <div class="creator-list-line1">
+                            <span class="list-item-num-top">#1</span>
+                            <span class="relay-list-nation">KR</span>
+                            <span class="relay-list-title">[테스트] 릴레이 10화 완결 검증 1796686226318</span>
+                        </div>
+                        <div class="creator-list-line2">
+                            <span style="color: var(--primary-cyan); font-weight: 700;">단편</span>
+                            <span>·</span>
+                            <span>소설</span>
+                            <span>·</span>
+                            <span style="color: var(--warning-orange); font-weight: 700;">공상 과학</span>
+                            <span>·</span>
+                            <span style="color: var(--success-green); font-weight: 700;">구독 0명</span>
+                            <span>·</span>
+                            <span style="color: var(--text-bright); font-weight: 600;">총 10화 · wnalsdud88</span>
+                        </div>
+                    </div>
+                    <span class="board-col-action" style="display:flex; flex-direction:column; align-items:center; gap:4px;">
+                        <button type="button" class="board-mini-btn archive-read-btn-2line" onclick="event.stopPropagation(); openArchiveItemById('card_1796686226446')"><span class="read-btn-label">도서 읽기</span><span class="read-btn-price">(0.5 PI)</span></button>
+                        <span style="font-size:0.68rem; color:var(--text-sub); white-space:nowrap;">2026.12.08</span>
+                    </span>
+                </div>
+            </div>
+                <div id="archive-pagination-container" style="margin-top: 16px;"><div style="display: flex; flex-direction: column; align-items: center; gap: 8px;"><div style="display: flex; justify-content: center; gap: 6px; flex-wrap: wrap;"><button type="button" class="page-btn" style="border-color: var(--primary-cyan) !important; color: #020916 !important; background: var(--primary-cyan) !important; font-weight: 800;" onclick="goToArchivePage(1)">1</button></div><div style="font-size: 0.74rem; color: var(--text-sub);">총 1건 · 1 / 1 페이지 (20개 단위)</div></div></div>
                 <div id="archive-bottom-search-container" style="margin-top: 14px; background: rgba(13, 33, 66, 0.85); border: 1px solid var(--border-glow); border-radius: 12px; padding: 12px;">
                     <div style="display: flex; gap: 8px; align-items: center;">
                         <input type="text" class="form-control" id="archiveSearchInput" maxlength="100" placeholder="제목, 작가, 장르 검색 (최대 100자)..." onkeydown="if(event.key==='Enter'){ event.preventDefault(); executeArchiveSearch(); }" style="flex: 1; padding: 9px 12px; font-size: 0.82rem;">
@@ -1304,14 +1344,24 @@ html, body {
                     <span id="studioIntegratedArrow">▼</span>
                 </div>
                 <div class="modal-accordion-body" id="studioIntegratedAccordion">
+                        <div class="modal-sub-item" style="gap: 8px;" onclick="navigateToActivity('relay', 'card_1796686226446')">
+                            <span style="flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">✍️ [테스트] 릴레이 10화 완결 검증 1796686226318 (제 10화 우승 - 지분 +1.0 PI)</span>
+                            <button type="button" title="삭제" aria-label="이력 항목 삭제" onclick="deleteStudioHistoryItem('relay_card_1796686226446', '[테스트] 릴레이 10화 완결 검증 1796686226318', event)" style="background:rgba(248,113,113,0.16); border:1px solid rgba(248,113,113,0.45); color:#fca5a5; width:22px; height:22px; border-radius:50%; font-size:0.74rem; font-weight:800; line-height:1; cursor:pointer; flex-shrink:0; display:inline-flex; align-items:center; justify-content:center;">✕</button>
+                        </div>
+                    
+                        <div class="modal-sub-item" style="gap: 8px;" onclick="navigateToActivity('relay', 'card_1795873154554')">
+                            <span style="flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">✍️ 11/28 테스트글입니다. (제 5화 우승 - 지분 +1.0 PI)</span>
+                            <button type="button" title="삭제" aria-label="이력 항목 삭제" onclick="deleteStudioHistoryItem('relay_card_1795873154554', '11/28 테스트글입니다.', event)" style="background:rgba(248,113,113,0.16); border:1px solid rgba(248,113,113,0.45); color:#fca5a5; width:22px; height:22px; border-radius:50%; font-size:0.74rem; font-weight:800; line-height:1; cursor:pointer; flex-shrink:0; display:inline-flex; align-items:center; justify-content:center;">✕</button>
+                        </div>
+                    
+                        <div class="modal-sub-item" style="gap: 8px;" onclick="navigateToActivity('relay', 'card_1795964445027')">
+                            <span style="flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">✍️ 4인 후보 우승 상금 검증 릴레이 (제 2화 우승 - 지분 +4.0 PI)</span>
+                            <button type="button" title="삭제" aria-label="이력 항목 삭제" onclick="deleteStudioHistoryItem('relay_card_1795964445027', '4인 후보 우승 상금 검증 릴레이', event)" style="background:rgba(248,113,113,0.16); border:1px solid rgba(248,113,113,0.45); color:#fca5a5; width:22px; height:22px; border-radius:50%; font-size:0.74rem; font-weight:800; line-height:1; cursor:pointer; flex-shrink:0; display:inline-flex; align-items:center; justify-content:center;">✕</button>
+                        </div>
+                    
                         <div class="modal-sub-item" style="gap: 8px;" onclick="navigateToActivity('relay', 'card_1796748854216')">
                             <span style="flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">✍️ 무제 테스트 (제 2화 제출 - 지분 지분산정중)</span>
                             <button type="button" title="삭제" aria-label="이력 항목 삭제" onclick="deleteStudioHistoryItem('relay_card_1796748854216', '무제 테스트', event)" style="background:rgba(248,113,113,0.16); border:1px solid rgba(248,113,113,0.45); color:#fca5a5; width:22px; height:22px; border-radius:50%; font-size:0.74rem; font-weight:800; line-height:1; cursor:pointer; flex-shrink:0; display:inline-flex; align-items:center; justify-content:center;">✕</button>
-                        </div>
-                    
-                        <div class="modal-sub-item" style="gap: 8px;" onclick="navigateToActivity('relay', 'card_1796741321359')">
-                            <span style="flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">✍️ 임시저장 테스트 (제 2화 제출 - 지분 지분산정중)</span>
-                            <button type="button" title="삭제" aria-label="이력 항목 삭제" onclick="deleteStudioHistoryItem('relay_card_1796741321359', '임시저장 테스트', event)" style="background:rgba(248,113,113,0.16); border:1px solid rgba(248,113,113,0.45); color:#fca5a5; width:22px; height:22px; border-radius:50%; font-size:0.74rem; font-weight:800; line-height:1; cursor:pointer; flex-shrink:0; display:inline-flex; align-items:center; justify-content:center;">✕</button>
                         </div>
                     
                         <div class="modal-sub-item" style="gap: 8px;" onclick="navigateToActivity('creator', 'c_1796478242440')">
@@ -1344,22 +1394,22 @@ html, body {
                 <div class="modal-accordion-body" id="subWriterAccordion"><div class="modal-sub-item"><span>• 팔로잉 중인 작가가 없습니다.</span></div></div>
 
                 <div class="modal-accordion-header" onclick="toggleModalAccordion('subVoteAccordion')">
-                    <span>🗳️ 투표에 참여중인 글 (0건)</span>
+                    <span>🗳️ 투표에 참여중인 글 (1건)</span>
                     <span id="subVoteArrow">▼</span>
                 </div>
-                <div class="modal-accordion-body" id="subVoteAccordion"><div class="modal-sub-item"><span>• 투표에 참여한 릴레이가 없습니다.</span></div></div>
+                <div class="modal-accordion-body" id="subVoteAccordion"><div class="modal-sub-item" onclick="navigateToActivity('relay', 'card_1796748854216')"><span style="flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">• 무제 테스트 (2화글)</span><button type="button" title="삭제" aria-label="항목 삭제" onclick="deleteSubscriptionActivityItem('vote', 0, event)" style="background:rgba(248,113,113,0.16); border:1px solid rgba(248,113,113,0.45); color:#fca5a5; width:22px; height:22px; border-radius:50%; font-size:0.74rem; font-weight:800; line-height:1; cursor:pointer; flex-shrink:0; display:inline-flex; align-items:center; justify-content:center;">✕</button></div></div>
 
                 <div class="modal-accordion-header" onclick="toggleModalAccordion('subCreatorAccordion')">
-                    <span>📚 구독중인 오리지널 시리즈 (0개)</span>
+                    <span>📚 구독중인 오리지널 시리즈 (1개)</span>
                     <span id="subCreatorArrow">▼</span>
                 </div>
-                <div class="modal-accordion-body" id="subCreatorAccordion"><div class="modal-sub-item"><span>• 구독중인 오리지널 시리즈가 없습니다.</span></div></div>
+                <div class="modal-accordion-body" id="subCreatorAccordion"><div class="modal-sub-item" onclick="navigateToActivity('creator', '테스트 오리지널 (결제검증용)')"><span style="flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">• 테스트 오리지널 (결제검증용) (알림 수신중)</span><button type="button" title="삭제" aria-label="항목 삭제" onclick="deleteSubscriptionActivityItem('creator', 0, event)" style="background:rgba(248,113,113,0.16); border:1px solid rgba(248,113,113,0.45); color:#fca5a5; width:22px; height:22px; border-radius:50%; font-size:0.74rem; font-weight:800; line-height:1; cursor:pointer; flex-shrink:0; display:inline-flex; align-items:center; justify-content:center;">✕</button></div></div>
 
                 <div class="modal-accordion-header" onclick="toggleModalAccordion('subArchiveAccordion')">
-                    <span>🏛️ 소장한 아카이브 도서 (0권)</span>
+                    <span>🏛️ 소장한 아카이브 도서 (2권)</span>
                     <span id="subArchiveArrow">▼</span>
                 </div>
-                <div class="modal-accordion-body" id="subArchiveAccordion"><div class="modal-sub-item"><span>• 소장한 아카이브 도서가 없습니다.</span></div></div>
+                <div class="modal-accordion-body" id="subArchiveAccordion"><div class="modal-sub-item" onclick="navigateToActivity('archive', 'card_1796686226446')"><span style="flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">• [테스트] 릴레이 10화 완결 검증 1796686226318 (영구 소장)</span><button type="button" title="삭제" aria-label="항목 삭제" onclick="deleteSubscriptionActivityItem('archive', 0, event)" style="background:rgba(248,113,113,0.16); border:1px solid rgba(248,113,113,0.45); color:#fca5a5; width:22px; height:22px; border-radius:50%; font-size:0.74rem; font-weight:800; line-height:1; cursor:pointer; flex-shrink:0; display:inline-flex; align-items:center; justify-content:center;">✕</button></div><div class="modal-sub-item" onclick="navigateToActivity('archive', 'arc_c_1796686246733')"><span style="flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">• [테스트] 오리지널 10화 완결 검증 1796686246667 (영구 소장)</span><button type="button" title="삭제" aria-label="항목 삭제" onclick="deleteSubscriptionActivityItem('archive', 1, event)" style="background:rgba(248,113,113,0.16); border:1px solid rgba(248,113,113,0.45); color:#fca5a5; width:22px; height:22px; border-radius:50%; font-size:0.74rem; font-weight:800; line-height:1; cursor:pointer; flex-shrink:0; display:inline-flex; align-items:center; justify-content:center;">✕</button></div></div>
             </div>
             <button class="btn btn-outline" onclick="closeModal('subscriptionActivityModal')">닫기</button>
         </div>
@@ -1463,9 +1513,6 @@ html, body {
             <div class="modal-header">
                 <div class="modal-title" id="commentModalTitle">💬 작품 댓글 소통방</div>
                 <button class="close-btn" onclick="closeModal('chapterCommentModal')">×</button>
-            </div>
-            <div style="font-size: 0.78rem; color: var(--warning-orange); background: rgba(251,191,36,0.12); padding: 8px 12px; border-radius: 8px; margin-bottom: 12px; line-height: 1.5;">
-                ℹ️ <b> 표기된 아이디는 해당 회차를 집필한 원작 작가(Creator)입니다.</b> 표기된 아이디는 해당 회차를 집필한 원작 작가(Creator)입니다.
             </div>
             <div class="form-group">
                 <textarea class="form-control" id="inputCommentText" maxlength="500" style="min-height: 70px;" oninput="updateCharCounterUI(this, 'comment-char-count', 0, 500, 'btn-submit-comment')" placeholder="작품 감상이나 소통 메시지를 남겨주세요 (최대 500자)..."></textarea>
@@ -2135,7 +2182,7 @@ html, body {
                 home_relay_enter: '스토리 릴레이 허브 입장 ➔',
                 home_creator_title: '오리지널 시리즈',
                 home_creator_desc: '📌 한 사람의 작가가 한 스토리의 주인공이 되어<br>끝까지 끌고 가는 나만의 연재 공간',
-                home_creator_enter: '허브 입장 ➔',
+                home_creator_enter: '오리지널 시리즈 허브 입장 ➔',
                 home_archive_title: '블루 아카이브',
                 home_archive_desc: '📌 완결된 명작들을 소장하고 평가하는<br>탈중앙화 디지털 도서관',
                 home_archive_enter: '블루 아카이브 허브 입장 ➔',
@@ -2635,7 +2682,7 @@ html, body {
                 home_relay_enter: 'Enter Story Relay Hub ➔',
                 home_creator_title: 'Original Series',
                 home_creator_desc: '📌 Solo serialization space where one author<br>leads an entire story from start to finish',
-                home_creator_enter: 'Enter Hub ➔',
+                home_creator_enter: 'Enter Original Series Hub ➔',
                 home_archive_title: 'Blue Archive',
                 home_archive_desc: '📌 Decentralized digital library to collect<br>and rate completed masterpieces',
                 home_archive_enter: 'Enter Blue Archive Hub ➔',
@@ -3135,7 +3182,7 @@ html, body {
                 home_relay_enter: '进入故事接龙大厅 ➔',
                 home_creator_title: '原创连载',
                 home_creator_desc: '📌 由一位作者主导故事全程的<br>专属个人连载空间',
-                home_creator_enter: '进入大厅 ➔',
+                home_creator_enter: '进入原创连载大厅 ➔',
                 home_archive_title: '蓝色档案馆',
                 home_archive_desc: '📌 收藏与评价完结佳作的<br>去中心化数字图书馆',
                 home_archive_enter: '进入蓝色档案馆 ➔',
@@ -3635,7 +3682,7 @@ html, body {
                 home_relay_enter: 'Masuk ke Hub Estafet Cerita ➔',
                 home_creator_title: 'Seri Orisinal',
                 home_creator_desc: '📌 Ruang serialisasi mandiri tempat satu penulis<br>memimpin kisahnya dari awal hingga tamat',
-                home_creator_enter: 'Masuk ke Hub ➔',
+                home_creator_enter: 'Masuk ke Hub Seri Orisinal ➔',
                 home_archive_title: 'Arsip Biru',
                 home_archive_desc: '📌 Perpustakaan digital terdesentralisasi untuk mengoleksi<br>dan menilai mahakarya yang telah tamat',
                 home_archive_enter: 'Masuk ke Hub Arsip Biru ➔',
@@ -4135,7 +4182,7 @@ html, body {
                 home_relay_enter: 'Entrar al Hub de Relevo ➔',
                 home_creator_title: 'Series Originales',
                 home_creator_desc: '📌 Espacio de serialización donde un solo autor<br>lidera su propia historia de principio a fin',
-                home_creator_enter: 'Entrar al Hub ➔',
+                home_creator_enter: 'Entrar al Hub de Series Originales ➔',
                 home_archive_title: 'Archivo Azul',
                 home_archive_desc: '📌 Biblioteca digital descentralizada para coleccionar<br>y calificar obras maestras completadas',
                 home_archive_enter: 'Entrar al Archivo Azul ➔',
@@ -4635,7 +4682,7 @@ html, body {
                 home_relay_enter: 'Vào Trung Tâm Tiếp Sức ➔',
                 home_creator_title: 'Series Nguyên Tác',
                 home_creator_desc: '📌 Không gian sáng tác độc lập nơi một tác giả<br>dẫn dắt câu chuyện từ đầu đến cuối',
-                home_creator_enter: 'Vào Trung Tâm ➔',
+                home_creator_enter: 'Vào Trung Tâm Series Nguyên Tác ➔',
                 home_archive_title: 'Thư Viện Xanh',
                 home_archive_desc: '📌 Thư viện số phi tập trung để lưu giữ<br>và đánh giá các kiệt tác đã hoàn thành',
                 home_archive_enter: 'Vào Thư Viện Xanh ➔',
@@ -8656,6 +8703,7 @@ function renderRelayListContent() {
                 <div class="relay-list-row-v2" onclick="handleListCardClick('${item.id}')">
                     <div class="relay-list-left">
                         <div class="relay-list-line1">
+                            <span class="list-item-num-top">#${filteredRelayList.length - filteredRelayList.indexOf(item)}</span>
                             <span class="relay-list-nation">${normalizeNationCode(item.nation)}</span>
                             <span class="relay-list-title">${item.title}</span>
                         </div>
@@ -8820,6 +8868,7 @@ function renderCreatorListViewContent() {
                 <div class="creator-list-row-v2" onclick="openCreatorReadModal('${item.title}', ${item.currentCh}, '${item.author}')">
                     <div class="creator-list-left">
                         <div class="creator-list-line1">
+                            <span class="list-item-num-top">#${filteredList.length - filteredList.indexOf(item)}</span>
                             <span class="relay-list-nation">${normalizeNationCode(item.nation)}</span>
                             <span class="relay-list-title">${item.isCompleted ? `[${t('creator_state_short_completed')}] ` : ''}${item.title}</span>
                         </div>
@@ -8976,11 +9025,10 @@ function renderArchiveList(page) {
         if (isListMode) {
             html += `
                 <div class="archive-list-row-v2" data-archive-id="${item.id}" onclick="openArchiveItemById('${item.id}')">
-                    <span class="board-col-num">${boardNumber}</span>
                     <div class="creator-list-left">
                         <div class="creator-list-line1">
+                            <span class="list-item-num-top">#${boardNumber}</span>
                             <span class="relay-list-nation">${normalizeNationCode(item.nation)}</span>
-                            ${typeBadgeHtml}
                             <span class="relay-list-title">${item.title}</span>
                         </div>
                         <div class="creator-list-line2">
@@ -8996,8 +9044,8 @@ function renderArchiveList(page) {
                         </div>
                     </div>
                     <span class="board-col-action" style="display:flex; flex-direction:column; align-items:center; gap:4px;">
-                        <button type="button" class="board-mini-btn" onclick="event.stopPropagation(); openArchiveItemById('${item.id}')">${t('archive_btn_read_price', { price: bookPrice.toFixed(1) })}</button>
-                        ${completedDateStr ? `<span style="font-size:0.7rem; color:var(--text-sub); white-space:nowrap;">${completedDateStr}</span>` : ''}
+                        <button type="button" class="board-mini-btn archive-read-btn-2line" onclick="event.stopPropagation(); openArchiveItemById('${item.id}')"><span class="read-btn-label">${t('archive_btn_read')}</span><span class="read-btn-price">(${bookPrice.toFixed(1)} PI)</span></button>
+                        ${completedDateStr ? `<span style="font-size:0.68rem; color:var(--text-sub); white-space:nowrap;">${completedDateStr}</span>` : ''}
                     </span>
                 </div>
             `;
@@ -12491,7 +12539,7 @@ function rateArchiveBook(score) {
             }
             commentListContainer.innerHTML = list.map(c => `
                 <div class="comment-item">
-                    <div class="comment-author"><span>${escapeHtml(c.author)}</span><span>${escapeHtml(c.date || '')}</span></div>
+                    <div class="comment-author"><span>${escapeHtml(String(c.author || '').replace(/\s*ⓒ/g, ''))}</span><span>${escapeHtml(c.date || '')}</span></div>
                     <div>${c.text}</div>
                 </div>
             `).join('');
@@ -12518,7 +12566,7 @@ function rateArchiveBook(score) {
             };
 
             const isCreator = Boolean(ctx.creatorAuthor && ctx.creatorAuthor === currentUserId);
-            const authorLabel = isCreator ? `${currentUserId} ⓒ` : currentUserId;
+            const authorLabel = currentUserId;
             const commentObj = {
                 id: 'cmt_' + Date.now(),
                 author: authorLabel,
@@ -12554,6 +12602,7 @@ function rateArchiveBook(score) {
     
 
 </script>
+
 
 
 
