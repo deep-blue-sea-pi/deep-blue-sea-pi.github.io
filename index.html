@@ -1071,7 +1071,7 @@ html, body {
                 </div>
                 <div class="hub-action-btn-card" onclick="showRelayListView('write')">
                     <div>
-                        <div style="font-size: 0.98rem; font-weight: 800; color: var(--success-green); margin-bottom: 2px;">📖릴레이 참여 가능한 글목록 보기 <br>(<span id="relayWriteCountBadge">0건 진행 중</span>)</div>
+                        <div style="font-size: 0.98rem; font-weight: 800; color: var(--success-green); margin-bottom: 2px;">📖릴레이 참여 가능한 글목록 보기 <br>(<span id="relayWriteCountBadge">1건 진행 중</span>)</div>
                         <div style="font-size: 0.78rem; color: var(--text-sub);">집필 경쟁이 진행 중인 릴레이에 도전하세요.</div>
                     </div>
                     <div style="font-weight: 700; color: var(--success-green);">목록보기 ➔</div>
@@ -1108,7 +1108,28 @@ html, body {
                     </select>
                 </div>
 
-                <div id="relay-card-container" class="board-list-container"><p style="text-align:center; color:var(--text-sub); padding:30px;">진행 중인 스토리 릴레이가 없습니다.</p></div>
+                <div id="relay-card-container" class="board-list-container">
+                <div class="relay-list-row-v2" onclick="handleListCardClick('card_1797288641212_0ab95b')">
+                    <div class="relay-list-left">
+                        <div class="relay-list-line1">
+                            <span class="list-item-num-top">#1</span>
+                            <span class="relay-list-nation">KR</span>
+                            <span class="relay-list-title">릴레이개설 테스트(테스트넷)</span>
+                        </div>
+                        <div class="relay-list-line2">
+                            <span style="color: var(--primary-cyan); font-weight: 700;">2화</span>
+                            <span>·</span>
+                            <span style="color: var(--success-green); font-weight: 700;">0/10 참여중</span>
+                            <span>·</span>
+                            <span style="color: var(--warning-orange);">⏳ 04일 17:41:57</span>
+                        </div>
+                    </div>
+                    <button type="button" class="relay-list-action-box " onclick="event.stopPropagation(); handleListCardClick('card_1797288641212_0ab95b')">
+                        <span class="relay-list-action-main">이어쓰기</span>
+                        <span class="relay-list-action-sub">1.0 Pi</span>
+                    </button>
+                </div>
+            </div>
             </div>
         </div>
 
@@ -5314,6 +5335,9 @@ html, body {
             );
             text = text.replace(/제\s*(\d+)\s*화\s*후보작\s*목록\s*\((\d+)\s*개\)/g, (_, ch, count) =>
                 t('js_cand_list_vote', { ch, count })
+            );
+            text = text.replace(/이어쓰기\s*참가하기\s*\(1\.0\s*([A-Za-z]+)\s*·\s*(\d+)\s*\/\s*(\d+)\s*명\)/g, (_, unit, cur, max) =>
+                t('js_join_relay_btn', { unit, cur, max }).replace(/^💳\s*/, '')
             );
 
             // 5-3. 아카이브/카드 메타 내 '총 N화' 및 단독 'N화' 표기 치환 (총 10화 / 2화)
@@ -10596,13 +10620,13 @@ function renderAdminContentList() {
         btnContainer.innerHTML = '';
         if (inlineEditor) inlineEditor.style.display = 'none';
     } else if (alreadySubmittedByMe) {
-        btnContainer.innerHTML = `<button class="btn btn-outline" style="width:100%; margin:0; border-color:var(--success-green); color:var(--success-green);" disabled>✅ 이미 이 회차 후보작을 제출하셨습니다</button>`;
+        btnContainer.innerHTML = `<button class="btn btn-outline" style="width:100%; margin:0; border-color:var(--success-green); color:var(--success-green);" disabled>${t('js_already_submitted_ch')}</button>`;
         if (inlineEditor) inlineEditor.style.display = 'none';
     } else if (slotSecuredByMe) {
         btnContainer.innerHTML = '';
         openInlineWriterWithDraft(targetRelay, targetWritingCh);
     } else {
-        btnContainer.innerHTML = `<button class="btn btn-primary" style="width:100%; margin:0;" onclick="joinRelaySlotWithPayment('${targetRelay.id}')">💳 이어쓰기 참가하기 (1.0 ${CURRENCY_UNIT} · ${currentParticipants}/${maxSlots}명)</button>`;
+        btnContainer.innerHTML = `<button class="btn btn-primary" style="width:100%; margin:0;" onclick="joinRelaySlotWithPayment('${targetRelay.id}')">${t('js_join_relay_btn', { unit: CURRENCY_UNIT, cur: currentParticipants, max: maxSlots })}</button>`;
         if (inlineEditor) inlineEditor.style.display = 'none';
     }
 
@@ -12675,6 +12699,7 @@ function rateArchiveBook(score) {
     
 
 </script>
+
 
 
 
