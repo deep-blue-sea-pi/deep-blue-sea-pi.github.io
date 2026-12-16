@@ -1599,11 +1599,11 @@ html, body {
         <div style="background: rgba(56,189,248,0.06); border:1px solid var(--border-glow); padding: 12px; border-radius: 12px; margin-bottom: 14px;">
             <div class="form-group" style="margin-bottom: 8px;">
                 <input type="text" class="form-control" id="inputFreeTitle" maxlength="150" oninput="updateCharCounterUI(this, 'free-title-count', 0, 150)" placeholder="게시글 제목을 입력하세요 (최대 150자)...">
-                <div class="byte-counter-info"><span class="guide-text">최대 150자 (공백만 입력 불가)</span><span class="byte-status" id="free-title-count">0 / 150자</span></div>
+                <div class="byte-counter-info"><span class="guide-text">최대 150자</span><span class="byte-status" id="free-title-count">0 / 150자</span></div>
             </div>
             <div class="form-group" style="margin-bottom: 8px;">
                 <textarea class="form-control" id="inputFreeContent" maxlength="4000" style="min-height: 90px;" oninput="updateCharCounterUI(this, 'free-content-count', 0, 4000, 'btn-submit-free')" placeholder="내용을 입력하세요 (최대 4,000자)..."></textarea>
-                <div class="byte-counter-info"><span class="guide-text">최대 4,000자 (공백만 입력 불가)</span><span class="byte-status" id="free-content-count">0 / 4,000자</span></div>
+                <div class="byte-counter-info"><span class="guide-text">최대 4,000자</span><span class="byte-status" id="free-content-count">0 / 4,000자</span></div>
             </div>
             <button class="btn btn-primary" id="btn-submit-free" style="margin:0; padding: 8px;" disabled="" onclick="submitFreeBoardPost()">게시글 등록</button>
         </div>
@@ -2094,7 +2094,8 @@ html, body {
             return Array.from(clean).slice(0, CONTENT_LIMITS.PAYMENT_MEMO_MAX).join('');
         }
         const CURRENCY_UNIT = "Pi";
-        const PI_SANDBOX_MODE = true; // 메인넷 전환 시 false로 변경
+        // 파이 브라우저 운영 도메인(deepbluesea6287.pinet.com) 및 배포 도메인에서는 메인넷(false)으로 전환
+        const PI_SANDBOX_MODE = !['deepbluesea6287.pinet.com', 'deep-blue-sea-pi.github.io'].includes(window.location.hostname);
         const BACKEND_URL = "https://deep-blue-server.onrender.com";
 
         try {
@@ -5638,14 +5639,20 @@ html, body {
             }
             if (relayHubCards[1]) {
                 const divs = relayHubCards[1].querySelectorAll('div');
-                const curBadge = document.getElementById('relayWriteCountBadge')?.innerText || '0';
+                const writeCount = Array.isArray(relayMockList) ? relayMockList.filter(i => i && !i.isBlind && i.phase === 'write').length : 0;
+                const curBadge = (Array.isArray(relayMockList) && relayMockList.length > 0)
+                    ? t('count_in_progress', { count: writeCount })
+                    : (document.getElementById('relayWriteCountBadge')?.innerText || '불러오는 중...');
                 if (divs[1]) divs[1].innerHTML = `${t('relay_write_list_btn')} <br>(<span id="relayWriteCountBadge">${curBadge}</span>)`;
                 if (divs[2]) divs[2].innerText = t('relay_write_list_sub');
                 if (divs[3]) divs[3].innerText = t('relay_write_list_go');
             }
             if (relayHubCards[2]) {
                 const divs = relayHubCards[2].querySelectorAll('div');
-                const curBadge = document.getElementById('relayVoteCountBadge')?.innerText || '0';
+                const voteCount = Array.isArray(relayMockList) ? relayMockList.filter(i => i && !i.isBlind && i.phase === 'vote').length : 0;
+                const curBadge = (Array.isArray(relayMockList) && relayMockList.length > 0)
+                    ? t('count_in_progress', { count: voteCount })
+                    : (document.getElementById('relayVoteCountBadge')?.innerText || '불러오는 중...');
                 if (divs[1]) divs[1].innerHTML = `${t('relay_vote_list_btn')} <br>(<span id="relayVoteCountBadge">${curBadge}</span>)`;
                 if (divs[2]) divs[2].innerText = t('relay_vote_list_sub');
                 if (divs[3]) divs[3].innerText = t('relay_vote_list_go');
@@ -6525,7 +6532,7 @@ function startRelayCountdown(elementId, deadlineAt, onExpire) {
         async function fetchRelayList() {
     try {
         const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 3000);
+        const timeoutId = setTimeout(() => controller.abort(), 12000);
 
         const response = await fetch(`${BACKEND_URL}/api/relay/list`, {
             signal: controller.signal
@@ -6669,7 +6676,7 @@ function startRelayCountdown(elementId, deadlineAt, onExpire) {
 async function fetchCreatorList() {
     try {
         const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 5000);
+        const timeoutId = setTimeout(() => controller.abort(), 12000);
         const baseUrl = (typeof BACKEND_URL !== 'undefined' && BACKEND_URL)
             ? BACKEND_URL
             : 'https://deep-blue-server.onrender.com';
@@ -7163,7 +7170,7 @@ function parseArchiveMeta(item) {
         // 기본 생명주기 및 UI 제어 함수군
         // ==========================================
 
-        window.onload = function() {
+        window.onload = async function() {
             try {
                 const savedLang = localStorage.getItem('deep_blue_user_lang');
                 if (savedLang && I18N[savedLang]) {
@@ -7175,16 +7182,25 @@ function parseArchiveMeta(item) {
             applyStaticDomTranslations();
 
             loadDraftsFromStorage();
+            updateRelayHubBadges();
+            updateCreatorHubBadges();
+
+            if (window.Pi && typeof window.Pi.authenticate === 'function') {
+                await initPiAuth({ silent: true });
+            }
+
             renderAllSubscriptionActivities();
             if (typeof fetchSubscriptionsFromServer === 'function') {
                 fetchSubscriptionsFromServer();
             }
             renderAlarmList();
-            fetchRelayList();
-            fetchCreatorList();
-            if (typeof fetchArchiveListFromServer === 'function') {
-                fetchArchiveListFromServer();
-            }
+            await Promise.allSettled([
+                fetchRelayList(),
+                fetchCreatorList(),
+                typeof fetchArchiveListFromServer === 'function' ? fetchArchiveListFromServer() : Promise.resolve()
+            ]);
+            updateRelayHubBadges();
+            updateCreatorHubBadges();
             renderStudioHistoryList();
             updateWalletDisplay();
             if (typeof refreshUnreadAlarmBadge === 'function') {
@@ -7230,7 +7246,8 @@ function parseArchiveMeta(item) {
             return resolvedPiUid;
         }
 
-        async function initPiAuth() {
+        async function initPiAuth(options = {}) {
+         const silent = Boolean(options && options.silent);
          try {
         const auth = await window.Pi.authenticate(['username', 'payments', 'wallet_address'], onIncompletePaymentFound);
         piAccessToken = auth.accessToken;
@@ -7255,12 +7272,17 @@ function parseArchiveMeta(item) {
         if (typeof renderCreatorListViewContent === 'function') renderCreatorListViewContent();
         if (typeof renderArchiveList === 'function') renderArchiveList();
 
-        alert(t('alert_pi_login_ok', { user: currentUserId }));
+        if (!silent) {
+            alert(t('alert_pi_login_ok', { user: currentUserId }));
+        }
         return auth;
     } catch (error) {
         console.error("파이 인증 에러:", error);
-        const detail = error?.message || (typeof error === 'object' ? JSON.stringify(error) : String(error));
-        alert(t('alert_pi_login_fail', { detail }));
+        if (!silent) {
+            const detail = error?.message || (typeof error === 'object' ? JSON.stringify(error) : String(error));
+            alert(t('alert_pi_login_fail', { detail }));
+        }
+        return null;
     }
 }
                
@@ -7539,15 +7561,26 @@ async function clearAllAlarms() {
             if (!entryKey) return;
             const key = getHiddenStudioHistoryStorageKey(userId !== undefined ? userId : currentUserId);
             const set = getHiddenStudioHistoryKeys(userId);
-            set.add(String(entryKey));
+            const cleanKey = String(entryKey).trim();
+            const cleanId = String(extraMeta.relayId || extraMeta.creatorId || '').replace(/^(relay_|creator_)/, '').trim();
+            const cleanTitle = String(extraMeta.title || extraMeta.relayTitle || '').trim();
+            set.add(cleanKey);
+            if (cleanId) {
+                set.add(cleanId);
+                set.add(`relay_${cleanId}`);
+                set.add(`creator_${cleanId}`);
+            }
+            if (cleanTitle) {
+                set.add(`title_${cleanTitle}`);
+            }
             try {
                 localStorage.setItem(key, JSON.stringify([...set]));
             } catch (e) {}
 
             const candidateMeta = {
-                itemKey: String(entryKey).trim(),
-                relayId: String(extraMeta.relayId || extraMeta.creatorId || '').trim(),
-                title: String(extraMeta.title || extraMeta.relayTitle || '').trim(),
+                itemKey: cleanKey,
+                relayId: cleanId,
+                title: cleanTitle,
                 ch: Number(extraMeta.ch || extraMeta.chapter || 0) || 0
             };
             if (!serverHiddenHistoryItems.some(h => h.itemKey && h.itemKey === candidateMeta.itemKey)) {
@@ -7558,35 +7591,36 @@ async function clearAllAlarms() {
         function getStudioHistoryEntryKey(item) {
             if (!item || typeof item !== 'object') return '';
             if (item.itemKey) return String(item.itemKey);
-            const base = `${item.type || 'relay'}_${item.id || item.relayId || item.creatorId || ''}`;
+            const rawId = String(item.id || item.relayId || item.creatorId || '').replace(/^(relay_|creator_)/, '').trim();
+            const base = `${item.type || 'relay'}_${rawId}`;
             return item.ch ? `${base}_${item.ch}` : base;
         }
 
         function isStudioHistoryEntryHidden(item, hiddenSet) {
             if (!item) return false;
             const set = hiddenSet || getHiddenStudioHistoryKeys(currentUserId);
-            const baseKey = `${item.type || 'relay'}_${item.id || item.relayId || item.creatorId || ''}`;
+            const rawId = String(item.id || item.relayId || item.creatorId || '').replace(/^(relay_|creator_)/, '').trim();
+            const baseKey = `${item.type || 'relay'}_${rawId}`;
             const fullKey = getStudioHistoryEntryKey(item);
-            const rawId = String(item.id || item.relayId || item.creatorId || '').trim();
             const title = String(item.title || item.relayTitle || '').trim();
 
             if (set && set.size > 0) {
-                if (set.has(baseKey) || (fullKey && set.has(fullKey)) || (rawId && set.has(rawId))) {
+                if (
+                    set.has(baseKey) ||
+                    (fullKey && set.has(fullKey)) ||
+                    (rawId && (set.has(rawId) || set.has(`relay_${rawId}`) || set.has(`creator_${rawId}`))) ||
+                    (title && set.has(`title_${title}`))
+                ) {
                     return true;
                 }
             }
 
             return (serverHiddenHistoryItems || []).some(h => {
                 if (!h) return false;
+                const hRawId = String(h.relayId || h.itemKey || '').replace(/^(relay_|creator_)/, '').trim();
                 if (h.itemKey && (h.itemKey === fullKey || h.itemKey === baseKey || h.itemKey === rawId)) return true;
-                if (h.relayId && rawId && h.relayId === rawId) {
-                    if (h.ch && item.ch) return Number(h.ch) === Number(item.ch);
-                    return true;
-                }
-                if (h.title && title && h.title === title) {
-                    if (h.ch && item.ch) return Number(h.ch) === Number(item.ch);
-                    return true;
-                }
+                if (hRawId && rawId && hRawId === rawId) return true;
+                if (h.title && title && h.title === title) return true;
                 return false;
             });
         }
