@@ -1121,7 +1121,7 @@ html, body {
                             <span>·</span>
                             <span style="color: var(--success-green); font-weight: 700;">0/10 참여중</span>
                             <span>·</span>
-                            <span style="color: var(--warning-orange);">⏳ 03일 16:00:11</span>
+                            <span style="color: var(--warning-orange);">⏳ 03일 15:29:28</span>
                         </div>
                     </div>
                     <button type="button" class="relay-list-action-box " onclick="event.stopPropagation(); handleListCardClick('card_1797288641212_0ab95b')">
@@ -8342,6 +8342,22 @@ async function forceSettleRelayNow(relayId) {
             if (toggleBtn) toggleBtn.innerText = t('btn_card_view');
         }
         
+        async function syncVisibleRelaySlots() {
+            const v = getRelayViewerIdentity();
+            if (!v.author && !v.piUid) return;
+            const targets = (relayMockList || []).filter(item => item && item.phase !== 'vote').slice(0, 8);
+            if (!targets.length) return;
+            let changed = false;
+            await Promise.all(targets.map(async item => {
+                const activeCh = getRelayActiveChapter(item);
+                const res = await syncRelaySlotStatusWithServer(item, activeCh);
+                if (res && res.success) changed = true;
+            }));
+            if (changed) {
+                renderRelayListContent();
+            }
+        }
+
         function showRelayListView(mode) {
             currentRelayHubMode = mode;
             document.getElementById('relayHubView').style.display = 'none';
@@ -8351,6 +8367,7 @@ async function forceSettleRelayNow(relayId) {
                 : t('relay_header_vote');
             setDefaultListViewMode('relay');
             renderRelayListContent();
+            syncVisibleRelaySlots();
             if (window.relayListTickTimer) clearInterval(window.relayListTickTimer);
             window.relayListTickTimer = setInterval(() => {
                 if (document.getElementById('relayListViewContainer')?.style.display !== 'none') {
@@ -10215,21 +10232,69 @@ function renderAdminContentList() {
             }
         }
 
+        function getRelayViewerIdentity() {
+            return {
+                author: String(currentUserId || '').trim(),
+                piUid: getActivePiUidForRelay()
+            };
+        }
+
+        function matchesRelayViewer(record, viewer = null) {
+            if (!record) return false;
+            const v = viewer || getRelayViewerIdentity();
+            const recAuthor = String(record.author || '').trim();
+            const recPiUid = String(record.piUid || '').trim();
+            const matchAuthor = Boolean(v.author && recAuthor && recAuthor === v.author);
+            const matchPiUid = Boolean(v.piUid && recPiUid && recPiUid === v.piUid);
+            return matchAuthor || matchPiUid;
+        }
+
+        function persistPaidRelaySlotLocal(targetRelay, targetCh, statusJson = null, paymentInfo = null) {
+            if (!targetRelay) return;
+            const chNum = Number(targetCh);
+            const v = getRelayViewerIdentity();
+            const slotOwnerId = v.author || v.piUid;
+            if (!slotOwnerId) return;
+
+            try {
+                if (v.author) {
+                    localStorage.setItem(getRelaySlotKey(targetRelay.id, chNum, v.author), 'true');
+                }
+                if (v.piUid && v.piUid !== v.author) {
+                    localStorage.setItem(getRelaySlotKey(targetRelay.id, chNum, v.piUid), 'true');
+                }
+            } catch (e) {}
+
+            targetRelay.slots = Array.isArray(targetRelay.slots) ? targetRelay.slots : [];
+            const alreadyInSlots = targetRelay.slots.some(s => Number(s.ch) === chNum && matchesRelayViewer(s, v));
+            if (!alreadyInSlots) {
+                targetRelay.slots.push({
+                    ch: chNum,
+                    author: v.author || slotOwnerId,
+                    piUid: v.piUid || '',
+                    paymentId: paymentInfo?.paymentId || statusJson?.slot?.paymentId || '',
+                    txid: paymentInfo?.txid || statusJson?.slot?.txid || '',
+                    status: statusJson?.slot?.status || (paymentInfo ? 'reserved' : 'paid_reserved'),
+                    draftSubtitle: statusJson?.slot?.draftSubtitle || '',
+                    draftContent: statusJson?.slot?.draftContent || ''
+                });
+            }
+        }
+
         async function fetchRelaySlotStatus(relayId, chapter) {
             const cleanRelayId = String(relayId || '').trim();
             const targetCh = Number(chapter) || 2;
-            const activeAuthor = String(currentUserId || '').trim();
-            const activePiUid = getActivePiUidForRelay();
+            const v = getRelayViewerIdentity();
 
-            if (!cleanRelayId || (!activeAuthor && !activePiUid)) {
+            if (!cleanRelayId || (!v.author && !v.piUid)) {
                 return null;
             }
 
             const params = new URLSearchParams({
                 relayId: cleanRelayId,
                 chapter: String(targetCh),
-                author: activeAuthor,
-                piUid: activePiUid
+                author: v.author,
+                piUid: v.piUid
             });
 
             const res = await fetch(`${BACKEND_URL}/api/relay/slot-status?${params.toString()}`);
@@ -10239,26 +10304,77 @@ function renderAdminContentList() {
             return await res.json();
         }
 
+        async function syncRelaySlotStatusWithServer(targetRelay, targetCh) {
+            if (!targetRelay || !targetRelay.id) return null;
+            const chNum = Number(targetCh) || getRelayActiveChapter(targetRelay);
+            const v = getRelayViewerIdentity();
+            if (!v.author && !v.piUid) return null;
+
+            try {
+                const statusJson = await fetchRelaySlotStatus(targetRelay.id, chNum);
+                if (!statusJson || !statusJson.success) return null;
+
+                const maxSlots = Number(targetRelay.maxSlots) || Number(statusJson.maxSlots) || MAX_RELAY_SLOTS;
+                if (typeof statusJson.currentSlots === 'number') {
+                    targetRelay.progress = `${statusJson.currentSlots}/${maxSlots} 참여중`;
+                }
+
+                if (statusJson.slot) {
+                    targetRelay.slots = Array.isArray(targetRelay.slots) ? targetRelay.slots : [];
+                    const existingIdx = targetRelay.slots.findIndex(s =>
+                        Number(s.ch) === chNum && matchesRelayViewer(s, v)
+                    );
+                    const normalizedSlot = {
+                        ...(existingIdx >= 0 ? targetRelay.slots[existingIdx] : {}),
+                        ...statusJson.slot,
+                        ch: Number(statusJson.slot.ch) || chNum,
+                        author: statusJson.slot.author || (existingIdx >= 0 ? targetRelay.slots[existingIdx].author : v.author) || v.piUid,
+                        piUid: statusJson.slot.piUid || (existingIdx >= 0 ? targetRelay.slots[existingIdx].piUid : v.piUid) || ''
+                    };
+                    if (existingIdx >= 0) {
+                        targetRelay.slots[existingIdx] = normalizedSlot;
+                    } else if (statusJson.alreadyPaid || statusJson.slot.status) {
+                        targetRelay.slots.push(normalizedSlot);
+                    }
+                }
+
+                if (statusJson.alreadyPaid) {
+                    persistPaidRelaySlotLocal(targetRelay, chNum, statusJson, null);
+                }
+
+                localStorage.setItem('saved_relay_list', JSON.stringify(relayMockList));
+                return statusJson;
+            } catch (err) {
+                console.warn('슬롯 상태 서버 동기화 보류:', err);
+                return null;
+            }
+        }
+
         function hasReservedRelaySlot(targetRelay, targetCh) {
             if (!targetRelay) return false;
             const chNum = Number(targetCh);
-            const activeAuthor = String(currentUserId || '').trim();
-            const activePiUid = getActivePiUidForRelay();
+            const v = getRelayViewerIdentity();
+            if (!v.author && !v.piUid) return false;
 
-            const localReserved = Boolean(
-                activeAuthor && localStorage.getItem(getRelaySlotKey(targetRelay.id, chNum, activeAuthor))
-            );
+            const keysToCheck = [];
+            if (v.author) keysToCheck.push(getRelaySlotKey(targetRelay.id, chNum, v.author));
+            if (v.piUid) keysToCheck.push(getRelaySlotKey(targetRelay.id, chNum, v.piUid));
+
+            const localReserved = keysToCheck.some(k => {
+                try {
+                    return Boolean(localStorage.getItem(k));
+                } catch (e) {
+                    return false;
+                }
+            });
+
             const serverReserved = Array.isArray(targetRelay.slots) && targetRelay.slots.some(s => {
                 if (Number(s.ch) !== chNum) return false;
-                const matchAuthor = Boolean(activeAuthor && s.author === activeAuthor);
-                const matchUid = Boolean(activePiUid && s.piUid && String(s.piUid).trim() === activePiUid);
-                return matchAuthor || matchUid;
+                return matchesRelayViewer(s, v);
             });
+
             const submittedAlready = (targetRelay.chapters || []).some(
-                c => Number(c.ch) === chNum && !isCandidateBlinded(c) && (
-                    (activeAuthor && c.author === activeAuthor) ||
-                    (activePiUid && c.piUid && String(c.piUid).trim() === activePiUid)
-                )
+                c => Number(c.ch) === chNum && !isCandidateBlinded(c) && matchesRelayViewer(c, v)
             );
             return localReserved || serverReserved || submittedAlready;
         }
@@ -10271,9 +10387,24 @@ function renderAdminContentList() {
 
             editorBox.style.display = 'block';
 
-            const savedDraftRaw = localStorage.getItem(getRelayDraftKey(targetRelay.id, targetCh, currentUserId));
+            const v = getRelayViewerIdentity();
+            const draftKeys = [];
+            if (v.author) draftKeys.push(getRelayDraftKey(targetRelay.id, targetCh, v.author));
+            if (v.piUid && v.piUid !== v.author) draftKeys.push(getRelayDraftKey(targetRelay.id, targetCh, v.piUid));
+
+            let savedDraftRaw = null;
+            for (const dk of draftKeys) {
+                try {
+                    const val = localStorage.getItem(dk);
+                    if (val) {
+                        savedDraftRaw = val;
+                        break;
+                    }
+                } catch (e) {}
+            }
+
             const slotObj = Array.isArray(targetRelay.slots)
-                ? targetRelay.slots.find(s => Number(s.ch) === Number(targetCh) && s.author === currentUserId)
+                ? targetRelay.slots.find(s => Number(s.ch) === Number(targetCh) && matchesRelayViewer(s, v))
                 : null;
 
             if (savedDraftRaw) {
@@ -10303,40 +10434,22 @@ function renderAdminContentList() {
 
             const targetCh = getRelayActiveChapter(targetRelay);
             const maxSlots = Number(targetRelay.maxSlots) || MAX_RELAY_SLOTS;
-            const activePiUid = getActivePiUidForRelay();
+            const v = getRelayViewerIdentity();
+            const activePiUid = v.piUid;
 
-            try {
-                const statusJson = await fetchRelaySlotStatus(relayId, targetCh);
-                if (statusJson && statusJson.success) {
-                    if (typeof statusJson.currentSlots === 'number') {
-                        targetRelay.progress = `${statusJson.currentSlots}/${statusJson.maxSlots || maxSlots} 참여중`;
-                    }
-
-                    if (!statusJson.eligible && statusJson.alreadyPaid) {
-                        localStorage.setItem(getRelaySlotKey(relayId, targetCh, currentUserId), 'true');
-                        targetRelay.slots = targetRelay.slots || [];
-                        if (!targetRelay.slots.some(s => Number(s.ch) === targetCh && s.author === currentUserId)) {
-                            targetRelay.slots.push({
-                                ch: targetCh,
-                                author: currentUserId,
-                                piUid: activePiUid,
-                                status: statusJson.slot?.status || 'paid_reserved'
-                            });
-                        }
-                        localStorage.setItem('saved_relay_list', JSON.stringify(relayMockList));
-                        renderRelayListContent();
-                        handleListCardClick(relayId);
-                        return;
-                    }
-
-                    if (!statusJson.eligible) {
-                        alert(statusJson.message || t("alert_slot_full", { max: statusJson.maxSlots || maxSlots }));
-                        renderRelayListContent();
-                        return;
-                    }
+            const statusJson = await syncRelaySlotStatusWithServer(targetRelay, targetCh);
+            if (statusJson && statusJson.success) {
+                if (!statusJson.eligible && statusJson.alreadyPaid) {
+                    renderRelayListContent();
+                    await handleListCardClick(relayId, { skipServerSync: true });
+                    return;
                 }
-            } catch (err) {
-                console.warn('슬롯 사전 조회 실패 (로컬 기준으로 계속 진행):', err);
+
+                if (!statusJson.eligible) {
+                    alert(statusJson.message || t("alert_slot_full", { max: statusJson.maxSlots || maxSlots }));
+                    renderRelayListContent();
+                    return;
+                }
             }
 
             const activeCandidates = (targetRelay.chapters || []).filter(
@@ -10391,18 +10504,7 @@ function renderAdminContentList() {
                         }
                     }
 
-                    localStorage.setItem(getRelaySlotKey(relayId, targetCh, currentUserId), 'true');
-                    targetRelay.slots = targetRelay.slots || [];
-                    if (!targetRelay.slots.some(s => Number(s.ch) === targetCh && s.author === currentUserId)) {
-                        targetRelay.slots.push({
-                            ch: targetCh,
-                            author: currentUserId,
-                            piUid: activePiUid,
-                            paymentId: paymentInfo?.paymentId || '',
-                            txid: paymentInfo?.txid || '',
-                            status: 'reserved'
-                        });
-                    }
+                    persistPaidRelaySlotLocal(targetRelay, targetCh, null, paymentInfo);
 
                     if (serverRelayData) {
                         if (Array.isArray(serverRelayData.slots)) targetRelay.slots = serverRelayData.slots;
@@ -10632,7 +10734,7 @@ function renderAdminContentList() {
             renderRelayListContent();
         }
 
-        function handleListCardClick(relayId) {
+        async function handleListCardClick(relayId, options = {}) {
     const targetRelay = relayMockList.find(r => r.id === relayId);
     if (!targetRelay) {
         alert(t('alert_story_data_missing'));
@@ -10640,6 +10742,11 @@ function renderAdminContentList() {
     }
 
     processRelayLifecycle(targetRelay, Date.now());
+    const initialWritingCh = getRelayActiveChapter(targetRelay);
+    if (!options.skipServerSync) {
+        await syncRelaySlotStatusWithServer(targetRelay, initialWritingCh);
+        processRelayLifecycle(targetRelay, Date.now());
+    }
     localStorage.setItem('saved_relay_list', JSON.stringify(relayMockList));
 
     const maxSlots = Number(targetRelay.maxSlots) || MAX_RELAY_SLOTS;
@@ -10678,15 +10785,15 @@ function renderAdminContentList() {
             : [];
         const draftEntries = [];
         chapterSlots.forEach(s => {
-            const alreadyInCandidates = candidates.some(c => c.author === s.author);
+            const alreadyInCandidates = candidates.some(c => matchesRelayViewer(c, { author: s.author, piUid: s.piUid }));
             if (!alreadyInCandidates && s.status !== 'submitted') {
                 let localDraftSub = '';
                 try {
-                    const rawLocal = localStorage.getItem(getRelayDraftKey(targetRelay.id, targetWritingCh, s.author));
+                    const rawLocal = localStorage.getItem(getRelayDraftKey(targetRelay.id, targetWritingCh, s.author || s.piUid));
                     if (rawLocal) localDraftSub = JSON.parse(rawLocal).subtitle || '';
                 } catch (e) {}
                 draftEntries.push({
-                    author: s.author,
+                    author: s.author || s.piUid || t('js_anonymous'),
                     subtitle: s.draftSubtitle || localDraftSub || '',
                     isDraft: true
                 });
@@ -10735,7 +10842,7 @@ function renderAdminContentList() {
     }
 
     const btnContainer = document.getElementById('integratedButtonContainer');
-    const alreadySubmittedByMe = candidates.some(c => c.author === currentUserId);
+    const alreadySubmittedByMe = candidates.some(c => matchesRelayViewer(c));
     const slotSecuredByMe = hasReservedRelaySlot(targetRelay, targetWritingCh);
     const inlineEditor = document.getElementById('integratedInlineEditor');
 
@@ -10743,13 +10850,28 @@ function renderAdminContentList() {
         btnContainer.innerHTML = '';
         if (inlineEditor) inlineEditor.style.display = 'none';
     } else if (alreadySubmittedByMe) {
-        btnContainer.innerHTML = `<button class="btn btn-outline" style="width:100%; margin:0; border-color:var(--success-green); color:var(--success-green);" disabled>${t('js_already_submitted_ch')}</button>`;
+        btnContainer.innerHTML = `
+            <div style="display:flex; flex-direction:column; gap:4px; padding:10px 12px; border-radius:10px; background:rgba(74,222,128,0.12); border:1px solid var(--success-green); color:var(--success-green);">
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:0.82rem; font-weight:800;">
+                    <span>${escapeHtml(t('js_already_submitted_ch'))}</span>
+                    <span>${escapeHtml(t('js_status_ch_done', { ch: targetWritingCh }))}</span>
+                </div>
+                <div style="font-size:0.74rem; color:var(--text-bright); opacity:0.9;">
+                    ${escapeHtml(t('relay_action_write_done'))} · ${escapeHtml(t('js_status_slot', { ch: targetWritingCh }))}
+                </div>
+            </div>
+        `;
         if (inlineEditor) inlineEditor.style.display = 'none';
     } else if (slotSecuredByMe) {
         btnContainer.innerHTML = `
-            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:10px 12px; border-radius:10px; background:rgba(74,222,128,0.12); border:1px solid var(--success-green); font-size:0.82rem; font-weight:800; color:var(--success-green);">
-                <span>${escapeHtml(t('relay_action_write_done'))}</span>
-                <span>${escapeHtml(t('js_status_slot', { ch: targetWritingCh }))}</span>
+            <div style="display:flex; flex-direction:column; gap:4px; padding:10px 12px; border-radius:10px; background:rgba(74,222,128,0.12); border:1px solid var(--success-green); color:var(--success-green);">
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:0.82rem; font-weight:800;">
+                    <span>${escapeHtml(t('relay_action_write_done'))}</span>
+                    <span>${escapeHtml(t('js_status_slot', { ch: targetWritingCh }))}</span>
+                </div>
+                <div style="font-size:0.74rem; color:var(--text-bright); opacity:0.9;">
+                    ${escapeHtml(t('relay_action_write_sub_done'))} (1.0 ${escapeHtml(CURRENCY_UNIT)}) · ${escapeHtml(t('js_ch_num', { ch: targetWritingCh }))}
+                </div>
             </div>
         `;
         openInlineWriterWithDraft(targetRelay, targetWritingCh);
