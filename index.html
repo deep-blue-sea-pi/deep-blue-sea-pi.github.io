@@ -6106,17 +6106,33 @@ function getNationCode(selectElementId) {
             // 3. 투표 기록 영구 저장
             localStorage.setItem(voteCheckKey, "true");
             localStorage.setItem('saved_relay_list', JSON.stringify(relayMockList));
+            const selectedCandidateId = candidate
+                ? (candidate._id || candidate.id || '')
+                : '';
+
             fetch(`${BACKEND_URL}/api/relay/vote`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
         relayId,
         ch: activeCh,
-        title: candidate ? candidate.title : '',
+        candidateId: selectedCandidateId,
+        title: candidate ? (candidate.title || candidate.subtitle || '') : '',
         author: candidate ? candidate.author : (candidateAuthor || ''),
         voterId: currentUserId
     })
-}).catch(err => console.warn("⚠️ 투표 DB 동기화 실패:", err));
+})
+    .then(res => res.json().catch(() => ({})))
+    .then(data => {
+        if (data && data.success && data.data && candidate && typeof data.votes === 'number') {
+            candidate.votes = data.votes;
+            localStorage.setItem('saved_relay_list', JSON.stringify(relayMockList));
+            if (typeof renderVoteCandidateList === 'function') {
+                renderVoteCandidateList(targetRelay);
+            }
+        }
+    })
+    .catch(err => console.warn("⚠️ 투표 DB 동기화 실패:", err));
 
             // 4. 나의 구독 활동에 반영
             if (!userVotedRelays.some(v => v.id === relayId)) {
@@ -10769,8 +10785,9 @@ function renderAdminContentList() {
             }
             const content = contentCheck.value;
 
+            let syncedServerRelay = null;
             try {
-                await fetch(`${BACKEND_URL}/api/relay/submit`, {
+                const submitRes = await fetch(`${BACKEND_URL}/api/relay/submit`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
@@ -10781,36 +10798,57 @@ function renderAdminContentList() {
                         content
                     })
                 });
+                const submitData = await submitRes.json().catch(() => ({}));
+                if (submitRes.ok && submitData && submitData.success && submitData.data) {
+                    syncedServerRelay = submitData.data;
+                }
             } catch (err) {
                 console.warn('제출 서버 동기화 보류:', err);
             }
 
-            targetRelay.chapters = targetRelay.chapters || [];
-            const existingIdx = targetRelay.chapters.findIndex(
-                c => Number(c.ch) === targetCh && c.author === currentUserId && !isCandidateBlinded(c)
-            );
-            if (existingIdx >= 0) {
-                targetRelay.chapters[existingIdx].title = subtitle;
-                targetRelay.chapters[existingIdx].content = content;
+            if (syncedServerRelay && Array.isArray(syncedServerRelay.chapters)) {
+                targetRelay.chapters = syncedServerRelay.chapters.map(c => ({
+                    ...c,
+                    title: c.title || c.subtitle || '이어지는 이야기',
+                    subtitle: c.subtitle || c.title || '이어지는 이야기'
+                }));
+                if (syncedServerRelay.phase) targetRelay.phase = syncedServerRelay.phase;
+                if (syncedServerRelay.progress) targetRelay.progress = syncedServerRelay.progress;
+                if (syncedServerRelay.deadlineAt) targetRelay.deadlineAt = syncedServerRelay.deadlineAt;
             } else {
-                targetRelay.chapters.push({
-                    ch: targetCh,
-                    title: subtitle,
-                    subtitle: subtitle,
-                    author: currentUserId || 'Pioneer',
-                    content,
-                    votes: 0
-                });
-            }
+                targetRelay.chapters = targetRelay.chapters || [];
+                const existingIdx = targetRelay.chapters.findIndex(
+                    c => Number(c.ch) === targetCh && c.author === currentUserId && !isCandidateBlinded(c)
+                );
+                if (existingIdx >= 0) {
+                    targetRelay.chapters[existingIdx].title = subtitle;
+                    targetRelay.chapters[existingIdx].subtitle = subtitle;
+                    targetRelay.chapters[existingIdx].content = content;
+                } else {
+                    targetRelay.chapters.push({
+                        ch: targetCh,
+                        title: subtitle,
+                        subtitle: subtitle,
+                        author: currentUserId || 'Pioneer',
+                        content,
+                        votes: 0
+                    });
+                }
 
-            const candidatesCount = targetRelay.chapters.filter(
-                c => Number(c.ch) === targetCh && Number(c.ch) > 1 && !isCandidateBlinded(c)
-            ).length;
-            const slotsCount = Array.isArray(targetRelay.slots)
-                ? targetRelay.slots.filter(s => Number(s.ch) === targetCh).length
-                : 0;
-            const totalParticipants = Math.max(candidatesCount, slotsCount);
-            targetRelay.progress = `${totalParticipants}/${maxSlots} 참여중`;
+                const candidatesCount = targetRelay.chapters.filter(
+                    c => Number(c.ch) === targetCh && Number(c.ch) > 1 && !isCandidateBlinded(c)
+                ).length;
+                const slotsCount = Array.isArray(targetRelay.slots)
+                    ? targetRelay.slots.filter(s => Number(s.ch) === targetCh).length
+                    : 0;
+                const totalParticipants = Math.max(candidatesCount, slotsCount);
+                if (totalParticipants >= maxSlots) {
+                    targetRelay.phase = 'vote';
+                    targetRelay.progress = `투표 진행중 (${totalParticipants}/${maxSlots})`;
+                } else {
+                    targetRelay.progress = `${totalParticipants}/${maxSlots} 참여중`;
+                }
+            }
 
             localStorage.removeItem(getRelayDraftKey(relayId, targetCh, currentUserId));
             localStorage.removeItem(`relay_draft_${relayId}`);
