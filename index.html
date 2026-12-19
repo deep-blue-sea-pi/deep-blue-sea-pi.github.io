@@ -969,6 +969,7 @@ html, body {
             <li class="drawer-menu-item" onclick="openNavModal('freeBoardModal')"><span>💬</span> 자유게시판</li>
             <li class="drawer-menu-item" onclick="openNavModal('termsModal')"><span>📜</span> 서비스 이용약관</li>
             <li class="drawer-menu-item" onclick="openNavModal('privacyModal')"><span>🔒</span> 개인정보 처리방침</li>
+            <li class="drawer-menu-item" id="testPiA2UMenuBtn" style="border-top: 1px dashed rgba(56,189,248,0.35); margin-top: 8px; color: var(--success-green);" onclick="openTestPiA2UModal()"><span>🧪</span> TEST-PI 지급받기 (A2U)</li>
             <li class="drawer-menu-item" id="adminMenuButton" style="display: none; border-top: 1px solid rgba(255,255,255,0.1); margin-top: 10px; color: var(--warning-orange);" onclick="openAdminDashboardModal()"><span>⚙️</span> 관리자 대시보드</li>
         </ul>
     </div>
@@ -13142,12 +13143,183 @@ function rateArchiveBook(score) {
 
     
 
+
+        // ==========================================
+        // 🧪 TESTNET A2U 미션 (TEST-PI 지급받기)
+        // ==========================================
+        function getTestPiA2UHistory() {
+            try {
+                return JSON.parse(localStorage.getItem('dbs_testnet_a2u_claims') || '[]');
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function saveTestPiA2UHistory(list) {
+            try {
+                localStorage.setItem('dbs_testnet_a2u_claims', JSON.stringify(list));
+            } catch (e) {
+                console.warn('A2U history save failed:', e);
+            }
+        }
+
+        function updateTestPiA2UModalUI() {
+            const userEl = document.getElementById('a2uModalUser');
+            const uidEl = document.getElementById('a2uModalUid');
+            const progEl = document.getElementById('a2uMissionProgress');
+            const histEl = document.getElementById('a2uClaimHistoryList');
+
+            if (userEl) userEl.textContent = currentUserId || '미로그인 (먼저 파이 지갑 로그인 연동)';
+            if (uidEl) uidEl.textContent = currentPiUid || '없음';
+
+            const history = getTestPiA2UHistory();
+            const uniqueRecipients = new Set(history.map(item => item.uid || item.username).filter(Boolean));
+            const doneCount = Math.min(uniqueRecipients.size, 5);
+            if (progEl) {
+                progEl.textContent = `${uniqueRecipients.size} / 5명 완료` + (doneCount >= 5 ? ' 🎉' : '');
+                progEl.style.color = doneCount >= 5 ? 'var(--success-green)' : 'var(--warning-orange)';
+            }
+
+            if (histEl) {
+                if (!history.length) {
+                    histEl.innerHTML = '<div style="text-align:center; padding:8px; color:var(--text-sub);">아직 지급 내역이 없습니다.</div>';
+                } else {
+                    histEl.innerHTML = history.slice().reverse().map(item => `
+                        <div style="border-bottom:1px solid rgba(255,255,255,0.06); padding:6px 0;">
+                            <b style="color:var(--text-bright);">${escapeHtml(item.username || 'Pioneer')}</b>
+                            · ${escapeHtml(String(item.amount))} TEST-PI
+                            <div style="color:var(--text-sub); font-size:0.7rem;">TXID: ${escapeHtml(item.txid || '-')} · ${escapeHtml(item.time || '')}</div>
+                        </div>
+                    `).join('');
+                }
+            }
+        }
+
+        function openTestPiA2UModal() {
+            if (typeof closeDrawer === 'function') closeDrawer();
+            const statusBox = document.getElementById('a2uClaimStatusBox');
+            if (statusBox) {
+                statusBox.style.display = 'none';
+                statusBox.textContent = '';
+            }
+            updateTestPiA2UModalUI();
+            if (typeof openModal === 'function') openModal('testPiA2UModal');
+        }
+
+        async function requestTestPiA2UClaim() {
+            const btn = document.getElementById('btnSubmitTestPiA2U');
+            const statusBox = document.getElementById('a2uClaimStatusBox');
+            const amountSel = document.getElementById('a2uClaimAmount');
+            const amount = parseFloat(amountSel ? amountSel.value : '0.1') || 0.1;
+
+            const showStatus = (msg, isOk) => {
+                if (!statusBox) return;
+                statusBox.style.display = 'block';
+                statusBox.style.background = isOk ? 'rgba(74,222,128,0.12)' : 'rgba(248,113,113,0.12)';
+                statusBox.style.border = isOk ? '1px solid var(--success-green)' : '1px solid var(--danger-red)';
+                statusBox.style.color = isOk ? '#86efac' : '#fca5a5';
+                statusBox.textContent = msg;
+            };
+
+            if (!currentUserId || !currentPiUid) {
+                try {
+                    if (typeof initPiAuth === 'function') {
+                        await initPiAuth();
+                        updateTestPiA2UModalUI();
+                    }
+                } catch (e) {
+                    console.warn(e);
+                }
+                if (!currentUserId || !currentPiUid) {
+                    showStatus('먼저 파이 지갑 로그인 연동을 완료해 주세요.', false);
+                    return;
+                }
+            }
+
+            if (btn) btn.disabled = true;
+            showStatus(`A2U 전송 요청 중... (${currentUserId}에게 ${amount} TEST-PI)`, true);
+
+            try {
+                const res = await fetch(`${BACKEND_URL}/api/payments/a2u/test-claim`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        uid: currentPiUid,
+                        username: currentUserId,
+                        amount: amount,
+                        memo: trimMemoToLimit('Deep Blue Sea Testnet A2U Mission')
+                    })
+                });
+
+                let data = {};
+                try {
+                    data = await res.json();
+                } catch (_) {}
+
+                if (!res.ok || data.error) {
+                    throw new Error(data.error || data.message || `HTTP ${res.status}`);
+                }
+
+                const txid = data.txid || data.txId || data.transactionId || data.identifier || 'PENDING_TXID';
+                const history = getTestPiA2UHistory();
+                history.push({
+                    uid: currentPiUid,
+                    username: currentUserId,
+                    amount: amount,
+                    txid: txid,
+                    time: new Date().toLocaleString('ko-KR')
+                });
+                saveTestPiA2UHistory(history);
+                updateTestPiA2UModalUI();
+
+                showStatus(`✅ A2U 전송 완료!\n수령인: ${currentUserId}\n금액: ${amount} TEST-PI\nTXID: ${txid}`, true);
+            } catch (err) {
+                showStatus(`❌ A2U 요청 실패: ${err.message}\n백엔드(${BACKEND_URL}/api/payments/a2u/test-claim) 라우트, Pi Platform API 키, Testnet App Wallet 잔고를 확인해 주세요.`, false);
+            } finally {
+                if (btn) btn.disabled = false;
+            }
+        }
+
 </script>
 
 
 
 
 
+
+
+
+    <!-- 테스트넷 A2U 미션용 TEST-PI 지급받기 모달 -->
+    <div class="modal-overlay" id="testPiA2UModal">
+        <div class="modal-content" style="max-width: 460px;">
+            <div class="modal-header">
+                <div class="modal-title" style="color: var(--success-green);">🧪 TEST-PI 지급받기 (A2U 미션)</div>
+                <button class="close-btn" onclick="closeModal('testPiA2UModal')">×</button>
+            </div>
+            <div style="font-size: 0.85rem; color: var(--text-bright); line-height: 1.65;">
+                <div style="background: rgba(74, 222, 128, 0.08); border: 1px dashed rgba(74, 222, 128, 0.45); border-radius: 12px; padding: 12px; margin-bottom: 12px;">
+                    <div><b>연동 계정:</b> <span id="a2uModalUser" style="color: var(--primary-cyan);">-</span></div>
+                    <div><b>Pi UID:</b> <span id="a2uModalUid" style="color: var(--text-sub); font-size: 0.78rem;">-</span></div>
+                    <div style="margin-top: 6px;"><b>미션 진행률:</b> <span id="a2uMissionProgress" style="color: var(--warning-orange); font-weight: 800;">0 / 5명 완료</span></div>
+                </div>
+                <p style="font-size: 0.8rem; color: var(--text-sub); margin-bottom: 10px;">
+                    테스트넷에서 <b>서로 다른 5명</b>에게 앱→유저(A2U) 결제로 TEST-PI를 지급하면 메인넷 A2U 지갑 생성 조건을 충족할 수 있습니다.
+                </p>
+                <div class="form-group">
+                    <label class="form-label">지급 금액 (TEST-PI)</label>
+                    <select class="form-control" id="a2uClaimAmount">
+                        <option value="0.1" selected="">0.1 TEST-PI</option>
+                        <option value="0.01">0.01 TEST-PI</option>
+                        <option value="1">1.0 TEST-PI</option>
+                    </select>
+                </div>
+                <div id="a2uClaimStatusBox" style="display: none; padding: 10px; border-radius: 10px; font-size: 0.8rem; margin-bottom: 10px; white-space: pre-wrap; word-break: break-all;"></div>
+                <button type="button" class="btn btn-primary" id="btnSubmitTestPiA2U" style="background: var(--success-green); color: #020916; margin-top: 4px;" onclick="requestTestPiA2UClaim()">🚀 TEST-PI 지급받기 (A2U 전송)</button>
+                <div id="a2uClaimHistoryList" style="margin-top: 12px; max-height: 140px; overflow-y: auto; font-size: 0.76rem; color: var(--text-sub);"></div>
+            </div>
+            <button class="btn btn-outline" style="margin-top: 12px;" onclick="closeModal('testPiA2UModal')">닫기</button>
+        </div>
+    </div>
 
 
 </body></html>
