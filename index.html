@@ -2095,12 +2095,13 @@ html, body {
             return Array.from(clean).slice(0, CONTENT_LIMITS.PAYMENT_MEMO_MAX).join('');
         }
         const CURRENCY_UNIT = "Pi";
-        // 두 PiNet 앱 URL은 모두 운영 App URL이므로 sandbox:false로 초기화합니다.
-        // Testnet/Mainnet 구분은 Pi Developer Portal에 등록된 각 앱의 App Network가 담당합니다.
+        // Pi SDK는 두 운영 앱 모두 sandbox:false로 초기화합니다.
+        // PiNet은 GitHub Pages의 Website URL을 앱 콘텐츠로 표시하므로,
+        // 네트워크 판별은 각 앱의 Developer Portal에 등록된 Website URL 기준으로 합니다.
         const PI_HOSTNAME = String(window.location.hostname || '').toLowerCase();
-        const IS_TESTNET_APP = PI_HOSTNAME === 'deepbluesea6287.pinet.com';
-        const IS_MAINNET_APP = PI_HOSTNAME === 'deepbluesea1887.pinet.com';
-        const PI_SANDBOX_MODE = !(IS_TESTNET_APP || IS_MAINNET_APP);
+        const IS_TESTNET_APP = ['deep-blue-sea-pi.github.io', 'deepbluesea6287.pinet.com'].includes(PI_HOSTNAME);
+        const IS_MAINNET_APP = ['deep-blue-sea-main.github.io', 'deepbluesea1887.pinet.com'].includes(PI_HOSTNAME);
+        const PI_SANDBOX_MODE = false;
         const BACKEND_URL = "https://deep-blue-server.onrender.com";
 
         try {
