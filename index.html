@@ -961,6 +961,7 @@ html, body {
         </div>
 
         <ul class="drawer-menu-list">
+            <li class="drawer-menu-item" id="testnetA2UMenuItem" style="display: none; border-top: 1px solid rgba(255,255,255,0.1); margin-top: 10px;" onclick="claimTestnetA2U()"><span>🪙</span> 1.0 Test-PI 받기</li>
             <li class="drawer-menu-item" onclick="openNavModal('aboutModal')"><span>🌊</span> Deep Blue Sea 소개</li>
             <li class="drawer-menu-item" onclick="openNavModal('creatorStudioModal')"><span>🎨</span> 크리에이터 스튜디오</li>
             <li class="drawer-menu-item" onclick="openNavModal('subscriptionActivityModal')"><span>📌</span> 나의 구독 활동</li>
@@ -2094,8 +2095,12 @@ html, body {
             return Array.from(clean).slice(0, CONTENT_LIMITS.PAYMENT_MEMO_MAX).join('');
         }
         const CURRENCY_UNIT = "Pi";
-        // 파이 브라우저 운영 도메인(deepbluesea6287.pinet.com) 및 배포 도메인에서는 메인넷(false)으로 전환
-        const PI_SANDBOX_MODE = !['deepbluesea6287.pinet.com', 'deep-blue-sea-pi.github.io'].includes(window.location.hostname);
+        // 두 PiNet 앱 URL은 모두 운영 App URL이므로 sandbox:false로 초기화합니다.
+        // Testnet/Mainnet 구분은 Pi Developer Portal에 등록된 각 앱의 App Network가 담당합니다.
+        const PI_HOSTNAME = String(window.location.hostname || '').toLowerCase();
+        const IS_TESTNET_APP = PI_HOSTNAME === 'deepbluesea6287.pinet.com';
+        const IS_MAINNET_APP = PI_HOSTNAME === 'deepbluesea1887.pinet.com';
+        const PI_SANDBOX_MODE = !(IS_TESTNET_APP || IS_MAINNET_APP);
         const BACKEND_URL = "https://deep-blue-server.onrender.com";
 
         try {
@@ -2104,6 +2109,12 @@ html, body {
             }
         } catch (error) {
             console.error("Pi SDK initialization failed:", error);
+        }
+
+        // A2U Test-Pi 메뉴는 테스트넷 앱에서만 노출합니다. 서버에서도 Origin을 재검증합니다.
+        const testnetA2UMenuItem = document.getElementById('testnetA2UMenuItem');
+        if (testnetA2UMenuItem) {
+            testnetA2UMenuItem.style.display = IS_TESTNET_APP ? 'flex' : 'none';
         }
 
         async function authenticatePiWithPayments() {
@@ -7198,9 +7209,7 @@ function parseArchiveMeta(item) {
             updateRelayHubBadges();
             updateCreatorHubBadges();
 
-            if (window.Pi && typeof window.Pi.authenticate === 'function') {
-                await initPiAuth({ silent: true });
-            }
+            // 로그인은 사용자가 지갑 로그인/결제/창작 기능을 선택할 때만 요청합니다.
 
             renderAllSubscriptionActivities();
             if (typeof fetchSubscriptionsFromServer === 'function') {
@@ -7298,6 +7307,40 @@ function parseArchiveMeta(item) {
         return null;
     }
 }
+
+
+        async function claimTestnetA2U() {
+            if (!IS_TESTNET_APP) {
+                alert('테스트넷 앱에서만 사용할 수 있는 기능입니다.');
+                return;
+            }
+            if (!confirm('테스트넷 지갑으로 1.0 Test-Pi를 1회 지급받으시겠습니까?')) return;
+
+            closeDrawer();
+            try {
+                if (!piAccessToken) {
+                    const auth = await initPiAuth();
+                    if (!auth || !piAccessToken) return;
+                }
+                const response = await fetch(`${BACKEND_URL}/api/payments/a2u/test-claim`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${piAccessToken}`
+                    },
+                    body: JSON.stringify({})
+                });
+                const result = await response.json().catch(() => ({}));
+                if (!response.ok || !result.success) {
+                    alert(result.error || 'Test-Pi 지급에 실패했습니다. 잠시 후 다시 확인해주세요.');
+                    return;
+                }
+                alert(`1.0 Test-Pi 지급이 완료되었습니다.\nTXID: ${result.txid || '-'}\n지급 인원: ${result.claimedCount}/${result.maxRecipients}`);
+            } catch (error) {
+                console.error('Testnet A2U claim failed:', error);
+                alert('Test-Pi 지급 요청 중 오류가 발생했습니다. Pi Browser에서 다시 시도해주세요.');
+            }
+        }
                
         function syncRewardedEarningsState(rewardValue) {
             const safeReward = Math.max(0, Number(rewardValue) || 0);
