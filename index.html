@@ -7210,7 +7210,12 @@ function parseArchiveMeta(item) {
             updateRelayHubBadges();
             updateCreatorHubBadges();
 
-            // 로그인은 사용자가 지갑 로그인/결제/창작 기능을 선택할 때만 요청합니다.
+            // 앱 접속 시 Pi 인증을 자동으로 시도합니다.
+            // 이미 권한을 승인한 사용자는 별도 로그인 버튼 없이 인증되고,
+            // 최초 사용자/인증 실패 사용자는 게스트 화면으로 계속 진입할 수 있습니다.
+            if (window.Pi && typeof window.Pi.authenticate === 'function' && typeof initPiAuth === 'function') {
+                await initPiAuth({ silent: true });
+            }
 
             renderAllSubscriptionActivities();
             if (typeof fetchSubscriptionsFromServer === 'function') {
