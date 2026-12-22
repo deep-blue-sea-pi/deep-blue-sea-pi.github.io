@@ -7123,6 +7123,7 @@ async function fetchArchiveListFromServer() {
                 const chLen = Number(b.totalCh) || (Array.isArray(b.chapters) ? b.chapters.length : 1);
                 return {
                     id: b.archiveId || String(b._id),
+                    sourceSeriesId: b.sourceSeriesId || ((b.type === 'creator' && String(b.archiveId || '').startsWith('arc_')) ? String(b.archiveId).slice(4) : ''),
                     title: b.title,
                     type: b.type || 'relay',
                     format: b.format || '소설',
@@ -9474,9 +9475,44 @@ function renderArchiveList(page) {
                 return;
             }
 
+            let amountToPay = finalPrice;
+            let creditQuote = null;
+            const isOriginalSeriesArchive = String(item.type || '') === 'creator';
+            if (isOriginalSeriesArchive) {
+                if (!piAccessToken) {
+                    const auth = await initPiAuth();
+                    if (!auth || !piAccessToken) return;
+                }
+                const quoteUrl = `${String(BACKEND_URL).replace(/\/+$/, '')}/api/archive/quote?${new URLSearchParams({ archiveId: bookId })}`;
+                const quoteRes = await fetch(quoteUrl, {
+                    cache: 'no-store',
+                    headers: { 'Authorization': `Bearer ${piAccessToken}` }
+                });
+                const quoteData = await quoteRes.json().catch(() => ({}));
+                if (!quoteRes.ok || !quoteData.success) {
+                    alert(quoteData.message || '기존 회차 구매 내역을 확인하지 못했습니다. 잠시 후 다시 시도해주세요.');
+                    return;
+                }
+                creditQuote = quoteData;
+                if (quoteData.fullyOwned || Number(quoteData.amountDuePi) <= 0) {
+                    markArchiveOwnedLocal({ archiveId: bookId, title: bookTitle, userId: currentUserId, forceUnhide: true });
+                    alert('오리지널 시리즈에서 구매한 회차만으로 전체 열람 권한이 충족되었습니다. 추가 결제 없이 읽을 수 있습니다.');
+                    openArchiveChapterReader(item, 1, false);
+                    return;
+                }
+                amountToPay = Number(quoteData.amountDuePi);
+                if (!Number.isFinite(amountToPay) || amountToPay <= 0) {
+                    alert('서버에서 계산한 추가 결제 금액이 올바르지 않습니다.');
+                    return;
+                }
+                if (Number(quoteData.creditPi) > 0) {
+                    alert(`기존 오리지널 회차 구매 ${Number(quoteData.creditPi).toFixed(1)} PI를 인정하여, 블루 아카이브 추가 결제액은 ${amountToPay.toFixed(1)} PI입니다.`);
+                }
+            }
+
             const lengthTag = finalPrice >= 1.0 ? '장편' : '단편';
             await createPiU2APayment({
-                amount: finalPrice,
+                amount: amountToPay,
                 memo: trimMemoToLimit(`Deep Blue Sea 아카이브(${lengthTag}) - ${bookTitle}`),
                 metadata: {
                     purpose: 'archive_book',
@@ -9484,18 +9520,22 @@ function renderArchiveList(page) {
                     archiveId: bookId,
                     bookTitle,
                     bookType: item.type || 'relay',
+                    sourceSeriesId: String(creditQuote?.sourceSeriesId || item.sourceSeriesId || ''),
+                    creditPolicy: isOriginalSeriesArchive ? 'original_episode_offset_v1' : '',
                     userId: currentUserId || '',
                     readerUid: currentPiUid || localStorage.getItem('deep_blue_pi_uid') || currentUserId || '',
-                    grossPi: finalPrice
+                    grossPi: amountToPay,
+                    archiveListPricePi: finalPrice,
+                    episodeCreditPi: Number(creditQuote?.creditPi || 0)
                 },
                 onPaymentSuccess: async () => {
-                    userSpentPi = Number((userSpentPi + finalPrice).toFixed(4));
+                    userSpentPi = Number((userSpentPi + amountToPay).toFixed(4));
                     updateWalletDisplay();
                     markArchiveOwnedLocal({ archiveId: bookId, title: bookTitle, userId: currentUserId, forceUnhide: true });
                     item.views = (Number(item.views) || 0) + 1;
                     item.subscribers = (Number(item.subscribers) || item.views || 1);
                     if (typeof renderArchiveList === 'function') renderArchiveList();
-                    alert(t('alert_archive_purchased', { title: bookTitle, price: finalPrice }));
+                    alert(t('alert_archive_purchased', { title: bookTitle, price: amountToPay }));
                     openArchiveChapterReader(item, 1, false);
                 }
             });
