@@ -2122,16 +2122,13 @@ html, body {
         }
 
         async function authenticatePiWithPayments() {
-            if (typeof Pi === "undefined" || !Pi.authenticate) {
-                throw new Error("Pi SDK authenticate를 사용할 수 없습니다.");
+            // 결제 직전에는 토큰뿐 아니라 앱 내부 사용자명/UID까지 함께 동기화합니다.
+            if (typeof initPiAuth !== "function") {
+                throw new Error("Pi 로그인 초기화 함수를 사용할 수 없습니다.");
             }
-            const incompleteHandler = typeof onIncompletePaymentFound === "function"
-                ? onIncompletePaymentFound
-                : (payment) => console.log("미완료 결제 확인:", payment);
-
-            const authResult = await Pi.authenticate(["username", "payments"], incompleteHandler);
-            if (typeof piAccessToken !== "undefined" && authResult?.accessToken) {
-                piAccessToken = authResult.accessToken;
+            const authResult = await initPiAuth({ silent: true });
+            if (!authResult?.accessToken || !authResult?.user?.username) {
+                throw new Error("Pi 로그인이 확인되지 않았습니다. 다시 로그인해주세요.");
             }
             return authResult;
         }
@@ -11791,6 +11788,10 @@ function requestChapterPaymentPi(metadata = {}) {
             reject(new Error('Pi 브라우저 또는 Pi SDK가 로드되지 않았습니다.'));
             return;
         }
+        if (!piAccessToken || !currentUserId || !currentPiUid) {
+            reject(new Error('Pi 로그인이 필요합니다. 다시 로그인한 뒤 이용해주세요.'));
+            return;
+        }
 
         const paymentData = {
             amount: 0.1,
@@ -11809,7 +11810,7 @@ function requestChapterPaymentPi(metadata = {}) {
                 try {
                     const res = await fetch(`${BACKEND_URL}/api/payments/approve`, {
                         method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
+                        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${piAccessToken}` },
                         body: JSON.stringify({
                             paymentId,
                             metadata: paymentData.metadata
@@ -11828,7 +11829,7 @@ function requestChapterPaymentPi(metadata = {}) {
                 try {
                     const res = await fetch(`${BACKEND_URL}/api/payments/complete`, {
                         method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
+                        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${piAccessToken}` },
                         body: JSON.stringify({
                             paymentId,
                             txid,
@@ -11944,6 +11945,13 @@ async function checkEpisodePurchased({ seriesId, seriesTitle, episodeNumber, use
                 }
                 const activeUser = typeof currentUserId !== 'undefined' ? currentUserId : '';
                 const activePiUid = currentPiUid || localStorage.getItem('deep_blue_pi_uid') || '';
+                if (!activeUser || !activePiUid || !piAccessToken) {
+                    throw new Error('Pi 로그인이 확인되지 않았습니다.');
+                }
+                if (targetCreator && String(targetCreator.author || '').trim().toLowerCase() === String(activeUser).trim().toLowerCase()) {
+                    alert('본인이 등록한 작품은 무료로 열람할 수 있습니다.');
+                    return;
+                }
                 await requestChapterPaymentPi({
                     type: 'original_episode',
                     purpose: 'original_episode',
@@ -13164,6 +13172,7 @@ function rateArchiveBook(score) {
     
 
 </script>
+
 
 
 
