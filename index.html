@@ -1056,9 +1056,9 @@ html, body {
                         <div style="font-weight: 800; color: var(--primary-cyan); margin-bottom: 8px;">🚀 스토리 참여 방법</div>
                         <div style="display: flex; flex-direction: column; gap: 8px;">
                             <div><b>STEP0 : 누구나 첫 스토리 개설 (무료)</b></div>
-                            <div><b>STEP1 : 집필 경쟁 (5일)</b><br><span style="color: var(--text-sub); font-size: 0.84rem;">회차당 최대 10명 무료 참여</span></div>
+                            <div><b>STEP1 : 무료 이어쓰기 참여 (5일)</b><br><span style="color: var(--text-sub); font-size: 0.84rem;">회차당 최대 10명 참여 (참가비 없음)</span></div>
                             <div><b>STEP2 : 열람 및 투표 (3일)</b><br><span style="color: var(--text-sub); font-size: 0.84rem;">누구나 열람 및 투표 (무료)</span></div>
-                            <div><b>STEP3 : 우승글 다음회차 확정 및 정산</b><br><span style="color: var(--text-sub); font-size: 0.84rem;">1등 작품이 공식 다음 회차로 이어집니다.</span></div>
+                            <div><b>STEP3 : 최다 득표작 다음 회차 확정</b><br><span style="color: var(--text-sub); font-size: 0.84rem;">1등 작품이 공식 스토리로 이어집니다.</span></div>
                             <div><b>STEP 4. 완결 보상(아카이브 구독 수익)</b><br><span style="color: var(--text-sub); font-size: 0.84rem;">지분 기준 : 작품 완결에 따른 권리 및 지분 배분<br>추가 보상(예정) : RWA/NFT 지분 획득</span></div>
                         </div>
                     </div>
@@ -1079,7 +1079,7 @@ html, body {
                 </div>
                 <div class="hub-action-btn-card" onclick="showRelayListView('vote')">
                     <div>
-                        <div style="font-size: 0.98rem; font-weight: 800; color: var(--warning-orange); margin-bottom: 2px;">🗳️릴레이 후보에 투표하기 <br>(<span id="relayVoteCountBadge">1건 진행 중</span>)</div>
+                        <div style="font-size: 0.98rem; font-weight: 800; color: var(--warning-orange); margin-bottom: 2px;">🗳️릴레이 후보에 투표하기 <br>(<span id="relayVoteCountBadge">0건 진행 중</span>)</div>
                         <div style="font-size: 0.78rem; color: var(--text-sub);">독자로 참여하여 마음에 드는 후보작에 투표하세요.</div>
                     </div>
                     <div style="font-weight: 700; color: var(--warning-orange);">투표소 ➔</div>
@@ -1110,24 +1110,24 @@ html, body {
                 </div>
 
                 <div id="relay-card-container" class="board-list-container">
-                <div class="relay-list-row-v2" onclick="handleListCardClick('card_1797288641212_0ab95b')">
+                <div class="relay-list-row-v2" onclick="handleListCardClick('card_1796748854216')">
                     <div class="relay-list-left">
                         <div class="relay-list-line1">
                             <span class="list-item-num-top">#1</span>
                             <span class="relay-list-nation">KR</span>
-                            <span class="relay-list-title">릴레이개설 테스트(테스트넷)</span>
+                            <span class="relay-list-title">무제 테스트</span>
                         </div>
                         <div class="relay-list-line2">
-                            <span style="color: var(--primary-cyan); font-weight: 700;">2화</span>
+                            <span style="color: var(--primary-cyan); font-weight: 700;">3화</span>
                             <span>·</span>
                             <span style="color: var(--success-green); font-weight: 700;">0/10 참여중</span>
                             <span>·</span>
-                            <span style="color: var(--warning-orange);">⏳ 04일 16:11:30</span>
+                            <span style="color: var(--warning-orange);">⏳ 00일 00:00:00</span>
                         </div>
                     </div>
-                    <button type="button" class="relay-list-action-box " onclick="event.stopPropagation(); handleListCardClick('card_1797288641212_0ab95b')">
+                    <button type="button" class="relay-list-action-box " onclick="event.stopPropagation(); handleListCardClick('card_1796748854216')">
                         <span class="relay-list-action-main">이어쓰기</span>
-                        <span class="relay-list-action-sub">무료</span>
+                        <span class="relay-list-action-sub">1.0 Pi</span>
                     </button>
                 </div>
             </div>
@@ -1213,7 +1213,9 @@ html, body {
                     </div>
                     <span class="board-col-action" style="display: flex; flex-direction: column; gap: 4px; align-items: stretch; flex-shrink: 0;">
                         <button type="button" class="board-mini-btn" onclick="event.stopPropagation(); openCreatorReadModal('테스트 오리지널 (결제검증용)', 3, 'test_creator')">작품 보기</button>
-                        <button type="button" class="board-mini-btn" style="border-color: var(--success-green); color: var(--success-green); background: rgba(74,222,128,0.12);" onclick="event.stopPropagation(); toggleFollow('test_creator')">+ 팔로우</button>
+                        
+                <button type="button" class="board-mini-btn" style="border-color: var(--success-green); color: var(--success-green); background: rgba(74,222,128,0.12);" onclick="event.stopPropagation(); toggleFollow('test_creator')">+ 팔로우</button>
+            
                     </span>
                 </div>
             
@@ -1239,7 +1241,9 @@ html, body {
                     </div>
                     <span class="board-col-action" style="display: flex; flex-direction: column; gap: 4px; align-items: stretch; flex-shrink: 0;">
                         <button type="button" class="board-mini-btn" onclick="event.stopPropagation(); openCreatorReadModal('애국가', 2, 'wnalsdud88')">작품 보기</button>
-                        <button type="button" class="board-mini-btn" style="border-color: var(--success-green); color: var(--success-green); background: rgba(74,222,128,0.12);" onclick="event.stopPropagation(); toggleFollow('wnalsdud88')">+ 팔로우</button>
+                        
+                <button type="button" class="board-mini-btn" style="border-color: var(--success-green); color: var(--success-green); background: rgba(74,222,128,0.12);" onclick="event.stopPropagation(); toggleFollow('wnalsdud88')">+ 팔로우</button>
+            
                     </span>
                 </div>
             </div>
@@ -2095,13 +2099,12 @@ html, body {
             return Array.from(clean).slice(0, CONTENT_LIMITS.PAYMENT_MEMO_MAX).join('');
         }
         const CURRENCY_UNIT = "Pi";
-        // Pi SDK는 두 운영 앱 모두 sandbox:false로 초기화합니다.
-        // PiNet은 GitHub Pages의 Website URL을 앱 콘텐츠로 표시하므로,
-        // 네트워크 판별은 각 앱의 Developer Portal에 등록된 Website URL 기준으로 합니다.
+        // 두 PiNet 앱 URL은 모두 운영 App URL이므로 sandbox:false로 초기화합니다.
+        // Testnet/Mainnet 구분은 Pi Developer Portal에 등록된 각 앱의 App Network가 담당합니다.
         const PI_HOSTNAME = String(window.location.hostname || '').toLowerCase();
-        const IS_TESTNET_APP = ['deep-blue-sea-pi.github.io', 'deepbluesea6287.pinet.com'].includes(PI_HOSTNAME);
-        const IS_MAINNET_APP = ['deep-blue-sea-main.github.io', 'deepbluesea1887.pinet.com'].includes(PI_HOSTNAME);
-        const PI_SANDBOX_MODE = false;
+        const IS_TESTNET_APP = PI_HOSTNAME === 'deepbluesea6287.pinet.com';
+        const IS_MAINNET_APP = PI_HOSTNAME === 'deepbluesea1887.pinet.com';
+        const PI_SANDBOX_MODE = !(IS_TESTNET_APP || IS_MAINNET_APP);
         const BACKEND_URL = "https://deep-blue-server.onrender.com";
 
         try {
@@ -13013,27 +13016,32 @@ function rateArchiveBook(score) {
         }
 
         function openWorkCommentModal(context) {
-            const workId = context.workId || activeArchiveReaderItem?.id || 'work';
-            const workTitle = context.workTitle || activeArchiveReaderItem?.title || '작품';
-            const creatorAuthor = context.creatorAuthor || activeArchiveReaderItem?.creatorName || '';
-            activeCommentRoomContext = { workId, workTitle, creatorAuthor };
+            const workId = String(context?.workId || activeArchiveReaderItem?.id || 'work');
+            const workTitle = context?.workTitle || activeArchiveReaderItem?.title || '작품';
+            const creatorAuthor = context?.creatorAuthor || activeArchiveReaderItem?.creatorName || activeArchiveReaderItem?.author || '';
+            const workType = String(context?.workType || 'archive').toLowerCase();
+
+            activeCommentRoomContext = { workType, workId, workTitle, creatorAuthor };
 
             const titleEl = document.getElementById('commentModalTitle');
             if (titleEl) titleEl.innerText = t("js_comment_room_fmt", { title: workTitle });
 
-            renderWorkCommentsList();
             const modal = document.getElementById('chapterCommentModal');
             if (modal) {
                 modal.style.zIndex = '10550';
                 openModal('chapterCommentModal');
             }
+
+            // Always load the shared comments from MongoDB, not only this browser's localStorage.
+            renderWorkCommentsList();
         }
 
         function openActiveRelayCommentRoom() {
             const relayId = document.getElementById('activeRelayId')?.value || '';
-            const rel = relayMockList.find(r => r.id === relayId);
+            const rel = relayMockList.find(r => String(r.id) === String(relayId));
             if (!rel) return;
             openWorkCommentModal({
+                workType: 'relay',
                 workId: rel.id,
                 workTitle: rel.title,
                 creatorAuthor: rel.creatorName || ''
@@ -13044,6 +13052,7 @@ function rateArchiveBook(score) {
             const title = activeCreatorTitle || document.getElementById('creatorModalTitle')?.innerText || '오리지널 시리즈';
             const series = creatorMockList.find(c => c.title === title);
             openWorkCommentModal({
+                workType: 'creator',
                 workId: series?.id || title,
                 workTitle: series?.title || title,
                 creatorAuthor: series?.author || ''
@@ -13053,27 +13062,55 @@ function rateArchiveBook(score) {
         function openChapterCommentModal() {
             if (!activeArchiveReaderItem) return;
             openWorkCommentModal({
+                workType: 'archive',
                 workId: activeArchiveReaderItem.id,
                 workTitle: activeArchiveReaderItem.title,
                 creatorAuthor: activeArchiveReaderItem.creatorName || activeArchiveReaderItem.author || ''
             });
         }
 
-        function renderWorkCommentsList() {
+        async function renderWorkCommentsList() {
             const commentListContainer = document.getElementById('chapterCommentListContainer');
-            if (!commentListContainer || !activeCommentRoomContext) return;
+            const ctx = activeCommentRoomContext;
+            if (!commentListContainer || !ctx) return;
 
-            const list = getStoredWorkComments(activeCommentRoomContext.workId, activeCommentRoomContext.workTitle);
-            if (list.length === 0) {
-                commentListContainer.innerHTML = `<div style="text-align:center; color:var(--text-sub); padding:16px; font-size:0.82rem;">${t("js_no_comments")}</div>`;
-                return;
+            commentListContainer.innerHTML = `<div style="text-align:center; color:var(--text-sub); padding:16px; font-size:0.82rem;">댓글을 불러오는 중입니다...</div>`;
+
+            try {
+                const url = `${BACKEND_URL}/api/work-comments/${encodeURIComponent(ctx.workType)}/${encodeURIComponent(ctx.workId)}`;
+                const response = await fetch(url, { method: 'GET', headers: { 'Accept': 'application/json' } });
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+                const result = await response.json();
+                if (!result || result.success !== true || !Array.isArray(result.data)) {
+                    throw new Error(result?.message || '댓글 응답 형식이 올바르지 않습니다.');
+                }
+
+                // Ignore a stale response if the user has opened another work's comment room.
+                if (!activeCommentRoomContext ||
+                    activeCommentRoomContext.workType !== ctx.workType ||
+                    String(activeCommentRoomContext.workId) !== String(ctx.workId)) return;
+
+                const comments = result.data;
+                if (comments.length === 0) {
+                    commentListContainer.innerHTML = `<div style="text-align:center; color:var(--text-sub); padding:16px; font-size:0.82rem;">${t("js_no_comments")}</div>`;
+                    return;
+                }
+
+                commentListContainer.innerHTML = comments.map(comment => {
+                    const author = escapeHtml(String(comment.author || 'Pioneer').replace(/\s*ⓒ/g, ''));
+                    const body = escapeHtml(String(comment.text || '')).replace(/\n/g, '<br>');
+                    const rawDate = comment.createdAt || comment.date || '';
+                    const parsedDate = rawDate ? new Date(rawDate) : null;
+                    const dateText = parsedDate && !Number.isNaN(parsedDate.getTime())
+                        ? parsedDate.toLocaleDateString()
+                        : '';
+                    return `<div class="comment-item"><div class="comment-author"><span>${author}</span><span>${escapeHtml(dateText)}</span></div><div>${body}</div></div>`;
+                }).join('');
+            } catch (error) {
+                console.error('댓글 조회 오류:', error);
+                commentListContainer.innerHTML = `<div style="text-align:center; color:var(--text-sub); padding:16px; font-size:0.82rem;">댓글을 불러오지 못했습니다. 네트워크 연결을 확인하고 다시 열어주세요.</div>`;
             }
-            commentListContainer.innerHTML = list.map(c => `
-                <div class="comment-item">
-                    <div class="comment-author"><span>${escapeHtml(String(c.author || '').replace(/\s*ⓒ/g, ''))}</span><span>${escapeHtml(c.date || '')}</span></div>
-                    <div>${c.text}</div>
-                </div>
-            `).join('');
         }
 
         async function submitChapterComment() {
@@ -13088,51 +13125,46 @@ function rateArchiveBook(score) {
                 alert(check.message);
                 return;
             }
-            if (!activeCommentRoomContext && !activeArchiveReaderItem) return;
-
-            const ctx = activeCommentRoomContext || {
-                workId: activeArchiveReaderItem.id,
-                workTitle: activeArchiveReaderItem.title,
-                creatorAuthor: activeArchiveReaderItem.creatorName || ''
-            };
-
-            const isCreator = Boolean(ctx.creatorAuthor && ctx.creatorAuthor === currentUserId);
-            const authorLabel = currentUserId;
-            const commentObj = {
-                id: 'cmt_' + Date.now(),
-                author: authorLabel,
-                date: new Date().toISOString().split('T')[0],
-                ts: Date.now(),
-                text: check.value
-            };
-
-            saveStoredWorkComment(ctx.workId, ctx.workTitle, commentObj);
-
-            const archiveTargetId = String(ctx.workId).startsWith('arc_') ? ctx.workId : `arc_${ctx.workId}`;
-            try {
-                await fetch(`${BACKEND_URL}/api/archive/${encodeURIComponent(archiveTargetId)}/comments`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        workId: getCanonicalCommentKey(ctx.workId),
-                        workTitle: ctx.workTitle,
-                        author: authorLabel,
-                        text: check.value
-                    })
-                });
-            } catch (err) {
-                console.warn('⚠️ 댓글 서버 동기화 생략:', err);
+            if (!activeCommentRoomContext) {
+                alert('댓글을 작성할 작품을 먼저 선택해 주세요.');
+                return;
             }
 
-            textInput.value = '';
-            updateCharCounterUI(textInput, 'comment-char-count', 0, CONTENT_LIMITS.COMMENT_MAX, 'btn-submit-comment');
-            renderWorkCommentsList();
-            alert(t("alert_comment_posted"));
+            const ctx = { ...activeCommentRoomContext };
+            const authorLabel = currentUserId || 'Pioneer';
+            const submitButton = document.getElementById('btn-submit-comment');
+            if (submitButton) submitButton.disabled = true;
+
+            try {
+                const url = `${BACKEND_URL}/api/work-comments/${encodeURIComponent(ctx.workType)}/${encodeURIComponent(ctx.workId)}`;
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                    body: JSON.stringify({ author: authorLabel, text: check.value })
+                });
+
+                let result = {};
+                try { result = await response.json(); } catch (_) {}
+                if (!response.ok || result.success !== true) {
+                    throw new Error(result.message || `HTTP ${response.status}`);
+                }
+
+                textInput.value = '';
+                updateCharCounterUI(textInput, 'comment-char-count', 0, CONTENT_LIMITS.COMMENT_MAX, 'btn-submit-comment');
+                await renderWorkCommentsList();
+                alert(t("alert_comment_posted"));
+            } catch (error) {
+                console.error('댓글 저장 오류:', error);
+                alert(`댓글 저장에 실패했습니다. 다시 시도해 주세요. (${error.message || '오류'})`);
+            } finally {
+                if (submitButton) submitButton.disabled = false;
+            }
         }
 
     
 
 </script>
+
 
 
 
