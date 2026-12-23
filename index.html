@@ -961,6 +961,7 @@ html, body {
         </div>
 
         <ul class="drawer-menu-list">
+            <li class="drawer-menu-item" id="testnetA2UMenuItem" style="display: flex; border-top: 1px solid rgba(255, 255, 255, 0.1); margin-top: 10px;" onclick="claimTestnetA2U()"><span>🪙</span> 1.0 Test-PI 받기</li>
             <li class="drawer-menu-item" onclick="openNavModal('aboutModal')"><span>🌊</span> Deep Blue Sea 소개</li>
             <li class="drawer-menu-item" onclick="openNavModal('creatorStudioModal')"><span>🎨</span> 크리에이터 스튜디오</li>
             <li class="drawer-menu-item" onclick="openNavModal('subscriptionActivityModal')"><span>📌</span> 나의 구독 활동</li>
@@ -2112,6 +2113,13 @@ html, body {
             }
         } catch (error) {
             console.error("Pi SDK initialization failed:", error);
+        }
+
+        // PiNet 프레임에서는 상위 PiNet hostname을 읽지 못할 수 있어
+        // 프론트엔드 도메인 판별로 메뉴를 숨기지 않습니다. A2U 지급 자격/네트워크 검증은 서버가 수행합니다.
+        const testnetA2UMenuItem = document.getElementById('testnetA2UMenuItem');
+        if (testnetA2UMenuItem) {
+            testnetA2UMenuItem.style.display = 'flex';
         }
 
         async function authenticatePiWithPayments() {
@@ -6648,29 +6656,27 @@ function startRelayCountdown(elementId, deadlineAt, onExpire) {
                 };
             });
 
-            // 서버 slots에 저장된 내 미제출 임시저장 원고를 relayDrafts와 동기화
-            if (typeof relayDrafts !== 'undefined' && Array.isArray(relayDrafts)) {
+            // 작업실 임시저장 목록은 localStorage가 아닌 MongoDB slots 응답만으로 구성합니다.
+            relayDrafts = [];
+            if (currentUserId) {
                 relayMockList.forEach(relay => {
                     (relay.slots || []).forEach(slot => {
-                        if (slot.author === currentUserId && slot.status !== 'submitted' && (slot.draftSubtitle || slot.draftContent)) {
-                            const targetCh = Number(slot.ch) || getRelayActiveChapter(relay);
-                            const existsLocal = relayDrafts.some(
-                                d => d.relayId === relay.id && Number(d.ch || targetCh) === targetCh && (d.author || currentUserId) === currentUserId
-                            );
-                            if (!existsLocal) {
-                                relayDrafts.unshift({
-                                    relayId: relay.id,
-                                    ch: targetCh,
-                                    author: currentUserId,
-                                    subtitle: slot.draftSubtitle || '무제 소제목',
-                                    content: slot.draftContent || '',
-                                    time: slot.updatedAt ? new Date(slot.updatedAt).toLocaleString() : new Date().toLocaleString()
-                                });
-                            }
-                        }
+                        if (slot.author !== currentUserId || slot.status === 'submitted' || (!slot.draftSubtitle && !slot.draftContent)) return;
+                        const targetCh = Number(slot.ch) || getRelayActiveChapter(relay);
+                        relayDrafts.push({
+                            relayId: relay.id,
+                            relayTitle: relay.title || '',
+                            ch: targetCh,
+                            author: slot.author,
+                            subtitle: slot.draftSubtitle || '무제 소제목',
+                            content: slot.draftContent || '',
+                            isFinalProposal: Boolean(slot.draftFinalProposal),
+                            time: slot.updatedAt ? new Date(slot.updatedAt).toLocaleString() : new Date().toLocaleString(),
+                            updatedAt: slot.updatedAt || null
+                        });
                     });
                 });
-                localStorage.setItem('deep_blue_relay_drafts', JSON.stringify(relayDrafts));
+                relayDrafts.sort((a, b) => new Date(b.updatedAt || 0).getTime() - new Date(a.updatedAt || 0).getTime());
             }
         }
         relayListLoadState = 'loaded';
@@ -6868,17 +6874,10 @@ async function fetchCreatorList() {
 }
         // 📖 실제 데이터 기반 '이전까지 스토리 보기' 동적 렌더링
         
-        // 📥 페이지 로드 시 localStorage에서 임시저장 원고 복원
+        // 임시저장 목록은 fetchRelayList()가 MongoDB 응답을 받은 뒤 구성합니다.
+        // 이전 localStorage 임시저장 데이터는 더 이상 읽지 않습니다.
         function loadDraftsFromStorage() {
-            try {
-                const saved = localStorage.getItem('deep_blue_relay_drafts');
-                if (saved) {
-                    relayDrafts = JSON.parse(saved);
-                }
-            } catch (e) {
-                console.error("임시저장 복원 실패:", e);
-                relayDrafts = [];
-            }
+            relayDrafts = [];
         }
 
         async function createNewRelayCard() {
@@ -7009,7 +7008,6 @@ async function fetchCreatorList() {
         contentInput.value = '';
         handleByteCheckRelay(contentInput, 'byte-status-count', 'btn-submit-relay');
     }
-    localStorage.removeItem(`relay_draft_${newRelayId}`);
 
     closeModal('createModal');
     if (typeof updateRelayHubBadges === 'function') updateRelayHubBadges();
@@ -7299,6 +7297,37 @@ function parseArchiveMeta(item) {
 }
 
 
+        async function claimTestnetA2U() {
+            // 프레임 내부 hostname은 PiNet 도메인과 다를 수 있으므로 여기서 차단하지 않습니다.
+            // 실제 지급은 서버의 Pi 인증, 중복 신청, 인원 제한 및 Testnet 네트워크 검증을 통과해야 합니다.
+            if (!confirm('테스트넷 지갑으로 1.0 Test-Pi를 1회 지급받으시겠습니까?')) return;
+
+            closeDrawer();
+            try {
+                if (!piAccessToken) {
+                    const auth = await initPiAuth();
+                    if (!auth || !piAccessToken) return;
+                }
+                const response = await fetch(`${BACKEND_URL}/api/payments/a2u/test-claim`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${piAccessToken}`
+                    },
+                    body: JSON.stringify({})
+                });
+                const result = await response.json().catch(() => ({}));
+                if (!response.ok || !result.success) {
+                    alert(result.error || 'Test-Pi 지급에 실패했습니다. 잠시 후 다시 확인해주세요.');
+                    return;
+                }
+                alert(`1.0 Test-Pi 지급이 완료되었습니다.\nTXID: ${result.txid || '-'}\n지급 인원: ${result.claimedCount}/${result.maxRecipients}`);
+            } catch (error) {
+                console.error('Testnet A2U claim failed:', error);
+                alert('Test-Pi 지급 요청 중 오류가 발생했습니다. Pi Browser에서 다시 시도해주세요.');
+            }
+        }
+               
         function syncRewardedEarningsState(rewardValue) {
             const safeReward = Math.max(0, Number(rewardValue) || 0);
             userRewardedPi = safeReward;
@@ -10358,11 +10387,6 @@ function renderAdminContentList() {
             return `relay_slot_${relayId}_ch${chNum}_${userId}`;
         }
 
-        function getRelayDraftKey(relayId, chNum, userId) {
-            return `relay_draft_${relayId}_ch${chNum}_${userId}`;
-        }
-
-
         // 릴레이 임시원고는 MongoDB 저장을 우선하고, 성공 확인 후에만 로컬 호환 캐시를 갱신합니다.
         async function persistRelayDraftToServer(payload) {
             if (!piAccessToken && typeof initPiAuth === 'function') {
@@ -10555,32 +10579,11 @@ function renderAdminContentList() {
             if (listCommentButton) listCommentButton.style.display = 'none';
 
             const v = getRelayViewerIdentity();
-            const draftKeys = [];
-            if (v.author) draftKeys.push(getRelayDraftKey(targetRelay.id, targetCh, v.author));
-            if (v.piUid && v.piUid !== v.author) draftKeys.push(getRelayDraftKey(targetRelay.id, targetCh, v.piUid));
-
-            let savedDraftRaw = null;
-            for (const dk of draftKeys) {
-                try {
-                    const val = localStorage.getItem(dk);
-                    if (val) {
-                        savedDraftRaw = val;
-                        break;
-                    }
-                } catch (e) {}
-            }
-
             const slotObj = Array.isArray(targetRelay.slots)
                 ? targetRelay.slots.find(s => Number(s.ch) === Number(targetCh) && matchesRelayViewer(s, v))
                 : null;
 
-            if (savedDraftRaw) {
-                try {
-                    const parsed = JSON.parse(savedDraftRaw);
-                    subInput.value = parsed.subtitle || '';
-                    bodyInput.value = parsed.content || '';
-                } catch (e) {}
-            } else if (slotObj && (slotObj.draftSubtitle || slotObj.draftContent)) {
+            if (slotObj && (slotObj.draftSubtitle || slotObj.draftContent)) {
                 subInput.value = slotObj.draftSubtitle || '';
                 bodyInput.value = slotObj.draftContent || '';
             } else {
@@ -10698,26 +10701,21 @@ function renderAdminContentList() {
                     content
                 });
 
-                // 서버 저장 성공 후에만 구형 화면/작업실과의 호환 캐시를 갱신합니다.
-                const draftRecord = {
-                    relayId, ch: targetCh, subtitle, content, updatedAt: Date.now()
-                };
-                localStorage.setItem(getRelayDraftKey(relayId, targetCh, currentUserId), JSON.stringify(draftRecord));
+                // MongoDB 저장 성공 후 메모리 목록과 슬롯 화면만 갱신합니다.
+                const savedAt = new Date().toISOString();
                 if (Array.isArray(targetRelay.slots)) {
                     const localSlot = targetRelay.slots.find(s => Number(s.ch) === Number(targetCh) && s.author === currentUserId);
                     if (localSlot) {
                         localSlot.draftSubtitle = subtitle;
                         localSlot.draftContent = content;
-                        localSlot.updatedAt = new Date().toISOString();
-
+                        localSlot.updatedAt = savedAt;
                     }
                 }
-                if (typeof relayDrafts !== 'undefined' && Array.isArray(relayDrafts)) {
-                    relayDrafts = relayDrafts.filter(d => !(d.relayId === relayId && Number(d.ch || targetCh) === Number(targetCh) && (d.author || currentUserId) === currentUserId));
-                    relayDrafts.unshift({ relayId, ch: targetCh, author: currentUserId, subtitle: subtitle || '무제 소제목', content, time: new Date().toLocaleString() });
-                    localStorage.setItem('deep_blue_relay_drafts', JSON.stringify(relayDrafts));
-                    if (typeof renderStudioHistoryList === 'function') renderStudioHistoryList();
-                }
+                relayDrafts = (Array.isArray(relayDrafts) ? relayDrafts : []).filter(
+                    d => !(d.relayId === relayId && Number(d.ch || targetCh) === Number(targetCh) && (d.author || currentUserId) === currentUserId)
+                );
+                relayDrafts.unshift({ relayId, relayTitle: targetRelay.title || '', ch: targetCh, author: currentUserId, subtitle: subtitle || '무제 소제목', content, time: new Date(savedAt).toLocaleString(), updatedAt: savedAt });
+                if (typeof renderStudioHistoryList === 'function') renderStudioHistoryList();
                 alert(t('alert_draft_saved_inline'));
             } catch (err) {
                 console.error('릴레이 임시저장 실패:', err);
@@ -10844,13 +10842,10 @@ function renderAdminContentList() {
                 }
             }
 
-            localStorage.removeItem(getRelayDraftKey(relayId, targetCh, currentUserId));
-            localStorage.removeItem(`relay_draft_${relayId}`);
             if (typeof relayDrafts !== 'undefined' && Array.isArray(relayDrafts)) {
                 relayDrafts = relayDrafts.filter(
                     d => !(d.relayId === relayId && Number(d.ch || targetCh) === Number(targetCh) && (d.author || currentUserId) === currentUserId)
                 );
-                localStorage.setItem('deep_blue_relay_drafts', JSON.stringify(relayDrafts));
                 if (typeof renderStudioHistoryList === 'function') renderStudioHistoryList();
             }
             if (Array.isArray(targetRelay.slots)) {
@@ -10934,14 +10929,9 @@ function renderAdminContentList() {
                 (currentPiUid && String(s.piUid || '') === String(currentPiUid));
             const alreadyInCandidates = candidates.some(c => matchesRelayViewer(c, { author: s.author, piUid: s.piUid }));
             if (!isMyOwnSlot && !alreadyInCandidates && s.status !== 'submitted') {
-                let localDraftSub = '';
-                try {
-                    const rawLocal = localStorage.getItem(getRelayDraftKey(targetRelay.id, targetWritingCh, s.author || s.piUid));
-                    if (rawLocal) localDraftSub = JSON.parse(rawLocal).subtitle || '';
-                } catch (e) {}
                 draftEntries.push({
                     author: s.author || s.piUid || t('js_anonymous'),
-                    subtitle: s.draftSubtitle || localDraftSub || '',
+                    subtitle: s.draftSubtitle || '',
                     isDraft: true
                 });
             }
@@ -11314,13 +11304,19 @@ function renderAdminContentList() {
                     content
                 });
 
-                const draftRecord = { relayId, ch: targetCh, subtitle, content, updatedAt: Date.now() };
-                localStorage.setItem(getRelayDraftKey(relayId, targetCh, currentUserId), JSON.stringify(draftRecord));
+                const savedAt = new Date().toISOString();
+                if (targetRelay && Array.isArray(targetRelay.slots)) {
+                    const localSlot = targetRelay.slots.find(s => Number(s.ch) === Number(targetCh) && s.author === currentUserId);
+                    if (localSlot) {
+                        localSlot.draftSubtitle = subtitle;
+                        localSlot.draftContent = content;
+                        localSlot.updatedAt = savedAt;
+                    }
+                }
                 relayDrafts = (Array.isArray(relayDrafts) ? relayDrafts : []).filter(
                     d => !(d.relayId === relayId && Number(d.ch || targetCh) === Number(targetCh) && (d.author || currentUserId) === currentUserId)
                 );
-                relayDrafts.unshift({ relayId, ch: targetCh, author: currentUserId, subtitle: subtitle || '무제 소제목', content, time: new Date().toLocaleString() });
-                localStorage.setItem('deep_blue_relay_drafts', JSON.stringify(relayDrafts));
+                relayDrafts.unshift({ relayId, relayTitle: targetRelay?.title || '', ch: targetCh, author: currentUserId, subtitle: subtitle || '무제 소제목', content, time: new Date(savedAt).toLocaleString(), updatedAt: savedAt });
 
                 alert(t('alert_draft_saved_studio'));
                 closeModal('writerModal');
@@ -11341,14 +11337,6 @@ function renderAdminContentList() {
     const targetRelay = relayMockList.find(r => r.id === draft.relayId);
     if (targetRelay) {
         const targetCh = Number(draft.ch) || getRelayActiveChapter(targetRelay);
-        localStorage.setItem(getRelayDraftKey(targetRelay.id, targetCh, currentUserId), JSON.stringify({
-            relayId: targetRelay.id,
-            ch: targetCh,
-            subtitle: draft.subtitle === '무제 소제목' ? '' : (draft.subtitle || ''),
-            content: draft.content || '',
-            updatedAt: Date.now()
-        }));
-
         handleListCardClick(targetRelay.id);
 
         const subInput = document.getElementById('inlineWriterSubtitle');
@@ -11660,8 +11648,6 @@ async function executeActualWriterSubmission(relayId, subtitle, content) {
 
     targetRelay.progress = `${candidates.length}/${MAX_RELAY_SLOTS} 참여중`;
 
-    localStorage.removeItem(getRelayDraftKey(relayId, targetWritingCh, currentUserId));
-    localStorage.removeItem(`relay_draft_${relayId}`);
     if (Array.isArray(targetRelay.slots)) {
         const mySlot = targetRelay.slots.find(s => Number(s.ch) === Number(targetWritingCh) && s.author === currentUserId);
         if (mySlot) {
@@ -11675,7 +11661,6 @@ async function executeActualWriterSubmission(relayId, subtitle, content) {
         relayDrafts = relayDrafts.filter(
             d => !(d.relayId === relayId && Number(d.ch || targetWritingCh) === Number(targetWritingCh) && (d.author || currentUserId) === currentUserId)
         );
-        localStorage.setItem('deep_blue_relay_drafts', JSON.stringify(relayDrafts));
         renderStudioHistoryList();
     }
 
@@ -12915,46 +12900,44 @@ function rateArchiveBook(score) {
         }
 
         // 임시저장글 삭제('✕') 및 완결 시 전체 임시저장 자동 정리
-        function deleteRelayDraft(draftIdx) {
+        async function deleteRelayDraft(draftIdx) {
             const draft = relayDrafts[draftIdx];
-            if (!draft) return;
+            if (!draft || !draft.relayId) return;
+            if (!confirm('이 임시저장 글을 MongoDB에서도 삭제할까요?')) return;
 
-            relayDrafts.splice(draftIdx, 1);
-            localStorage.setItem('deep_blue_relay_drafts', JSON.stringify(relayDrafts));
+            try {
+                await persistRelayDraftToServer({
+                    relayId: draft.relayId,
+                    ch: Number(draft.ch) || 2,
+                    author: currentUserId || draft.author || '',
+                    subtitle: '',
+                    content: '',
+                    isFinalProposal: false
+                });
 
-            if (draft.relayId) {
-                const chNum = Number(draft.ch) || 2;
-                localStorage.removeItem(getRelayDraftKey(draft.relayId, chNum, draft.author || currentUserId));
-                if (Array.isArray(relayMockList)) {
-                    const rel = relayMockList.find(r => r.id === draft.relayId);
-                    if (rel && Array.isArray(rel.slots)) {
-                        const slot = rel.slots.find(s => Number(s.ch) === chNum && s.author === (draft.author || currentUserId));
-                        if (slot) {
-                            slot.draftSubtitle = '';
-                            slot.draftContent = '';
-                        }
-
+                const relay = relayMockList.find(r => String(r.id) === String(draft.relayId));
+                if (relay && Array.isArray(relay.slots)) {
+                    const slot = relay.slots.find(s => Number(s.ch) === Number(draft.ch) && s.author === (draft.author || currentUserId));
+                    if (slot) {
+                        slot.draftSubtitle = '';
+                        slot.draftContent = '';
+                        slot.draftFinalProposal = false;
+                        slot.updatedAt = new Date().toISOString();
                     }
                 }
+                relayDrafts = relayDrafts.filter((d, idx) => idx !== draftIdx);
+                renderStudioHistoryList();
+            } catch (err) {
+                console.error('MongoDB 임시저장 삭제 실패:', err);
+                alert(err.message || '서버에서 임시저장을 삭제하지 못했습니다. 다시 시도해주세요.');
             }
-            renderStudioHistoryList();
         }
 
         function purgeDraftsForCompletedWork(workId) {
             if (!workId) return;
             const beforeLen = Array.isArray(relayDrafts) ? relayDrafts.length : 0;
             relayDrafts = (relayDrafts || []).filter(d => String(d.relayId) !== String(workId));
-            if (relayDrafts.length !== beforeLen) {
-                localStorage.setItem('deep_blue_relay_drafts', JSON.stringify(relayDrafts));
-            }
-            const keysToRemove = [];
-            for (let i = 0; i < localStorage.length; i++) {
-                const k = localStorage.key(i);
-                if (k && k.startsWith(`relay_draft_${workId}_`)) {
-                    keysToRemove.push(k);
-                }
-            }
-            keysToRemove.forEach(k => localStorage.removeItem(k));
+            // 임시저장 목록은 DB 응답으로만 구성하므로 브라우저 캐시 정리는 필요하지 않습니다.
             if (Array.isArray(relayMockList)) {
                 const rel = relayMockList.find(r => String(r.id) === String(workId));
                 if (rel && Array.isArray(rel.slots)) {
