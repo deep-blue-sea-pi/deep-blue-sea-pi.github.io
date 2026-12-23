@@ -961,7 +961,6 @@ html, body {
         </div>
 
         <ul class="drawer-menu-list">
-            <li class="drawer-menu-item" id="testnetA2UMenuItem" style="display: flex; border-top: 1px solid rgba(255, 255, 255, 0.1); margin-top: 10px;" onclick="claimTestnetA2U()"><span>🪙</span> 1.0 Test-PI 받기</li>
             <li class="drawer-menu-item" onclick="openNavModal('aboutModal')"><span>🌊</span> Deep Blue Sea 소개</li>
             <li class="drawer-menu-item" onclick="openNavModal('creatorStudioModal')"><span>🎨</span> 크리에이터 스튜디오</li>
             <li class="drawer-menu-item" onclick="openNavModal('subscriptionActivityModal')"><span>📌</span> 나의 구독 활동</li>
@@ -1072,14 +1071,14 @@ html, body {
                 </div>
                 <div class="hub-action-btn-card" onclick="showRelayListView('write')">
                     <div>
-                        <div style="font-size: 0.98rem; font-weight: 800; color: var(--success-green); margin-bottom: 2px;">📖릴레이 참여 가능한 글목록 보기 <br>(<span id="relayWriteCountBadge">0건 진행 중</span>)</div>
+                        <div style="font-size: 0.98rem; font-weight: 800; color: var(--success-green); margin-bottom: 2px;">📖릴레이 참여 가능한 글목록 보기 <br>(<span id="relayWriteCountBadge">불러오는 중...</span>)</div>
                         <div style="font-size: 0.78rem; color: var(--text-sub);">집필 경쟁이 진행 중인 릴레이에 도전하세요.</div>
                     </div>
                     <div style="font-weight: 700; color: var(--success-green);">목록보기 ➔</div>
                 </div>
                 <div class="hub-action-btn-card" onclick="showRelayListView('vote')">
                     <div>
-                        <div style="font-size: 0.98rem; font-weight: 800; color: var(--warning-orange); margin-bottom: 2px;">🗳️릴레이 후보에 투표하기 <br>(<span id="relayVoteCountBadge">0건 진행 중</span>)</div>
+                        <div style="font-size: 0.98rem; font-weight: 800; color: var(--warning-orange); margin-bottom: 2px;">🗳️릴레이 후보에 투표하기 <br>(<span id="relayVoteCountBadge">불러오는 중...</span>)</div>
                         <div style="font-size: 0.78rem; color: var(--text-sub);">독자로 참여하여 마음에 드는 후보작에 투표하세요.</div>
                     </div>
                     <div style="font-weight: 700; color: var(--warning-orange);">투표소 ➔</div>
@@ -1159,7 +1158,7 @@ html, body {
                 </div>
                 <div class="hub-action-btn-card" onclick="showCreatorListView()">
                     <div>
-                        <div style="font-size: 0.98rem; font-weight: 800; color: var(--primary-cyan); margin-bottom: 2px;">📚오리지널 작품 연재중 목록보기<br>(<span id="creatorListCountBadge">현재 0건 연재 중</span>)</div>
+                        <div style="font-size: 0.98rem; font-weight: 800; color: var(--primary-cyan); margin-bottom: 2px;">📚오리지널 작품 연재중 목록보기<br>(<span id="creatorListCountBadge">불러오는 중...</span>)</div>
                         <div style="font-size: 0.78rem; color: var(--text-sub);">크리에이터들이 연재 중인 명작들을 탐색하세요.</div>
                     </div>
                     <div style="font-weight: 700; color: var(--primary-cyan);">목록보기 ➔</div>
@@ -2115,13 +2114,6 @@ html, body {
             console.error("Pi SDK initialization failed:", error);
         }
 
-        // PiNet 프레임에서는 상위 PiNet hostname을 읽지 못할 수 있어
-        // 프론트엔드 도메인 판별로 메뉴를 숨기지 않습니다. A2U 지급 자격/네트워크 검증은 서버가 수행합니다.
-        const testnetA2UMenuItem = document.getElementById('testnetA2UMenuItem');
-        if (testnetA2UMenuItem) {
-            testnetA2UMenuItem.style.display = 'flex';
-        }
-
         async function authenticatePiWithPayments() {
             // 결제 직전에는 토큰뿐 아니라 앱 내부 사용자명/UID까지 함께 동기화합니다.
             if (typeof initPiAuth !== "function") {
@@ -2166,6 +2158,9 @@ html, body {
 
         let relayMockList = [];
         let creatorMockList = [];
+        // DB 목록은 응답이 오기 전까지 0건으로 표시하지 않습니다.
+        let relayListLoadState = 'loading';
+        let creatorListLoadState = 'loading';
 
         // ==========================================
         // 🌍 I18N (6개 언어: ko, en, zh-CN, id, es, vi) - Step 1 Core Engine
@@ -5653,9 +5648,9 @@ html, body {
             if (relayHubCards[1]) {
                 const divs = relayHubCards[1].querySelectorAll('div');
                 const writeCount = Array.isArray(relayMockList) ? relayMockList.filter(i => i && !i.isBlind && i.phase === 'write').length : 0;
-                const curBadge = (Array.isArray(relayMockList) && relayMockList.length > 0)
-                    ? t('count_in_progress', { count: writeCount })
-                    : (document.getElementById('relayWriteCountBadge')?.innerText || '불러오는 중...');
+                const curBadge = relayListLoadState === 'loading' ? '불러오는 중...'
+                    : relayListLoadState === 'error' ? '불러오기 실패'
+                    : t('count_in_progress', { count: writeCount });
                 if (divs[1]) divs[1].innerHTML = `${t('relay_write_list_btn')} <br>(<span id="relayWriteCountBadge">${curBadge}</span>)`;
                 if (divs[2]) divs[2].innerText = t('relay_write_list_sub');
                 if (divs[3]) divs[3].innerText = t('relay_write_list_go');
@@ -5663,9 +5658,9 @@ html, body {
             if (relayHubCards[2]) {
                 const divs = relayHubCards[2].querySelectorAll('div');
                 const voteCount = Array.isArray(relayMockList) ? relayMockList.filter(i => i && !i.isBlind && i.phase === 'vote').length : 0;
-                const curBadge = (Array.isArray(relayMockList) && relayMockList.length > 0)
-                    ? t('count_in_progress', { count: voteCount })
-                    : (document.getElementById('relayVoteCountBadge')?.innerText || '불러오는 중...');
+                const curBadge = relayListLoadState === 'loading' ? '불러오는 중...'
+                    : relayListLoadState === 'error' ? '불러오기 실패'
+                    : t('count_in_progress', { count: voteCount });
                 if (divs[1]) divs[1].innerHTML = `${t('relay_vote_list_btn')} <br>(<span id="relayVoteCountBadge">${curBadge}</span>)`;
                 if (divs[2]) divs[2].innerText = t('relay_vote_list_sub');
                 if (divs[3]) divs[3].innerText = t('relay_vote_list_go');
@@ -5712,7 +5707,7 @@ html, body {
             }
             if (creatorHubCards[1]) {
                 const divs = creatorHubCards[1].querySelectorAll('div');
-                const curBadge = document.getElementById('creatorListCountBadge')?.innerText || '0';
+                const curBadge = creatorListLoadState === 'loading' ? '불러오는 중...' : creatorListLoadState === 'error' ? '불러오기 실패' : t('count_serializing', { count: creatorMockList.filter(item => !item.isBlind).length });
                 if (divs[1]) divs[1].innerHTML = `${t('creator_list_btn')}<br>(<span id="creatorListCountBadge">${curBadge}</span>)`;
                 if (divs[2]) divs[2].innerText = t('creator_list_sub');
                 if (divs[3]) divs[3].innerText = t('creator_list_go');
@@ -6067,7 +6062,9 @@ function getNationCode(selectElementId) {
             const activeCreators = creatorMockList.filter(item => !item.isBlind);
             const badge = document.getElementById('creatorListCountBadge');
             if (badge) {
-                badge.innerText = t('count_serializing', { count: activeCreators.length });
+                badge.innerText = creatorListLoadState === 'loading' ? '불러오는 중...'
+                    : creatorListLoadState === 'error' ? '불러오기 실패'
+                    : t('count_serializing', { count: activeCreators.length });
             }
         }
 
@@ -6564,7 +6561,9 @@ function startRelayCountdown(elementId, deadlineAt, onExpire) {
             signal: controller.signal
         });
         clearTimeout(timeoutId);
+        if (!response.ok) throw new Error(`Relay list HTTP ${response.status}`);
         const result = await response.json();
+        if (!result.success || !Array.isArray(result.data)) throw new Error('Relay list response is invalid');
 
         if (result.success && Array.isArray(result.data)) {
             relayMockList = result.data.map(item => {
@@ -6674,8 +6673,10 @@ function startRelayCountdown(elementId, deadlineAt, onExpire) {
                 localStorage.setItem('deep_blue_relay_drafts', JSON.stringify(relayDrafts));
             }
         }
+        relayListLoadState = 'loaded';
     } catch (error) {
-        console.warn('⚠️ 스토리 릴레이 목록을 서버에서 불러오지 못했습니다. 기존 메모리 목록을 유지합니다.', error);
+        relayListLoadState = 'error';
+        console.warn('⚠️ 스토리 릴레이 목록을 서버에서 불러오지 못했습니다.', error);
     }
 
     renderRelayListContent();
@@ -6692,7 +6693,9 @@ async function fetchCreatorList() {
 
         const response = await fetch(`${baseUrl}/api/creator/list`, { signal: controller.signal });
         clearTimeout(timeoutId);
+        if (!response.ok) throw new Error(`Creator list HTTP ${response.status}`);
         const result = await response.json();
+        if (!result.success || !Array.isArray(result.data)) throw new Error('Creator list response is invalid');
         if (result.success && Array.isArray(result.data)) {
             creatorMockList = result.data.map(item => {
                 const rawChapters = Array.isArray(item.chapters) && item.chapters.length > 0
@@ -6723,8 +6726,10 @@ async function fetchCreatorList() {
                 };
             });
         }
+        creatorListLoadState = 'loaded';
     } catch (error) {
-        console.warn('⚠️ 오리지널 시리즈 목록을 서버에서 불러오지 못했습니다. 기존 메모리 목록을 유지합니다.', error);
+        creatorListLoadState = 'error';
+        console.warn('⚠️ 오리지널 시리즈 목록을 서버에서 불러오지 못했습니다.', error);
     }
 
     renderCreatorListViewContent();
@@ -7294,37 +7299,6 @@ function parseArchiveMeta(item) {
 }
 
 
-        async function claimTestnetA2U() {
-            // 프레임 내부 hostname은 PiNet 도메인과 다를 수 있으므로 여기서 차단하지 않습니다.
-            // 실제 지급은 서버의 Pi 인증, 중복 신청, 인원 제한 및 Testnet 네트워크 검증을 통과해야 합니다.
-            if (!confirm('테스트넷 지갑으로 1.0 Test-Pi를 1회 지급받으시겠습니까?')) return;
-
-            closeDrawer();
-            try {
-                if (!piAccessToken) {
-                    const auth = await initPiAuth();
-                    if (!auth || !piAccessToken) return;
-                }
-                const response = await fetch(`${BACKEND_URL}/api/payments/a2u/test-claim`, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Authorization': `Bearer ${piAccessToken}`
-                    },
-                    body: JSON.stringify({})
-                });
-                const result = await response.json().catch(() => ({}));
-                if (!response.ok || !result.success) {
-                    alert(result.error || 'Test-Pi 지급에 실패했습니다. 잠시 후 다시 확인해주세요.');
-                    return;
-                }
-                alert(`1.0 Test-Pi 지급이 완료되었습니다.\nTXID: ${result.txid || '-'}\n지급 인원: ${result.claimedCount}/${result.maxRecipients}`);
-            } catch (error) {
-                console.error('Testnet A2U claim failed:', error);
-                alert('Test-Pi 지급 요청 중 오류가 발생했습니다. Pi Browser에서 다시 시도해주세요.');
-            }
-        }
-               
         function syncRewardedEarningsState(rewardValue) {
             const safeReward = Math.max(0, Number(rewardValue) || 0);
             userRewardedPi = safeReward;
@@ -12389,9 +12363,10 @@ async function submitCreatorContinueChapter() {
 
             const writeBadge = document.getElementById('relayWriteCountBadge');
             const voteBadge = document.getElementById('relayVoteCountBadge');
+            const loadingText = relayListLoadState === 'loading' ? '불러오는 중...' : '불러오기 실패';
 
-            if (writeBadge) writeBadge.innerText = t('count_in_progress', { count: writeList.length });
-            if (voteBadge) voteBadge.innerText = t('count_in_progress', { count: voteList.length });
+            if (writeBadge) writeBadge.innerText = relayListLoadState === 'loaded' ? t('count_in_progress', { count: writeList.length }) : loadingText;
+            if (voteBadge) voteBadge.innerText = relayListLoadState === 'loaded' ? t('count_in_progress', { count: voteList.length }) : loadingText;
         }
 
         freeBoardPosts = [];
