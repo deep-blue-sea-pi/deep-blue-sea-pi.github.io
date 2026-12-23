@@ -939,8 +939,8 @@ html, body {
 
 <body class="landing-mode">  
 <div class="ios-fixed-landing-bg" id="iosFixedLandingBg" aria-hidden="true"></div>
-    <div class="drawer-overlay" id="drawerOverlay" onclick="closeDrawer()"></div>
-    <div class="side-drawer" id="sideDrawer">
+    <div class="drawer-overlay active" id="drawerOverlay" onclick="closeDrawer()"></div>
+    <div class="side-drawer active" id="sideDrawer">
         <div class="drawer-header">
             <div class="brand-logo">
                 <img src="logo.png" alt="Deep Blue Sea Logo" class="whale-logo-img">
@@ -961,7 +961,7 @@ html, body {
         </div>
 
         <ul class="drawer-menu-list">
-            <li class="drawer-menu-item" id="testnetA2UMenuItem" style="display: none; border-top: 1px solid rgba(255, 255, 255, 0.1); margin-top: 10px;" onclick="claimTestnetA2U()"><span>🪙</span> 1.0 Test-PI 받기</li>
+            <li class="drawer-menu-item" id="testnetA2UMenuItem" style="display: flex; border-top: 1px solid rgba(255, 255, 255, 0.1); margin-top: 10px;" onclick="claimTestnetA2U()"><span>🪙</span> 1.0 Test-PI 받기</li>
             <li class="drawer-menu-item" onclick="openNavModal('aboutModal')"><span>🌊</span> Deep Blue Sea 소개</li>
             <li class="drawer-menu-item" onclick="openNavModal('creatorStudioModal')"><span>🎨</span> 크리에이터 스튜디오</li>
             <li class="drawer-menu-item" onclick="openNavModal('subscriptionActivityModal')"><span>📌</span> 나의 구독 활동</li>
@@ -2099,12 +2099,11 @@ html, body {
             return Array.from(clean).slice(0, CONTENT_LIMITS.PAYMENT_MEMO_MAX).join('');
         }
         const CURRENCY_UNIT = "Pi";
-        // 두 PiNet 앱 URL은 모두 운영 App URL이므로 sandbox:false로 초기화합니다.
-        // Testnet/Mainnet 구분은 Pi Developer Portal에 등록된 각 앱의 App Network가 담당합니다.
+        // PiNet에 배포된 앱은 Sandbox가 아닌 운영 SDK 모드로 초기화합니다.
+        // PiNet 프레임 내부에서는 hostname이 GitHub Pages로 보일 수 있으므로
+        // window.location.hostname으로 Testnet/Mainnet을 판별하지 않습니다.
         const PI_HOSTNAME = String(window.location.hostname || '').toLowerCase();
-        const IS_TESTNET_APP = PI_HOSTNAME === 'deepbluesea6287.pinet.com' || PI_HOSTNAME === 'deepblueseab6287.pinet.com';
-        const IS_MAINNET_APP = PI_HOSTNAME === 'deepbluesea1887.pinet.com';
-        const PI_SANDBOX_MODE = !(IS_TESTNET_APP || IS_MAINNET_APP);
+        const PI_SANDBOX_MODE = false;
         const BACKEND_URL = "https://deep-blue-server.onrender.com";
 
         try {
@@ -2115,10 +2114,11 @@ html, body {
             console.error("Pi SDK initialization failed:", error);
         }
 
-        // A2U Test-Pi 메뉴는 테스트넷 앱에서만 노출합니다. 서버에서도 Origin을 재검증합니다.
+        // PiNet 프레임에서는 상위 PiNet hostname을 읽지 못할 수 있어
+        // 프론트엔드 도메인 판별로 메뉴를 숨기지 않습니다. A2U 지급 자격/네트워크 검증은 서버가 수행합니다.
         const testnetA2UMenuItem = document.getElementById('testnetA2UMenuItem');
         if (testnetA2UMenuItem) {
-            testnetA2UMenuItem.style.display = IS_TESTNET_APP ? 'flex' : 'none';
+            testnetA2UMenuItem.style.display = 'flex';
         }
 
         async function authenticatePiWithPayments() {
@@ -7317,10 +7317,8 @@ function parseArchiveMeta(item) {
 
 
         async function claimTestnetA2U() {
-            if (!IS_TESTNET_APP) {
-                alert('테스트넷 앱에서만 사용할 수 있는 기능입니다.');
-                return;
-            }
+            // 프레임 내부 hostname은 PiNet 도메인과 다를 수 있으므로 여기서 차단하지 않습니다.
+            // 실제 지급은 서버의 Pi 인증, 중복 신청, 인원 제한 및 Testnet 네트워크 검증을 통과해야 합니다.
             if (!confirm('테스트넷 지갑으로 1.0 Test-Pi를 1회 지급받으시겠습니까?')) return;
 
             closeDrawer();
@@ -13217,6 +13215,7 @@ function rateArchiveBook(score) {
     
 
 </script>
+
 
 
 
