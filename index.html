@@ -939,8 +939,8 @@ html, body {
 
 <body class="landing-mode">  
 <div class="ios-fixed-landing-bg" id="iosFixedLandingBg" aria-hidden="true"></div>
-    <div class="drawer-overlay active" id="drawerOverlay" onclick="closeDrawer()"></div>
-    <div class="side-drawer active" id="sideDrawer">
+    <div class="drawer-overlay" id="drawerOverlay" onclick="closeDrawer()"></div>
+    <div class="side-drawer" id="sideDrawer">
         <div class="drawer-header">
             <div class="brand-logo">
                 <img src="logo.png" alt="Deep Blue Sea Logo" class="whale-logo-img">
@@ -10410,6 +10410,31 @@ function renderAdminContentList() {
             return `relay_draft_${relayId}_ch${chNum}_${userId}`;
         }
 
+
+        // 릴레이 임시원고는 MongoDB 저장을 우선하고, 성공 확인 후에만 로컬 호환 캐시를 갱신합니다.
+        async function persistRelayDraftToServer(payload) {
+            if (!piAccessToken && typeof initPiAuth === 'function') {
+                const authResult = await initPiAuth();
+                if (authResult?.accessToken) piAccessToken = authResult.accessToken;
+            }
+            if (!piAccessToken) {
+                throw new Error(t('alert_login_required') || 'Pi 로그인이 필요합니다.');
+            }
+            const response = await fetch(`${BACKEND_URL}/api/relay/draft`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${piAccessToken}`
+                },
+                body: JSON.stringify(payload)
+            });
+            const result = await response.json().catch(() => ({}));
+            if (!response.ok || !result?.success) {
+                throw new Error(result?.message || '서버 임시저장에 실패했습니다.');
+            }
+            return result;
+        }
+
         function getActivePiUidForRelay() {
             if (typeof currentPiUid !== 'undefined' && currentPiUid) {
                 return String(currentPiUid).trim();
@@ -10701,7 +10726,8 @@ function renderAdminContentList() {
                 alert(t('alert_draft_body_max', { max: CONTENT_LIMITS.STORY_BODY_MAX.toLocaleString() }));
                 return;
             }
-            if (!sanitizeInputText(rawBody, { preserveNewlines: true })) {
+            const content = sanitizeInputText(rawBody, { preserveNewlines: true });
+            if (!content) {
                 alert(t('alert_draft_body_empty'));
                 return;
             }
@@ -10710,59 +10736,41 @@ function renderAdminContentList() {
                 return;
             }
             const subtitle = sanitizeInputText(rawSub, { preserveNewlines: false });
-            const content = sanitizeInputText(rawBody, { preserveNewlines: true });
-
-            localStorage.setItem(getRelayDraftKey(relayId, targetCh, currentUserId), JSON.stringify({
-                relayId,
-                ch: targetCh,
-                subtitle,
-                content,
-                updatedAt: Date.now()
-            }));
-
-            if (Array.isArray(targetRelay.slots)) {
-                const localSlot = targetRelay.slots.find(s => Number(s.ch) === Number(targetCh) && s.author === currentUserId);
-                if (localSlot) {
-                    localSlot.draftSubtitle = subtitle;
-                    localSlot.draftContent = content;
-                    localSlot.updatedAt = new Date().toISOString();
-                    localStorage.setItem('saved_relay_list', JSON.stringify(relayMockList));
-                }
-            }
-
-            if (typeof relayDrafts !== 'undefined' && Array.isArray(relayDrafts)) {
-                relayDrafts = relayDrafts.filter(
-                    d => !(d.relayId === relayId && Number(d.ch || targetCh) === Number(targetCh) && (d.author || currentUserId) === currentUserId)
-                );
-                relayDrafts.unshift({
-                    relayId,
-                    ch: targetCh,
-                    author: currentUserId,
-                    subtitle: subtitle || '무제 소제목',
-                    content,
-                    time: new Date().toLocaleString()
-                });
-                localStorage.setItem('deep_blue_relay_drafts', JSON.stringify(relayDrafts));
-                if (typeof renderStudioHistoryList === 'function') renderStudioHistoryList();
-            }
 
             try {
-                await fetch(`${BACKEND_URL}/api/relay/draft`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        relayId,
-                        ch: targetCh,
-                        author: currentUserId || 'Pioneer',
-                        subtitle,
-                        content
-                    })
+                await persistRelayDraftToServer({
+                    relayId,
+                    ch: targetCh,
+                    author: currentUserId || 'Pioneer',
+                    subtitle,
+                    content
                 });
-            } catch (err) {
-                console.warn('임시저장 서버 동기화 보류:', err);
-            }
 
-            alert(t("alert_draft_saved_inline"));
+                // 서버 저장 성공 후에만 구형 화면/작업실과의 호환 캐시를 갱신합니다.
+                const draftRecord = {
+                    relayId, ch: targetCh, subtitle, content, updatedAt: Date.now()
+                };
+                localStorage.setItem(getRelayDraftKey(relayId, targetCh, currentUserId), JSON.stringify(draftRecord));
+                if (Array.isArray(targetRelay.slots)) {
+                    const localSlot = targetRelay.slots.find(s => Number(s.ch) === Number(targetCh) && s.author === currentUserId);
+                    if (localSlot) {
+                        localSlot.draftSubtitle = subtitle;
+                        localSlot.draftContent = content;
+                        localSlot.updatedAt = new Date().toISOString();
+                        localStorage.setItem('saved_relay_list', JSON.stringify(relayMockList));
+                    }
+                }
+                if (typeof relayDrafts !== 'undefined' && Array.isArray(relayDrafts)) {
+                    relayDrafts = relayDrafts.filter(d => !(d.relayId === relayId && Number(d.ch || targetCh) === Number(targetCh) && (d.author || currentUserId) === currentUserId));
+                    relayDrafts.unshift({ relayId, ch: targetCh, author: currentUserId, subtitle: subtitle || '무제 소제목', content, time: new Date().toLocaleString() });
+                    localStorage.setItem('deep_blue_relay_drafts', JSON.stringify(relayDrafts));
+                    if (typeof renderStudioHistoryList === 'function') renderStudioHistoryList();
+                }
+                alert(t('alert_draft_saved_inline'));
+            } catch (err) {
+                console.error('릴레이 임시저장 실패:', err);
+                alert(err.message || '서버 저장에 실패했습니다. 네트워크 연결을 확인한 뒤 다시 시도해주세요.');
+            }
         }
 
         async function submitInlineRelayDraft() {
@@ -11307,13 +11315,13 @@ function renderAdminContentList() {
     openModal('writerModal');
 }
              
-        function saveRelayDraft() {
+        async function saveRelayDraft() {
             const relayId = document.getElementById('activeRelayId').value;
             const rawSub = document.getElementById('writerSubtitleInput').value || '';
             const rawBody = document.getElementById('writerInputContent').value || '';
             const targetRelay = relayMockList.find(r => r.id === relayId);
             const targetCh = targetRelay ? getRelayActiveChapter(targetRelay) : 2;
-            
+
             if (Array.from(rawSub).length > CONTENT_LIMITS.STORY_TITLE_MAX) {
                 alert(t('alert_draft_sub_max', { max: CONTENT_LIMITS.STORY_TITLE_MAX }));
                 return;
@@ -11322,7 +11330,8 @@ function renderAdminContentList() {
                 alert(t('alert_draft_body_max', { max: CONTENT_LIMITS.STORY_BODY_MAX.toLocaleString() }));
                 return;
             }
-            if (!sanitizeInputText(rawBody, { preserveNewlines: true })) {
+            const content = sanitizeInputText(rawBody, { preserveNewlines: true });
+            if (!content) {
                 alert(t('alert_draft_body_empty'));
                 return;
             }
@@ -11331,36 +11340,33 @@ function renderAdminContentList() {
                 return;
             }
             const subtitle = sanitizeInputText(rawSub, { preserveNewlines: false });
-            const content = sanitizeInputText(rawBody, { preserveNewlines: true });
 
-            localStorage.setItem(getRelayDraftKey(relayId, targetCh, currentUserId), JSON.stringify({
-                relayId,
-                ch: targetCh,
-                subtitle,
-                content,
-                updatedAt: Date.now()
-            }));
+            try {
+                await persistRelayDraftToServer({
+                    relayId,
+                    ch: targetCh,
+                    author: currentUserId || 'Pioneer',
+                    subtitle,
+                    content
+                });
 
-            relayDrafts = relayDrafts.filter(
-                d => !(d.relayId === relayId && Number(d.ch || targetCh) === Number(targetCh) && (d.author || currentUserId) === currentUserId)
-            );
-            relayDrafts.unshift({
-                relayId,
-                ch: targetCh,
-                author: currentUserId,
-                subtitle: subtitle || '무제 소제목',
-                content,
-                time: new Date().toLocaleString()
-            });
+                const draftRecord = { relayId, ch: targetCh, subtitle, content, updatedAt: Date.now() };
+                localStorage.setItem(getRelayDraftKey(relayId, targetCh, currentUserId), JSON.stringify(draftRecord));
+                relayDrafts = (Array.isArray(relayDrafts) ? relayDrafts : []).filter(
+                    d => !(d.relayId === relayId && Number(d.ch || targetCh) === Number(targetCh) && (d.author || currentUserId) === currentUserId)
+                );
+                relayDrafts.unshift({ relayId, ch: targetCh, author: currentUserId, subtitle: subtitle || '무제 소제목', content, time: new Date().toLocaleString() });
+                localStorage.setItem('deep_blue_relay_drafts', JSON.stringify(relayDrafts));
 
-            // 💡 로컬스토리지에 즉시 영구 반영
-            localStorage.setItem('deep_blue_relay_drafts', JSON.stringify(relayDrafts));
-
-            alert(t("alert_draft_saved_studio"));
-            closeModal('writerModal');
-            renderStudioHistoryList();
+                alert(t('alert_draft_saved_studio'));
+                closeModal('writerModal');
+                renderStudioHistoryList();
+            } catch (err) {
+                console.error('작업실 임시저장 실패:', err);
+                alert(err.message || '서버 저장에 실패했습니다. 네트워크 연결을 확인한 뒤 다시 시도해주세요.');
+            }
         }
-        
+
         // 📝 임시저장된 원고를 다시 작업실(인라인 에디터)로 불러오기
         function loadDraftToWriter(draftIdx) {
     const draft = relayDrafts[draftIdx];
