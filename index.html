@@ -2121,57 +2121,6 @@ html, body {
             testnetA2UMenuItem.style.display = IS_TESTNET_APP ? 'flex' : 'none';
         }
 
-        // TEMPORARY TEST-PI MENU DIAGNOSTICS — remove after troubleshooting.
-        (function installTestPiMenuDiagnostics() {
-            const panel = document.createElement('div');
-            panel.id = 'testPiMenuDiagnosticPanel';
-            panel.style.cssText = 'position:fixed;right:8px;bottom:8px;z-index:2147483647;max-width:46vw;width:310px;max-height:42vh;overflow:auto;background:rgba(4,12,28,.96);color:#d9f3ff;border:2px solid #22c5f5;border-radius:10px;padding:9px;font:11px/1.4 -apple-system,BlinkMacSystemFont,sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.55);white-space:pre-wrap;word-break:break-all;';
-            panel.textContent = 'TEST-PI 진단 정보 수집 중...';
-            document.body.appendChild(panel);
-
-            const errors = [];
-            window.addEventListener('error', function(e) {
-                errors.push('JS 오류: ' + (e.message || 'unknown') + ' @ ' + (e.filename || '') + ':' + (e.lineno || ''));
-                render();
-            });
-            window.addEventListener('unhandledrejection', function(e) {
-                const reason = e.reason && (e.reason.message || String(e.reason));
-                errors.push('Promise 오류: ' + (reason || 'unknown'));
-                render();
-            });
-
-            function render() {
-                const el = document.getElementById('testnetA2UMenuItem');
-                const drawer = document.getElementById('sideDrawer');
-                const list = el ? el.parentElement : null;
-                const cs = el ? getComputedStyle(el) : null;
-                const ds = drawer ? getComputedStyle(drawer) : null;
-                const duplicateCount = document.querySelectorAll('[id="testnetA2UMenuItem"]').length;
-                const lines = [
-                    'TEST-PI 임시 진단',
-                    'hostname: ' + String(location.hostname),
-                    'href: ' + String(location.href).slice(0, 130),
-                    'IS_TESTNET_APP: ' + String(IS_TESTNET_APP),
-                    'PI_SANDBOX_MODE: ' + String(PI_SANDBOX_MODE),
-                    'menu element: ' + String(!!el) + ' / duplicate: ' + duplicateCount,
-                    'inline display: ' + (el ? el.style.display : 'N/A'),
-                    'computed display: ' + (cs ? cs.display : 'N/A'),
-                    'visibility: ' + (cs ? cs.visibility : 'N/A'),
-                    'opacity: ' + (cs ? cs.opacity : 'N/A'),
-                    'parent display: ' + (list ? getComputedStyle(list).display : 'N/A'),
-                    'drawer display: ' + (ds ? ds.display : 'N/A'),
-                    'drawer visibility: ' + (ds ? ds.visibility : 'N/A'),
-                    'drawer class: ' + (drawer ? drawer.className : 'N/A'),
-                    '최근 오류: ' + (errors.length ? errors.slice(-2).join(' | ') : '없음')
-                ];
-                panel.textContent = lines.join('\n');
-            }
-            render();
-            window.addEventListener('load', render);
-            setTimeout(render, 500);
-            setTimeout(render, 1800);
-        })();
-
         async function authenticatePiWithPayments() {
             // 결제 직전에는 토큰뿐 아니라 앱 내부 사용자명/UID까지 함께 동기화합니다.
             if (typeof initPiAuth !== "function") {
@@ -13268,6 +13217,9 @@ function rateArchiveBook(score) {
     
 
 </script>
+
+
+
 
 
 
