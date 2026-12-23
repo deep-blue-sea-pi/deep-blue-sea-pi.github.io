@@ -961,7 +961,7 @@ html, body {
         </div>
 
         <ul class="drawer-menu-list">
-            <li class="drawer-menu-item" id="testnetA2UMenuItem" style="display: none; border-top: 1px solid rgba(255,255,255,0.1); margin-top: 10px;" onclick="claimTestnetA2U()"><span>🪙</span> 1.0 Test-PI 받기</li>
+            <li class="drawer-menu-item" id="testnetA2UMenuItem" style="display: none; border-top: 1px solid rgba(255, 255, 255, 0.1); margin-top: 10px;" onclick="claimTestnetA2U()"><span>🪙</span> 1.0 Test-PI 받기</li>
             <li class="drawer-menu-item" onclick="openNavModal('aboutModal')"><span>🌊</span> Deep Blue Sea 소개</li>
             <li class="drawer-menu-item" onclick="openNavModal('creatorStudioModal')"><span>🎨</span> 크리에이터 스튜디오</li>
             <li class="drawer-menu-item" onclick="openNavModal('subscriptionActivityModal')"><span>📌</span> 나의 구독 활동</li>
@@ -2102,7 +2102,7 @@ html, body {
         // 두 PiNet 앱 URL은 모두 운영 App URL이므로 sandbox:false로 초기화합니다.
         // Testnet/Mainnet 구분은 Pi Developer Portal에 등록된 각 앱의 App Network가 담당합니다.
         const PI_HOSTNAME = String(window.location.hostname || '').toLowerCase();
-        const IS_TESTNET_APP = PI_HOSTNAME === 'deepbluesea6287.pinet.com';
+        const IS_TESTNET_APP = PI_HOSTNAME === 'deepbluesea6287.pinet.com' || PI_HOSTNAME === 'deepblueseab6287.pinet.com';
         const IS_MAINNET_APP = PI_HOSTNAME === 'deepbluesea1887.pinet.com';
         const PI_SANDBOX_MODE = !(IS_TESTNET_APP || IS_MAINNET_APP);
         const BACKEND_URL = "https://deep-blue-server.onrender.com";
