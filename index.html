@@ -1592,7 +1592,7 @@ body.landing-mode .landing-info-card b {
             </div>
             <button class="btn btn-primary" style="margin-top: 8px; padding: 8px; font-size: 0.8rem;" onclick="initPiAuth()">🪙 Connect Pi Wallet</button>
             <div class="user-balance-box" style="margin-top: 8px;">
-                <div>💰 Total Earnings: <b id="drawerTotalNet">0.0</b> PI</div>
+                <div>💰 Total Earnings: <b id="drawerTotalNet">0.0000</b> PI</div>
             </div>
         </div>
 
@@ -6230,7 +6230,7 @@ body.landing-mode .landing-info-card b {
             if (piLoginBtn) piLoginBtn.innerText = t('drawer_pi_login');
             const balBox = document.querySelector('.user-balance-box > div');
             if (balBox) {
-                const amt = (typeof userRewardedPi === 'number' ? Math.max(0, userRewardedPi).toFixed(1) : '0.0');
+                const amt = (typeof userRewardedPi === 'number' ? Math.max(0, userRewardedPi).toFixed(4) : '0.0000');
                 balBox.innerHTML = t('drawer_total_net', { amount: amt });
             }
 
@@ -7215,7 +7215,7 @@ function startRelayCountdown(elementId, deadlineAt, onExpire) {
         async function fetchRelayList() {
     try {
         const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 10000);
+        const timeoutId = setTimeout(() => controller.abort(), 12000);
 
         const response = await fetch(`${BACKEND_URL}/api/relay/list`, {
             signal: controller.signal
@@ -7344,7 +7344,7 @@ function startRelayCountdown(elementId, deadlineAt, onExpire) {
 async function fetchCreatorList() {
     try {
         const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 10000);
+        const timeoutId = setTimeout(() => controller.abort(), 12000);
         const baseUrl = (typeof BACKEND_URL !== 'undefined' && BACKEND_URL)
             ? BACKEND_URL
             : 'https://deep-blue-server.onrender.com';
@@ -7744,7 +7744,7 @@ async function fetchCreatorList() {
 async function fetchArchiveListFromServer() {
     try {
         const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 10000);
+        const timeoutId = setTimeout(() => controller.abort(), 5000);
         const baseUrl = (typeof BACKEND_URL !== 'undefined' && BACKEND_URL)
             ? BACKEND_URL
             : 'https://deep-blue-server.onrender.com';
@@ -7960,7 +7960,7 @@ function parseArchiveMeta(item) {
             const displayReward = Math.max(0, Number(userRewardedPi) || 0);
             currentBalance = displayReward;
             const totalNetEl = document.getElementById('drawerTotalNet');
-            if (totalNetEl) totalNetEl.innerText = displayReward.toFixed(1);
+            if (totalNetEl) totalNetEl.innerText = displayReward.toFixed(4);
         }
 
         function openDrawer() {
@@ -8370,7 +8370,7 @@ async function clearAllAlarms() {
         function renderStudioHistoryList() {
             const container = document.getElementById('studioIntegratedAccordion');
             const balanceEl = document.getElementById('studioClaimableBalance');
-            if (balanceEl) balanceEl.innerText = `${creatorClaimablePi.toFixed(3)} PI`;
+            if (balanceEl) balanceEl.innerText = `${creatorClaimablePi.toFixed(4)} PI`;
             if (!container) return;
 
             const hiddenKeys = getHiddenStudioHistoryKeys(currentUserId);
@@ -8881,7 +8881,7 @@ async function clearAllAlarms() {
         creatorClaimablePi = nextClaimable;
         syncRewardedEarningsState(nextClaimable);
         const studioBalEl = document.getElementById('studioClaimableBalance');
-        if (studioBalEl) studioBalEl.innerText = `${nextClaimable.toFixed(1)} PI`;
+        if (studioBalEl) studioBalEl.innerText = `${nextClaimable.toFixed(4)} PI`;
 
         if (Array.isArray(data.history)) {
             creatorStudioHistory = data.history.map(h => ({
@@ -8893,7 +8893,7 @@ async function clearAllAlarms() {
                     : `제 ${h.chapter || 0}화 우승`,
                 share: h.type === 'claim'
                     ? `-${Number(h.grossAmount ?? h.amount ?? 0).toFixed(2)} PI`
-                    : `+${Number(h.amount || 0).toFixed(3)} PI`,
+                    : `+${Number(h.amount || 0).toFixed(4)} PI`,
                 ch: Number(h.chapter) || 0,
                 txid: h.txid || ''
             }));
@@ -8957,7 +8957,7 @@ async function fetchCreatorEarningsFromServer() {
                             title: h.relayTitle || '릴레이 우승작',
                             type: 'relay',
                             status: `제 ${h.chapter}화 우승`,
-                            share: `+${Number(h.amount || 0).toFixed(3)} PI`,
+                            share: `+${Number(h.amount || 0).toFixed(4)} PI`,
                             ch: Number(h.chapter) || 0
                         });
                     }
@@ -8965,7 +8965,7 @@ async function fetchCreatorEarningsFromServer() {
             }
             const balanceEl = document.getElementById('studioClaimableBalance');
             if (balanceEl) {
-                balanceEl.innerText = `${creatorClaimablePi.toFixed(3)} PI`;
+                balanceEl.innerText = `${creatorClaimablePi.toFixed(4)} PI`;
             }
             if (typeof renderStudioHistoryList === 'function') {
                 renderStudioHistoryList();
