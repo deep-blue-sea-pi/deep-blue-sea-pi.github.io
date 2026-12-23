@@ -1009,6 +1009,216 @@ html, body {
         }
 
 
+
+
+/* ===== STORY RELAY HUB REFRESH V1: sea-glass visual layer only ===== */
+#relay-section {
+    color: var(--text-bright);
+}
+#relay-section .hub-container {
+    gap: 18px;
+    padding: 4px 0 18px;
+}
+#relay-section .hub-guide-card {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(145deg, rgba(9, 49, 66, .94), rgba(5, 27, 48, .94));
+    border: 1px solid rgba(114, 214, 210, .34);
+    border-radius: 24px;
+    padding: 22px 20px;
+    box-shadow: 0 12px 30px rgba(0, 8, 22, .24), inset 0 1px 0 rgba(255,255,255,.05);
+    backdrop-filter: blur(14px);
+}
+#relay-section .hub-guide-card::after {
+    content: "";
+    position: absolute;
+    width: 190px;
+    height: 190px;
+    right: -105px;
+    top: -105px;
+    border: 1px solid rgba(114,214,210,.14);
+    border-radius: 50%;
+    box-shadow: 0 0 0 18px rgba(114,214,210,.035), 0 0 0 38px rgba(114,214,210,.025);
+    pointer-events: none;
+}
+#relay-section .hub-guide-card > div:first-child {
+    color: #83ded7 !important;
+    font-size: 1.22rem !important;
+    letter-spacing: -.02em;
+    margin-bottom: 12px !important;
+}
+#relay-section .hub-guide-card > div:nth-child(2) {
+    font-size: .92rem !important;
+    line-height: 1.78 !important;
+}
+#relay-section .hub-guide-card > div:nth-child(2) > div:nth-child(2) {
+    color: #83ded7 !important;
+    margin-top: 18px;
+}
+#relay-section .hub-guide-card > div:nth-child(2) > div:nth-child(2) + div > div {
+    background: rgba(114,214,210,.065);
+    border: 1px solid rgba(114,214,210,.13);
+    border-radius: 12px;
+    padding: 10px 12px;
+    line-height: 1.6;
+}
+#relay-section .hub-guide-card b {
+    color: #e7fbfa;
+}
+#relay-section .hub-guide-card span {
+    color: #a9c7d1 !important;
+}
+#relay-section .hub-action-btn-card {
+    position: relative;
+    overflow: hidden;
+    min-height: 104px;
+    padding: 20px 18px;
+    border-radius: 22px;
+    border: 1px solid rgba(114,214,210,.32);
+    background: linear-gradient(135deg, rgba(9, 58, 70, .94), rgba(5, 34, 54, .96));
+    box-shadow: 0 10px 24px rgba(0, 8, 22, .2), inset 0 1px 0 rgba(255,255,255,.045);
+    transition: transform .2s ease, border-color .2s ease, background .2s ease;
+}
+#relay-section .hub-action-btn-card::after {
+    content: "";
+    position: absolute;
+    width: 145px;
+    height: 145px;
+    right: -70px;
+    top: -78px;
+    border-radius: 50%;
+    border: 1px solid rgba(114,214,210,.12);
+    box-shadow: 0 0 0 16px rgba(114,214,210,.035);
+    pointer-events: none;
+}
+#relay-section .hub-action-btn-card > div {
+    position: relative;
+    z-index: 1;
+}
+#relay-section .hub-action-btn-card > div:first-child > div:first-child {
+    font-size: 1rem !important;
+    line-height: 1.5;
+}
+#relay-section .hub-action-btn-card > div:first-child > div:nth-child(2) {
+    color: #b2cbd3 !important;
+    line-height: 1.55;
+    margin-top: 5px;
+}
+#relay-section .hub-action-btn-card > div:last-child {
+    white-space: nowrap;
+    font-size: .86rem;
+}
+#relay-section .hub-action-btn-card:active {
+    transform: scale(.985);
+    border-color: rgba(114,214,210,.7);
+}
+#relay-section .section-header {
+    margin: 8px 0 16px;
+}
+#relay-section .section-title {
+    color: #83ded7;
+}
+#relay-section .view-toggle-btn,
+#relay-section .sort-select {
+    border-color: rgba(114,214,210,.38);
+    background: rgba(7, 42, 59, .94);
+    color: #bdebe8;
+    border-radius: 11px;
+}
+#relay-section .view-toggle-btn:active {
+    background: rgba(114,214,210,.18);
+}
+#relay-section .board-list-container {
+    gap: 12px;
+}
+#relay-section .relay-list-row-v2 {
+    padding: 15px 13px;
+    min-height: 82px;
+    border-radius: 18px;
+    border: 1px solid rgba(114,214,210,.28);
+    background: linear-gradient(135deg, rgba(8, 48, 64, .96), rgba(5, 28, 48, .97));
+    box-shadow: 0 8px 20px rgba(0, 8, 22, .18), inset 0 1px 0 rgba(255,255,255,.035);
+}
+#relay-section .relay-list-row-v2:active {
+    border-color: rgba(114,214,210,.7);
+    background: rgba(12, 66, 76, .98);
+}
+#relay-section .relay-list-nation {
+    color: #a5e8e2;
+    background: rgba(114,214,210,.14);
+    border: 1px solid rgba(114,214,210,.16);
+    border-radius: 7px;
+}
+#relay-section .relay-list-title {
+    color: #effafa;
+    font-size: .94rem;
+}
+#relay-section .relay-list-line2 {
+    line-height: 1.5;
+}
+#relay-section .relay-list-action-box {
+    border-color: rgba(114,214,210,.55);
+    background: rgba(114,214,210,.13);
+    color: #91e1da;
+    border-radius: 12px;
+    min-width: 82px;
+}
+#relay-section .relay-list-action-box.vote-mode {
+    border-color: rgba(245,190,100,.55);
+    background: rgba(245,190,100,.12);
+    color: #f4c77e;
+}
+@media (max-width: 480px) {
+    #relay-section .hub-guide-card {
+        padding: 19px 16px;
+        border-radius: 21px;
+    }
+    #relay-section .hub-action-btn-card {
+        min-height: 96px;
+        padding: 17px 15px;
+        border-radius: 19px;
+        gap: 10px;
+    }
+    #relay-section .hub-action-btn-card > div:last-child {
+        font-size: .78rem;
+    }
+    #relay-section .relay-list-row-v2 {
+        padding: 13px 11px;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    #relay-section .hub-action-btn-card { transition: none; }
+}
+
+
+
+/* ===== STORY RELAY GUIDE: unboxed step list + localized loading badges ===== */
+#relay-section .hub-guide-card > div:nth-child(2) > div:nth-child(2) + div {
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+    margin-top: 10px;
+}
+#relay-section .hub-guide-card > div:nth-child(2) > div:nth-child(2) + div > div {
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    line-height: 1.62;
+}
+#relay-section .hub-guide-card > div:nth-child(2) > div:nth-child(2) + div > div b {
+    display: inline-block;
+    color: #e7fbfa;
+    font-weight: 750;
+}
+#relay-section .hub-guide-card > div:nth-child(2) > div:nth-child(2) + div > div span {
+    display: inline-block;
+    margin-top: 3px;
+    color: #a9c7d1 !important;
+}
+
 </style>
     <meta http-equiv="X-Content-Type-Options" content="nosniff">
     <meta name="referrer" content="strict-origin-when-cross-origin">
@@ -1081,7 +1291,7 @@ html, body {
 
     <div class="container">
         <!-- 홈 메인 섹션 -->
-        <div id="home-section" class="landing-container" style="display: flex;">
+        <div id="home-section" class="landing-container">
             <div class="landing-header-box">
                 <img src="logo.png" alt="Deep Blue Sea Logo" class="landing-logo-large">
                 <div class="landing-title-large notranslate">DEEP BLUE SEA</div>
@@ -1125,7 +1335,7 @@ html, body {
 
         <!-- 스토리 릴레이 허브 & 목록 섹션 -->
         <div id="relay-section" style="display: none;">
-            <div id="relayHubView" class="hub-container" style="display: flex;">
+            <div id="relayHubView" class="hub-container">
                 <div class="hub-guide-card">
                     <div style="font-size: 1.15rem; font-weight: 800; color: var(--primary-cyan); margin-bottom: 10px;">✍️ 스토리 릴레이 참여 가이드</div>
                     <div style="font-size: 0.88rem; color: var(--text-bright); line-height: 1.7;">
@@ -1186,13 +1396,33 @@ html, body {
                     </select>
                 </div>
 
-                <div id="relay-card-container" class="board-list-container"></div>
+                <div id="relay-card-container" class="board-list-container">
+                <div class="relay-list-row-v2" onclick="handleListCardClick('card_1796748854216')">
+                    <div class="relay-list-left">
+                        <div class="relay-list-line1">
+                            <span class="list-item-num-top">#1</span>
+                            <span class="relay-list-nation">KR</span>
+                            <span class="relay-list-title">무제 테스트</span>
+                        </div>
+                        <div class="relay-list-line2">
+                            <span style="color: var(--primary-cyan); font-weight: 700;">3화</span>
+                            <span>·</span>
+                            <span style="color: var(--success-green); font-weight: 700;">0/10 참여중</span>
+                            <span>·</span>
+                            <span style="color: var(--warning-orange);">⏳ 00일 00:00:00</span>
+                        </div>
+                    </div>
+                    <button type="button" class="relay-list-action-box " onclick="event.stopPropagation(); handleListCardClick('card_1796748854216')">
+                        <span class="relay-list-action-main">이어쓰기</span>
+                    </button>
+                </div>
+            </div>
             </div>
         </div>
 
         <!--  허브 & 목록 섹션 -->
         <div id="creator-section" style="display: none;">
-            <div id="creatorHubView" class="hub-container" style="display: flex;">
+            <div id="creatorHubView" class="hub-container">
                 <div class="hub-guide-card">
                     <div style="font-size: 1.15rem; font-weight: 800; color: var(--success-green); margin-bottom: 10px;">🎨 오리지널 시리즈 연재 가이드</div>
                     <div style="font-size: 0.88rem; color: var(--text-bright); line-height: 1.7;">
@@ -1216,7 +1446,7 @@ html, body {
                 </div>
                 <div class="hub-action-btn-card" onclick="showCreatorListView()">
                     <div>
-                        <div style="font-size: 0.98rem; font-weight: 800; color: var(--primary-cyan); margin-bottom: 2px;">📚오리지널 작품 연재중 목록보기<br>(<span id="creatorListCountBadge">불러오는 중...</span>)</div>
+                        <div style="font-size: 0.98rem; font-weight: 800; color: var(--primary-cyan); margin-bottom: 2px;">📚오리지널 작품 연재중 목록보기<br>(<span id="creatorListCountBadge">연재 목록을 불러오는 중...</span>)</div>
                         <div style="font-size: 0.78rem; color: var(--text-sub);">크리에이터들이 연재 중인 명작들을 탐색하세요.</div>
                     </div>
                     <div style="font-weight: 700; color: var(--primary-cyan);">목록보기 ➔</div>
@@ -1246,7 +1476,63 @@ html, body {
                     </select>
                 </div>
 
-                <div id="creator-card-container" class="board-list-container"></div>
+                <div id="creator-card-container" class="board-list-container">
+                <div class="creator-list-row-v2" onclick="openCreatorReadModal('테스트 오리지널 (결제검증용)', 3, 'test_creator')">
+                    <div class="creator-list-left">
+                        <div class="creator-list-line1">
+                            <span class="list-item-num-top">#2</span>
+                            <span class="relay-list-nation">KR</span>
+                            <span class="relay-list-title">테스트 오리지널 (결제검증용)</span>
+                        </div>
+                        <div class="creator-list-line2">
+                            <span style="color: var(--primary-cyan); font-weight: 700;">단편</span>
+                            <span>·</span>
+                            <span>소설</span>
+                            <span>·</span>
+                            <span style="color: var(--warning-orange); font-weight: 700;">판타지</span>
+                            <span>·</span>
+                            <span style="color: var(--success-green); font-weight: 700;">3화 연재중</span>
+                            <span>·</span>
+                            <span>작가: test_creator</span>
+                        </div>
+                        
+                    </div>
+                    <span class="board-col-action" style="display: flex; flex-direction: column; gap: 4px; align-items: stretch; flex-shrink: 0;">
+                        <button type="button" class="board-mini-btn" onclick="event.stopPropagation(); openCreatorReadModal('테스트 오리지널 (결제검증용)', 3, 'test_creator')">작품 보기</button>
+                        
+                <button type="button" class="board-mini-btn" style="border-color: var(--success-green); color: var(--success-green); background: rgba(74,222,128,0.12);" onclick="event.stopPropagation(); toggleFollow('test_creator')">+ 팔로우</button>
+            
+                    </span>
+                </div>
+            
+                <div class="creator-list-row-v2" onclick="openCreatorReadModal('애국가', 2, 'wnalsdud88')">
+                    <div class="creator-list-left">
+                        <div class="creator-list-line1">
+                            <span class="list-item-num-top">#1</span>
+                            <span class="relay-list-nation">KR</span>
+                            <span class="relay-list-title">애국가</span>
+                        </div>
+                        <div class="creator-list-line2">
+                            <span style="color: var(--primary-cyan); font-weight: 700;">단편</span>
+                            <span>·</span>
+                            <span>시나리오</span>
+                            <span>·</span>
+                            <span style="color: var(--warning-orange); font-weight: 700;">역사</span>
+                            <span>·</span>
+                            <span style="color: var(--success-green); font-weight: 700;">2화 연재중</span>
+                            <span>·</span>
+                            <span>작가: wnalsdud88</span>
+                        </div>
+                        
+                    </div>
+                    <span class="board-col-action" style="display: flex; flex-direction: column; gap: 4px; align-items: stretch; flex-shrink: 0;">
+                        <button type="button" class="board-mini-btn" onclick="event.stopPropagation(); openCreatorReadModal('애국가', 2, 'wnalsdud88')">작품 보기</button>
+                        
+                <button type="button" class="board-mini-btn" style="border-color: var(--success-green); color: var(--success-green); background: rgba(74,222,128,0.12);" onclick="event.stopPropagation(); toggleFollow('wnalsdud88')">+ 팔로우</button>
+            
+                    </span>
+                </div>
+            </div>
             </div>
         </div>
 
@@ -1322,9 +1608,9 @@ html, body {
                             <span>·</span>
                             <span style="color: var(--warning-orange); font-weight: 700;">공상 과학</span>
                             <span>·</span>
-                            <span style="color: var(--success-green); font-weight: 700;">0 readers</span>
+                            <span style="color: var(--success-green); font-weight: 700;">구독 0명</span>
                             <span>·</span>
-                            <span style="color: var(--text-bright); font-weight: 600;">10 Chs · wnalsdud88</span>
+                            <span style="color: var(--text-bright); font-weight: 600;">총 10화 · wnalsdud88</span>
                         </div>
                     </div>
                     <span class="board-col-action" style="display:flex; flex-direction:column; align-items:center; gap:4px;">
@@ -1333,7 +1619,7 @@ html, body {
                     </span>
                 </div>
             </div>
-                <div id="archive-pagination-container" style="margin-top: 16px;"><div style="display: flex; flex-direction: column; align-items: center; gap: 8px;"><div style="display: flex; justify-content: center; gap: 6px; flex-wrap: wrap;"><button type="button" class="page-btn" style="border-color: var(--primary-cyan) !important; color: #020916 !important; background: var(--primary-cyan) !important; font-weight: 800;" onclick="goToArchivePage(1)">1</button></div><div style="font-size: 0.74rem; color: var(--text-sub);">Total 1 · Page 1 / 1 (20 per page)</div></div></div>
+                <div id="archive-pagination-container" style="margin-top: 16px;"><div style="display: flex; flex-direction: column; align-items: center; gap: 8px;"><div style="display: flex; justify-content: center; gap: 6px; flex-wrap: wrap;"><button type="button" class="page-btn" style="border-color: var(--primary-cyan) !important; color: #020916 !important; background: var(--primary-cyan) !important; font-weight: 800;" onclick="goToArchivePage(1)">1</button></div><div style="font-size: 0.74rem; color: var(--text-sub);">총 1건 · 1 / 1 페이지 (20개 단위)</div></div></div>
                 <div id="archive-bottom-search-container" style="margin-top: 14px; background: rgba(13, 33, 66, 0.85); border: 1px solid var(--border-glow); border-radius: 12px; padding: 12px;">
                     <div style="display: flex; gap: 8px; align-items: center;">
                         <input type="text" class="form-control" id="archiveSearchInput" maxlength="100" placeholder="제목, 작가, 장르 검색 (최대 100자)..." onkeydown="if(event.key==='Enter'){ event.preventDefault(); executeArchiveSearch(); }" style="flex: 1; padding: 9px 12px; font-size: 0.82rem;">
@@ -1525,7 +1811,7 @@ html, body {
                 <textarea class="form-control" id="inputCommentText" maxlength="500" style="min-height: 70px;" oninput="updateCharCounterUI(this, 'comment-char-count', 0, 500, 'btn-submit-comment')" placeholder="작품 감상이나 소통 메시지를 남겨주세요 (최대 500자)..."></textarea>
                 <div class="byte-counter-info">
                     <span class="guide-text">최대 500자 (공백만 입력 불가)</span>
-                    <span class="byte-status" id="comment-char-count">0 / 500 chars</span>
+                    <span class="byte-status" id="comment-char-count">0 / 500자</span>
                 </div>
                 <button class="btn btn-primary" id="btn-submit-comment" style="margin-top: 8px; padding: 10px;" disabled="" onclick="submitChapterComment()">댓글 남기기</button>
             </div>
@@ -1559,11 +1845,11 @@ html, body {
                 <input type="hidden" id="editingNoticeId" value="">
                 <div class="form-group" style="margin-bottom: 8px;">
                     <input type="text" class="form-control" id="inputNoticeTitle" maxlength="150" oninput="updateCharCounterUI(this, 'notice-title-count', 0, 150)" placeholder="공지사항 제목 (최대 150자)...">
-                    <div class="byte-counter-info"><span class="guide-text">Max 150 chars (공백만 입력 불가)</span><span class="byte-status" id="notice-title-count">0 / 150 chars</span></div>
+                    <div class="byte-counter-info"><span class="guide-text">최대 150자 (공백만 입력 불가)</span><span class="byte-status" id="notice-title-count">0 / 150자</span></div>
                 </div>
                 <div class="form-group" style="margin-bottom: 8px;">
                     <textarea class="form-control" id="inputNoticeContent" maxlength="10000" style="min-height: 110px;" oninput="updateCharCounterUI(this, 'notice-content-count', 0, 10000, 'btn-submit-notice')" placeholder="공지사항 본문 (최대 10,000자)..."></textarea>
-                    <div class="byte-counter-info"><span class="guide-text">Max 10,000 chars (실질 내용 1자 이상)</span><span class="byte-status" id="notice-content-count">0 / 10,000 chars</span></div>
+                    <div class="byte-counter-info"><span class="guide-text">최대 10,000자 (실질 내용 1자 이상)</span><span class="byte-status" id="notice-content-count">0 / 10,000자</span></div>
                 </div>
                 <button class="btn btn-primary" id="btn-submit-notice" style="margin: 0; padding: 8px;" disabled="" onclick="submitNoticePost()">📢 공지사항 등록</button>
             </div>
@@ -1604,11 +1890,11 @@ html, body {
         <div style="background: rgba(56,189,248,0.06); border:1px solid var(--border-glow); padding: 12px; border-radius: 12px; margin-bottom: 14px;">
             <div class="form-group" style="margin-bottom: 8px;">
                 <input type="text" class="form-control" id="inputFreeTitle" maxlength="150" oninput="updateCharCounterUI(this, 'free-title-count', 0, 150)" placeholder="게시글 제목을 입력하세요 (최대 150자)...">
-                <div class="byte-counter-info"><span class="guide-text">Max 150 chars</span><span class="byte-status" id="free-title-count">0 / 150 chars</span></div>
+                <div class="byte-counter-info"><span class="guide-text">최대 150자</span><span class="byte-status" id="free-title-count">0 / 150자</span></div>
             </div>
             <div class="form-group" style="margin-bottom: 8px;">
                 <textarea class="form-control" id="inputFreeContent" maxlength="4000" style="min-height: 90px;" oninput="updateCharCounterUI(this, 'free-content-count', 0, 4000, 'btn-submit-free')" placeholder="내용을 입력하세요 (최대 4,000자)..."></textarea>
-                <div class="byte-counter-info"><span class="guide-text">Max 4,000 chars</span><span class="byte-status" id="free-content-count">0 / 4,000 chars</span></div>
+                <div class="byte-counter-info"><span class="guide-text">최대 4,000자</span><span class="byte-status" id="free-content-count">0 / 4,000자</span></div>
             </div>
             <button class="btn btn-primary" id="btn-submit-free" style="margin:0; padding: 8px;" disabled="" onclick="submitFreeBoardPost()">게시글 등록</button>
         </div>
@@ -1680,8 +1966,8 @@ html, body {
                 <button class="page-btn" id="toggleViewAllBtn" style="border-color: var(--primary-cyan); color: var(--primary-cyan);" onclick="toggleArchiveViewAll()">한번에 전체회차 다보기</button>
             </div>
 
-            <div style="font-size: 0.88rem; color: var(--primary-cyan); font-weight: 700; margin-bottom: 2px;" id="archiveChapterIndicator">Chapter 1</div>
-            <div style="font-size: 0.8rem; color: var(--success-green); font-weight: 700; margin-bottom: 10px; display: block;" id="archiveChapterAuthorIndicator">Author: OceanMaster</div>
+            <div style="font-size: 0.88rem; color: var(--primary-cyan); font-weight: 700; margin-bottom: 2px;" id="archiveChapterIndicator">제 1화</div>
+            <div style="font-size: 0.8rem; color: var(--success-green); font-weight: 700; margin-bottom: 10px; display: block;" id="archiveChapterAuthorIndicator">작가 : OceanMaster</div>
             
             <div class="reader-body theme-dark notranslate" id="archiveReaderBody" style="min-height: 250px; font-size: 1.02rem;"></div>
             <div style="background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.35); border-radius: 12px; padding: 12px; margin-bottom: 10px; text-align: center;">
@@ -1722,12 +2008,12 @@ html, body {
             <div class="form-group">
                 <label class="form-label">Title (전체 작품 제목 · 최대 150자)</label>
                 <input type="text" class="form-control" id="inputTitle" maxlength="150" oninput="updateCharCounterUI(this, 'relay-title-count', 0, 150)" placeholder="제목을 입력하세요 (최대 150자)...">
-                <div class="byte-counter-info"><span class="guide-text">Max 150 chars</span><span class="byte-status" id="relay-title-count">0 / 150 chars</span></div>
+                <div class="byte-counter-info"><span class="guide-text">최대 150자</span><span class="byte-status" id="relay-title-count">0 / 150자</span></div>
             </div>
             <div class="form-group">
                 <label class="form-label">Chapter 1 Subtitle (1화 소제목 · 최대 150자)</label>
                 <input type="text" class="form-control" id="inputSubtitle" maxlength="150" oninput="updateCharCounterUI(this, 'relay-sub-count', 0, 150)" placeholder="1화 소제목을 입력하세요 (최대 150자)...">
-                <div class="byte-counter-info"><span class="guide-text">Max 150 chars</span><span class="byte-status" id="relay-sub-count">0 / 150 chars</span></div>
+                <div class="byte-counter-info"><span class="guide-text">최대 150자</span><span class="byte-status" id="relay-sub-count">0 / 150자</span></div>
             </div>
             <div class="form-group">
                 <label class="form-label">Format (글 종류)</label>
@@ -1761,7 +2047,7 @@ html, body {
                 <textarea class="form-control" id="storyContent" maxlength="4000" oninput="handleByteCheckRelay(this, 'byte-status-count', 'btn-submit-relay')" placeholder="첫 번째 이야기를 작성하세요 (1,000 ~ 4,000자)..."></textarea>
                 <div class="byte-counter-info">
                     <span class="guide-text">최소 1,000자 ~ 최대 4,000자 (실질 내용 기준)</span>
-                    <span class="byte-status" id="byte-status-count">0 / 4,000 chars (Min 1,000 chars)</span>
+                    <span class="byte-status" id="byte-status-count">0 / 4,000자 (최소 1,000자)</span>
                 </div>
             </div>
             <button class="btn btn-primary" id="btn-submit-relay" disabled="" onclick="createNewRelayCard()">무료로 첫 화 개설하기 (0 PI)</button>
@@ -1778,12 +2064,12 @@ html, body {
             <div class="form-group">
                 <label class="form-label">Title (작품 제목 · 최대 150자)</label>
                 <input type="text" class="form-control" id="inputCreatorTitle" maxlength="150" oninput="updateCharCounterUI(this, 'creator-title-count', 0, 150)" placeholder="작품 제목을 입력하세요 (최대 150자)...">
-                <div class="byte-counter-info"><span class="guide-text">Max 150 chars</span><span class="byte-status" id="creator-title-count">0 / 150 chars</span></div>
+                <div class="byte-counter-info"><span class="guide-text">최대 150자</span><span class="byte-status" id="creator-title-count">0 / 150자</span></div>
             </div>
             <div class="form-group">
                 <label class="form-label">Chapter 1 Subtitle (1화 소제목 · 최대 150자)</label>
                 <input type="text" class="form-control" id="inputCreatorSubtitle" maxlength="150" oninput="updateCharCounterUI(this, 'creator-sub-count', 0, 150)" placeholder="1화 소제목을 입력하세요 (최대 150자)...">
-                <div class="byte-counter-info"><span class="guide-text">Max 150 chars</span><span class="byte-status" id="creator-sub-count">0 / 150 chars</span></div>
+                <div class="byte-counter-info"><span class="guide-text">최대 150자</span><span class="byte-status" id="creator-sub-count">0 / 150자</span></div>
             </div>
             <div class="form-group">
                 <label class="form-label">Format (글 종류)</label>
@@ -1817,7 +2103,7 @@ html, body {
                 <textarea class="form-control" id="creatorContent" maxlength="4000" oninput="handleByteCheckFree(this, 'creator-byte-count', 'btn-submit-creator')" placeholder="1화 내용을 입력하세요 (1,000 ~ 4,000자)..."></textarea>
                 <div class="byte-counter-info">
                     <span class="guide-text">최소 1,000자 ~ 최대 4,000자 (실질 내용 기준)</span>
-                    <span class="byte-status" id="creator-byte-count">0 / 4,000 chars (Min 1,000 chars)</span>
+                    <span class="byte-status" id="creator-byte-count">0 / 4,000자 (최소 1,000자)</span>
                 </div>
             </div>
             <button class="btn btn-primary" id="btn-submit-creator" disabled="" onclick="createNewCreatorCard()">연재 작품 등록하기 (0 PI)</button>
@@ -1839,7 +2125,7 @@ html, body {
         <div class="form-group" style="margin-top: 12px;">
             <label class="form-label">Chapter Subtitle (이번 회차 소제목 · 최대 150자)</label>
             <input type="text" class="form-control" id="writerSubtitleInput" maxlength="150" oninput="updateCharCounterUI(this, 'writer-sub-count', 0, 150)" placeholder="회차 소제목을 입력하세요 (최대 150자)...">
-            <div class="byte-counter-info"><span class="guide-text">Max 150 chars</span><span class="byte-status" id="writer-sub-count">0 / 150 chars</span></div>
+            <div class="byte-counter-info"><span class="guide-text">최대 150자</span><span class="byte-status" id="writer-sub-count">0 / 150자</span></div>
         </div>
 
         <div class="form-group" style="margin-top: 10px;">
@@ -1850,7 +2136,7 @@ html, body {
             <textarea class="form-control" id="writerInputContent" maxlength="4000" oninput="handleByteCheckRelay(this, 'writer-byte-count', 'btn-submit-write')" placeholder="이어질 이야기를 작성하세요 (1,000 ~ 4,000자)..."></textarea>
             <div class="byte-counter-info">
                 <span class="guide-text">최소 1,000자 ~ 최대 4,000자 (실질 내용 기준)</span>
-                <span class="byte-status" id="writer-byte-count">0 / 4,000 chars (Min 1,000 chars)</span>
+                <span class="byte-status" id="writer-byte-count">0 / 4,000자 (최소 1,000자)</span>
             </div>
             <div style="font-size: 0.75rem; color: var(--text-sub); background: rgba(56, 189, 248, 0.08); border: 1px solid rgba(56, 189, 248, 0.25); border-radius: 8px; padding: 8px 10px; margin-top: 8px; line-height: 1.5;">
                 ℹ️ <b>참여 안내:</b> 투표 동점 시 <b>먼저 등록된 후보작</b>이 우선 채택되며, 누적 <b>신고 20회</b> 도달 시 자동으로 가리기(블라인드) 처리됩니다.
@@ -1903,14 +2189,14 @@ html, body {
                 <div class="form-group" style="margin-bottom: 10px;">
                     <label class="form-label" style="margin-bottom: 4px;">소제목 (최대 150자)</label>
                     <input type="text" class="form-control" id="inlineWriterSubtitle" maxlength="150" oninput="updateCharCounterUI(this, 'inline-sub-count', 0, 150)" placeholder="이번 회차 소제목을 입력하세요 (최대 150자)...">
-                    <div class="byte-counter-info"><span class="guide-text">Max 150 chars</span><span class="byte-status" id="inline-sub-count">0 / 150 chars</span></div>
+                    <div class="byte-counter-info"><span class="guide-text">최대 150자</span><span class="byte-status" id="inline-sub-count">0 / 150자</span></div>
                 </div>
                 <div class="form-group" style="margin-bottom: 8px;">
                     <label class="form-label" style="margin-bottom: 4px;">본문 (1,000~4,000자)</label>
                     <textarea class="form-control" id="inlineWriterContent" maxlength="4000" style="min-height: 360px;" oninput="handleByteCheckRelay(this, 'inline-writer-byte', 'btn-inline-submit')" placeholder="이어질 이야기를 작성하세요 (1,000 ~ 4,000자)..."></textarea>
                     <div class="byte-counter-info">
                         <span class="guide-text">최소 1,000자 ~ 최대 4,000자 (실질 내용 기준)</span>
-                        <span class="byte-status" id="inline-writer-byte">0 / 4,000 chars (Min 1,000 chars)</span>
+                        <span class="byte-status" id="inline-writer-byte">0 / 4,000자 (최소 1,000자)</span>
                     </div>
                 </div>
                 <div class="button-group" style="margin-top: 6px;">
@@ -1966,7 +2252,7 @@ html, body {
         <div class="form-group">
             <label class="form-label">Chapter Subtitle (회차 소제목 · 최대 150자)</label>
             <input type="text" class="form-control" id="inputCreatorContinueSubtitle" maxlength="150" oninput="updateCharCounterUI(this, 'creator-cont-sub-count', 0, 150)" placeholder="회차 소제목을 입력하세요 (최대 150자)...">
-            <div class="byte-counter-info"><span class="guide-text">Max 150 chars</span><span class="byte-status" id="creator-cont-sub-count">0 / 150 chars</span></div>
+            <div class="byte-counter-info"><span class="guide-text">최대 150자</span><span class="byte-status" id="creator-cont-sub-count">0 / 150자</span></div>
         </div>
 
         <!-- 💡 완결 체크박스 및 분량 안내 영역 (조건에 따라 display가 제어됨) -->
@@ -1986,7 +2272,7 @@ html, body {
             <textarea class="form-control" id="inputCreatorContinueContent" maxlength="4000" style="min-height: 360px;" placeholder="자유롭게 이야기를 이어서 작성하세요 (1,000 ~ 4,000자)..." oninput="handleByteCheckFree(this, 'creator-continue-byte', 'btn-submit-creator-continue')"></textarea>
             <div class="byte-counter-info">
                 <span class="guide-text">최소 1,000자 ~ 최대 4,000자 (실질 내용 기준)</span>
-                <span class="byte-status" id="creator-continue-byte">0 / 4,000 chars (Min 1,000 chars)</span>
+                <span class="byte-status" id="creator-continue-byte">0 / 4,000자 (최소 1,000자)</span>
             </div>
             <div id="creatorContinueRuleNotice" style="font-size: 0.75rem; color: var(--text-sub); background: rgba(56, 189, 248, 0.08); border: 1px solid rgba(56, 189, 248, 0.25); border-radius: 8px; padding: 8px 10px; margin-top: 8px; line-height: 1.5;">ℹ️ <b>연재 안내:</b> 누적 <b>신고 20회</b> 도달 시 자동으로 가리기(블라인드) 처리됩니다.</div>
         </div>
@@ -2169,6 +2455,10 @@ html, body {
         // ==========================================
        const I18N = {
             ko: {
+                relay_status_loading: '불러오는 중...',
+                relay_status_error: '불러오기 실패',
+                creator_status_loading: '연재 목록을 불러오는 중...',
+                creator_status_error: '연재 목록을 불러오지 못했습니다.',
                 nav_home: '홈',
                 nav_relay: '스토리 릴레이',
                 nav_creator: '오리지널 시리즈',
@@ -2675,6 +2965,10 @@ html, body {
                 alert_free_post_fail: '게시글 등록에 실패했습니다.',
             },
             en: {
+                relay_status_loading: 'Loading...',
+                relay_status_error: 'Failed to load',
+                creator_status_loading: 'Loading stories...',
+                creator_status_error: 'Failed to load stories.',
                 nav_home: 'Home',
                 nav_relay: 'Story Relay',
                 nav_creator: 'Original Series',
@@ -3181,6 +3475,10 @@ html, body {
                 alert_free_post_fail: 'Failed to submit post.',
             },
             'zh-CN': {
+                relay_status_loading: '加载中...',
+                relay_status_error: '加载失败',
+                creator_status_loading: '正在加载连载列表...',
+                creator_status_error: '连载列表加载失败。',
                 nav_home: '首页',
                 nav_relay: '故事接龙',
                 nav_creator: '原创连载',
@@ -3687,6 +3985,10 @@ html, body {
                 alert_free_post_fail: '帖子发布失败。'
             },
             id: {
+                relay_status_loading: 'Memuat...',
+                relay_status_error: 'Gagal memuat',
+                creator_status_loading: 'Memuat daftar cerita...',
+                creator_status_error: 'Gagal memuat daftar cerita.',
                 nav_home: 'Beranda',
                 nav_relay: 'Estafet Cerita',
                 nav_creator: 'Seri Orisinal',
@@ -4193,6 +4495,10 @@ html, body {
                 alert_free_post_fail: 'Gagal mengirim postingan.',
             },
             es: {
+                relay_status_loading: 'Cargando...',
+                relay_status_error: 'Error al cargar',
+                creator_status_loading: 'Cargando la lista de historias...',
+                creator_status_error: 'No se pudo cargar la lista de historias.',
                 nav_home: 'Inicio',
                 nav_relay: 'Relevo de Historias',
                 nav_creator: 'Series Originales',
@@ -4699,6 +5005,10 @@ html, body {
                 alert_free_post_fail: 'Error al publicar el mensaje.',
             },
             vi: {
+                relay_status_loading: 'Đang tải...',
+                relay_status_error: 'Tải thất bại',
+                creator_status_loading: 'Đang tải danh sách truyện...',
+                creator_status_error: 'Không thể tải danh sách truyện.',
                 nav_home: 'Trang chủ',
                 nav_relay: 'Truyện Tiếp Sức',
                 nav_creator: 'Series Nguyên Tác',
@@ -5650,8 +5960,8 @@ html, body {
             if (relayHubCards[1]) {
                 const divs = relayHubCards[1].querySelectorAll('div');
                 const writeCount = Array.isArray(relayMockList) ? relayMockList.filter(i => i && !i.isBlind && i.phase === 'write').length : 0;
-                const curBadge = relayListLoadState === 'loading' ? '불러오는 중...'
-                    : relayListLoadState === 'error' ? '불러오기 실패'
+                const curBadge = relayListLoadState === 'loading' ? t('relay_status_loading')
+                    : relayListLoadState === 'error' ? t('relay_status_error')
                     : t('count_in_progress', { count: writeCount });
                 if (divs[1]) divs[1].innerHTML = `${t('relay_write_list_btn')} <br>(<span id="relayWriteCountBadge">${curBadge}</span>)`;
                 if (divs[2]) divs[2].innerText = t('relay_write_list_sub');
@@ -5660,8 +5970,8 @@ html, body {
             if (relayHubCards[2]) {
                 const divs = relayHubCards[2].querySelectorAll('div');
                 const voteCount = Array.isArray(relayMockList) ? relayMockList.filter(i => i && !i.isBlind && i.phase === 'vote').length : 0;
-                const curBadge = relayListLoadState === 'loading' ? '불러오는 중...'
-                    : relayListLoadState === 'error' ? '불러오기 실패'
+                const curBadge = relayListLoadState === 'loading' ? t('relay_status_loading')
+                    : relayListLoadState === 'error' ? t('relay_status_error')
                     : t('count_in_progress', { count: voteCount });
                 if (divs[1]) divs[1].innerHTML = `${t('relay_vote_list_btn')} <br>(<span id="relayVoteCountBadge">${curBadge}</span>)`;
                 if (divs[2]) divs[2].innerText = t('relay_vote_list_sub');
@@ -5709,7 +6019,7 @@ html, body {
             }
             if (creatorHubCards[1]) {
                 const divs = creatorHubCards[1].querySelectorAll('div');
-                const curBadge = creatorListLoadState === 'loading' ? '불러오는 중...' : creatorListLoadState === 'error' ? '불러오기 실패' : t('count_serializing', { count: creatorMockList.filter(item => !item.isBlind).length });
+                const curBadge = creatorListLoadState === 'loading' ? t('creator_status_loading') : creatorListLoadState === 'error' ? t('creator_status_error') : t('count_serializing', { count: creatorMockList.filter(item => !item.isBlind).length });
                 if (divs[1]) divs[1].innerHTML = `${t('creator_list_btn')}<br>(<span id="creatorListCountBadge">${curBadge}</span>)`;
                 if (divs[2]) divs[2].innerText = t('creator_list_sub');
                 if (divs[3]) divs[3].innerText = t('creator_list_go');
@@ -6064,8 +6374,8 @@ function getNationCode(selectElementId) {
             const activeCreators = creatorMockList.filter(item => !item.isBlind);
             const badge = document.getElementById('creatorListCountBadge');
             if (badge) {
-                badge.innerText = creatorListLoadState === 'loading' ? '불러오는 중...'
-                    : creatorListLoadState === 'error' ? '불러오기 실패'
+                badge.innerText = creatorListLoadState === 'loading' ? t('creator_status_loading')
+                    : creatorListLoadState === 'error' ? t('creator_status_error')
                     : t('count_serializing', { count: activeCreators.length });
             }
         }
@@ -12311,7 +12621,7 @@ async function submitCreatorContinueChapter() {
 
             const writeBadge = document.getElementById('relayWriteCountBadge');
             const voteBadge = document.getElementById('relayVoteCountBadge');
-            const loadingText = relayListLoadState === 'loading' ? '불러오는 중...' : '불러오기 실패';
+            const loadingText = relayListLoadState === 'loading' ? t('relay_status_loading') : '불러오기 실패';
 
             if (writeBadge) writeBadge.innerText = relayListLoadState === 'loaded' ? t('count_in_progress', { count: writeList.length }) : loadingText;
             if (voteBadge) voteBadge.innerText = relayListLoadState === 'loaded' ? t('count_in_progress', { count: voteList.length }) : loadingText;
