@@ -1072,7 +1072,7 @@ html, body {
                 </div>
                 <div class="hub-action-btn-card" onclick="showRelayListView('write')">
                     <div>
-                        <div style="font-size: 0.98rem; font-weight: 800; color: var(--success-green); margin-bottom: 2px;">📖릴레이 참여 가능한 글목록 보기 <br>(<span id="relayWriteCountBadge">1건 진행 중</span>)</div>
+                        <div style="font-size: 0.98rem; font-weight: 800; color: var(--success-green); margin-bottom: 2px;">📖릴레이 참여 가능한 글목록 보기 <br>(<span id="relayWriteCountBadge">0건 진행 중</span>)</div>
                         <div style="font-size: 0.78rem; color: var(--text-sub);">집필 경쟁이 진행 중인 릴레이에 도전하세요.</div>
                     </div>
                     <div style="font-weight: 700; color: var(--success-green);">목록보기 ➔</div>
@@ -1159,7 +1159,7 @@ html, body {
                 </div>
                 <div class="hub-action-btn-card" onclick="showCreatorListView()">
                     <div>
-                        <div style="font-size: 0.98rem; font-weight: 800; color: var(--primary-cyan); margin-bottom: 2px;">📚오리지널 작품 연재중 목록보기<br>(<span id="creatorListCountBadge">현재 2건 연재 중</span>)</div>
+                        <div style="font-size: 0.98rem; font-weight: 800; color: var(--primary-cyan); margin-bottom: 2px;">📚오리지널 작품 연재중 목록보기<br>(<span id="creatorListCountBadge">현재 0건 연재 중</span>)</div>
                         <div style="font-size: 0.78rem; color: var(--text-sub);">크리에이터들이 연재 중인 명작들을 탐색하세요.</div>
                     </div>
                     <div style="font-weight: 700; color: var(--primary-cyan);">목록보기 ➔</div>
@@ -2164,8 +2164,8 @@ html, body {
         let alarmList = [];           // 💡 가짜 알림 샘플을 비우고 실시간 알림을 담을 배열
         let archiveDataList = [];
 
-        let relayMockList = JSON.parse(localStorage.getItem('saved_relay_list')) || [];
-        let creatorMockList = JSON.parse(localStorage.getItem('saved_creator_list')) || [];
+        let relayMockList = [];
+        let creatorMockList = [];
 
         // ==========================================
         // 🌍 I18N (6개 언어: ko, en, zh-CN, id, es, vi) - Step 1 Core Engine
@@ -6118,7 +6118,7 @@ function getNationCode(selectElementId) {
 
             // 3. 투표 기록 영구 저장
             localStorage.setItem(voteCheckKey, "true");
-            localStorage.setItem('saved_relay_list', JSON.stringify(relayMockList));
+
             const selectedCandidateId = candidate
                 ? (candidate._id || candidate.id || '')
                 : '';
@@ -6139,7 +6139,7 @@ function getNationCode(selectElementId) {
     .then(data => {
         if (data && data.success && data.data && candidate && typeof data.votes === 'number') {
             candidate.votes = data.votes;
-            localStorage.setItem('saved_relay_list', JSON.stringify(relayMockList));
+
             if (typeof renderVoteCandidateList === 'function') {
                 renderVoteCandidateList(targetRelay);
             }
@@ -6567,16 +6567,12 @@ function startRelayCountdown(elementId, deadlineAt, onExpire) {
         const result = await response.json();
 
         if (result.success && Array.isArray(result.data)) {
-            const existingList = JSON.parse(localStorage.getItem('saved_relay_list')) || [];
             relayMockList = result.data.map(item => {
                 const id = item.relayId || item._id;
-                const found = existingList.find(e => e.id === id);
 
                 const rawChapters = (Array.isArray(item.chapters) && item.chapters.length > 0)
                     ? item.chapters
-                    : (found && found.chapters && found.chapters.length > 0
-                        ? found.chapters
-                        : [{ ch: 1, title: item.subtitle || item.title, author: item.creatorName || currentUserId, content: item.content || '', reportCount: 0, isBlind: false }]);
+                    : [{ ch: 1, title: item.subtitle || item.title, author: item.creatorName || currentUserId, content: item.content || '', reportCount: 0, isBlind: false }];
 
                 const normalizedChapters = rawChapters.map(c => {
                     const chReportCount = Number(c.reportCount || 0);
@@ -6604,7 +6600,7 @@ function startRelayCountdown(elementId, deadlineAt, onExpire) {
                 }
 
                 const maxCh = Math.max(...normalizedChapters.map(c => Number(c.ch) || 1));
-                const phase = item.phase || (found && found.phase) || 'write';
+                const phase = item.phase || 'write';
                 const computedCurrentCh = getRelayActiveChapter({
                     ...item,
                     chapters: normalizedChapters,
@@ -6620,34 +6616,26 @@ function startRelayCountdown(elementId, deadlineAt, onExpire) {
                     subtitle: item.subtitle || '',
                     nation: normalizeNationCode(item.nation),
                     format: item.format || '소설',
-                    progress: item.progress || (found && found.progress) || '0/10 참여중',
+                    progress: item.progress || '0/10 참여중',
                     phase,
                     currentCh: computedCurrentCh,
                     createdAt: (function() {
                         const fromServer = item.createdAt ? new Date(item.createdAt).getTime() : NaN;
                         if (Number.isFinite(fromServer)) return fromServer;
-                        const fromLocal = found && found.createdAt ? new Date(found.createdAt).getTime() : NaN;
-                        if (Number.isFinite(fromLocal)) return fromLocal;
                         return Date.now();
                     })(),
                     writeStartedAt: (function() {
                         const serverWriteStart = item.writeStartedAt ? new Date(item.writeStartedAt).getTime()
                             : (item.writeStartAt ? new Date(item.writeStartAt).getTime() : NaN);
                         if (Number.isFinite(serverWriteStart)) return serverWriteStart;
-                        const localWriteStart = found && found.writeStartedAt ? new Date(found.writeStartedAt).getTime() : NaN;
-                        if (Number.isFinite(localWriteStart)) return localWriteStart;
                         const fromServer = item.createdAt ? new Date(item.createdAt).getTime() : NaN;
                         if (Number.isFinite(fromServer)) return fromServer;
-                        const fromLocal = found && found.createdAt ? new Date(found.createdAt).getTime() : NaN;
-                        if (Number.isFinite(fromLocal)) return fromLocal;
                         return Date.now();
                     })(),
                     voteStartedAt: (function() {
                         const serverVoteStart = item.voteStartedAt ? new Date(item.voteStartedAt).getTime()
                             : (item.voteStartAt ? new Date(item.voteStartAt).getTime() : NaN);
                         if (Number.isFinite(serverVoteStart)) return serverVoteStart;
-                        const localVoteStart = found && found.voteStartedAt ? new Date(found.voteStartedAt).getTime() : NaN;
-                        if (Number.isFinite(localVoteStart)) return localVoteStart;
                         return null;
                     })(),
                     content: item.content || '',
@@ -6687,14 +6675,9 @@ function startRelayCountdown(elementId, deadlineAt, onExpire) {
             }
         }
     } catch (error) {
-        let savedLocalList = JSON.parse(localStorage.getItem('saved_relay_list'));
-        if (!Array.isArray(savedLocalList)) {
-            savedLocalList = [];
-        }
-        relayMockList = savedLocalList;
+        console.warn('⚠️ 스토리 릴레이 목록을 서버에서 불러오지 못했습니다. 기존 메모리 목록을 유지합니다.', error);
     }
 
-    localStorage.setItem('saved_relay_list', JSON.stringify(relayMockList));
     renderRelayListContent();
     updateRelayHubBadges();
     if (typeof renderStudioHistoryList === 'function') renderStudioHistoryList();
@@ -6741,11 +6724,9 @@ async function fetchCreatorList() {
             });
         }
     } catch (error) {
-        const savedLocalCreators = JSON.parse(localStorage.getItem('saved_creator_list')) || [];
-        creatorMockList = savedLocalCreators;
+        console.warn('⚠️ 오리지널 시리즈 목록을 서버에서 불러오지 못했습니다. 기존 메모리 목록을 유지합니다.', error);
     }
 
-    localStorage.setItem('saved_creator_list', JSON.stringify(creatorMockList));
     renderCreatorListViewContent();
     updateCreatorHubBadges();
     if (typeof renderStudioHistoryList === 'function') renderStudioHistoryList();
@@ -6864,7 +6845,6 @@ async function fetchCreatorList() {
     };
 
     creatorMockList.unshift(newCreatorObj);
-    localStorage.setItem('saved_creator_list', JSON.stringify(creatorMockList));
 
     creatorStudioHistory.unshift({ id: newId, title, type: 'creator', status: '연재중', share: '95%' });
     renderStudioHistoryList();
@@ -7006,7 +6986,6 @@ async function fetchCreatorList() {
     };
 
     relayMockList.unshift(newRelayObj);
-    localStorage.setItem('saved_relay_list', JSON.stringify(relayMockList));
 
     if (typeof creatorStudioHistory !== 'undefined') {
         creatorStudioHistory.unshift({
@@ -7080,8 +7059,6 @@ async function fetchCreatorList() {
     if (remainingCount < maxSlots && targetRelay.phase === 'vote') {
         targetRelay.phase = 'write';
     }
-
-    localStorage.setItem('saved_relay_list', JSON.stringify(relayMockList));
 
     if (typeof renderRelayListContent === 'function') renderRelayListContent();
     if (typeof updateRelayHubBadges === 'function') updateRelayHubBadges();
@@ -8843,7 +8820,7 @@ function renderRelayListContent() {
     });
 
     if (listChanged) {
-        localStorage.setItem('saved_relay_list', JSON.stringify(relayMockList));
+
         if (typeof updateRelayHubBadges === 'function') updateRelayHubBadges();
     }
 
@@ -9740,13 +9717,13 @@ function applyBlindToLocalContent(contentId, parentId = null, targetCh = null, s
     });
 
     if (relayUpdated) {
-        localStorage.setItem('saved_relay_list', JSON.stringify(relayMockList));
+
         if (typeof renderRelayListContent === 'function') renderRelayListContent();
         if (typeof updateRelayHubBadges === 'function') updateRelayHubBadges();
     }
 
     if (creatorUpdated) {
-        localStorage.setItem('saved_creator_list', JSON.stringify(creatorMockList));
+
         if (typeof renderCreatorListViewContent === 'function') renderCreatorListViewContent();
         if (typeof updateCreatorHubBadges === 'function') updateCreatorHubBadges();
     }
@@ -10557,7 +10534,6 @@ function renderAdminContentList() {
                     persistPaidRelaySlotLocal(targetRelay, chNum, statusJson, null);
                 }
 
-                localStorage.setItem('saved_relay_list', JSON.stringify(relayMockList));
                 return statusJson;
             } catch (err) {
                 console.warn('슬롯 상태 서버 동기화 보류:', err);
@@ -10702,7 +10678,6 @@ function renderAdminContentList() {
                 const updatedCount = (targetRelay.slots || []).filter(s => Number(s.ch) === targetCh).length;
                 persistPaidRelaySlotLocal(targetRelay, targetCh, null, { free: true, author: currentUserId, piUid: activePiUid });
                 targetRelay.progress = serverRelayData.progress || `${updatedCount}/${maxSlots} 참여중`;
-                localStorage.setItem('saved_relay_list', JSON.stringify(relayMockList));
 
                 alert(t("alert_slot_secured", { cur: updatedCount, max: maxSlots }));
                 renderRelayListContent();
@@ -10760,7 +10735,7 @@ function renderAdminContentList() {
                         localSlot.draftSubtitle = subtitle;
                         localSlot.draftContent = content;
                         localSlot.updatedAt = new Date().toISOString();
-                        localStorage.setItem('saved_relay_list', JSON.stringify(relayMockList));
+
                     }
                 }
                 if (typeof relayDrafts !== 'undefined' && Array.isArray(relayDrafts)) {
@@ -10913,7 +10888,6 @@ function renderAdminContentList() {
                     mySlot.draftFinalProposal = false;
                 }
             }
-            localStorage.setItem('saved_relay_list', JSON.stringify(relayMockList));
 
             if (!creatorStudioHistory.some(h => h.id === relayId && h.ch === targetCh)) {
                 creatorStudioHistory.unshift({
@@ -10946,7 +10920,6 @@ function renderAdminContentList() {
         await syncRelaySlotStatusWithServer(targetRelay, initialWritingCh);
         processRelayLifecycle(targetRelay, Date.now());
     }
-    localStorage.setItem('saved_relay_list', JSON.stringify(relayMockList));
 
     const maxSlots = Number(targetRelay.maxSlots) || MAX_RELAY_SLOTS;
     document.getElementById('activeRelayId').value = targetRelay.id;
@@ -10962,7 +10935,6 @@ function renderAdminContentList() {
     const isVoteMode = (targetRelay.phase === 'vote' || currentParticipants >= maxSlots);
 
     targetRelay.progress = `${currentParticipants}/${maxSlots} 참여중`;
-    localStorage.setItem('saved_relay_list', JSON.stringify(relayMockList));
 
     const phaseNotice = document.getElementById('integratedPhaseNotice');
     if (phaseNotice) {
@@ -10984,8 +10956,10 @@ function renderAdminContentList() {
             : [];
         const draftEntries = [];
         chapterSlots.forEach(s => {
+            const isMyOwnSlot = String(s.author || '') === String(currentUserId || '') ||
+                (currentPiUid && String(s.piUid || '') === String(currentPiUid));
             const alreadyInCandidates = candidates.some(c => matchesRelayViewer(c, { author: s.author, piUid: s.piUid }));
-            if (!alreadyInCandidates && s.status !== 'submitted') {
+            if (!isMyOwnSlot && !alreadyInCandidates && s.status !== 'submitted') {
                 let localDraftSub = '';
                 try {
                     const rawLocal = localStorage.getItem(getRelayDraftKey(targetRelay.id, targetWritingCh, s.author || s.piUid));
@@ -11061,25 +11035,13 @@ function renderAdminContentList() {
                     <span>${escapeHtml(t('js_already_submitted_ch'))}</span>
                     <span>${escapeHtml(t('js_status_ch_done', { ch: targetWritingCh }))}</span>
                 </div>
-                <div style="font-size:0.74rem; color:var(--text-bright); opacity:0.9;">
-                    ${escapeHtml(t('relay_action_write_done'))} · ${escapeHtml(t('js_status_slot', { ch: targetWritingCh }))}
-                </div>
             </div>
         `;
         if (inlineEditor) inlineEditor.style.display = 'none';
     } else if (slotSecuredByMe) {
+        // 슬롯 확보 안내 카드는 중복 정보이므로 표시하지 않고 바로 글쓰기 화면을 연다.
         setListCommentButtonVisible(false);
-        btnContainer.innerHTML = `
-            <div style="display:flex; flex-direction:column; gap:4px; padding:10px 12px; border-radius:10px; background:rgba(74,222,128,0.12); border:1px solid var(--success-green); color:var(--success-green);">
-                <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:0.82rem; font-weight:800;">
-                    <span>${escapeHtml(t('relay_action_write_done'))}</span>
-                    <span>${escapeHtml(t('js_status_slot', { ch: targetWritingCh }))}</span>
-                </div>
-                <div style="font-size:0.74rem; color:var(--text-bright); opacity:0.9;">
-                    ${escapeHtml(t('relay_action_write_sub_done'))} · ${escapeHtml(t('js_ch_num', { ch: targetWritingCh }))}
-                </div>
-            </div>
-        `;
+        btnContainer.innerHTML = '';
         openInlineWriterWithDraft(targetRelay, targetWritingCh);
     } else {
         setListCommentButtonVisible(true);
@@ -11743,8 +11705,6 @@ async function executeActualWriterSubmission(relayId, subtitle, content) {
         renderStudioHistoryList();
     }
 
-    localStorage.setItem('saved_relay_list', JSON.stringify(relayMockList));
-
     userSpentPi += 1.0;
     currentBalance -= 1.0;
     updateWalletDisplay();
@@ -12219,8 +12179,6 @@ async function submitCreatorContinueChapter() {
             ? new Date(serverSeries.completedAt).getTime()
             : (targetCreator.completedAt || Date.now());
     }
-
-    localStorage.setItem('saved_creator_list', JSON.stringify(creatorMockList));
 
     if (subtitleInput) subtitleInput.value = '';
     if (contentInput) {
@@ -13000,7 +12958,7 @@ function rateArchiveBook(score) {
                             slot.draftSubtitle = '';
                             slot.draftContent = '';
                         }
-                        localStorage.setItem('saved_relay_list', JSON.stringify(relayMockList));
+
                     }
                 }
             }
@@ -13029,7 +12987,7 @@ function rateArchiveBook(score) {
                         s.draftSubtitle = '';
                         s.draftContent = '';
                     });
-                    localStorage.setItem('saved_relay_list', JSON.stringify(relayMockList));
+
                 }
             }
             if (typeof renderStudioHistoryList === 'function') {
