@@ -2433,7 +2433,7 @@ body.landing-mode .landing-info-card b {
                 <button class="btn btn-primary" id="btnVoteThisCandidate" style="flex:2;">🗳️ Votar por esta obra</button>
                 <button class="btn btn-outline" id="btnReportCandidate" style="flex:1; border-color:var(--danger-red); color:var(--danger-red);" onclick="triggerReportAction('cand_active', '릴레이 후보작')">🚨 Reportar</button>
             </div>
-            <button class="btn btn-outline" id="btnBackFromCandidateReader" style="margin-top: 8px;" onclick="closeModal('candidateReaderModal'); openModal('readVoteModal');">Volver a la lista</button>
+            <button class="btn btn-outline" id="btnBackFromCandidateReader" style="margin-top: 8px;" onclick="closeModal('candidateReaderModal'); openModal('integratedRelayModal');">Volver a la lista</button>
         </div>
     </div>
 
@@ -12054,14 +12054,9 @@ function renderAdminContentList() {
                 return;
             }
             if (fromVoteModal) {
-                if (typeof openReadVoteModal === 'function') {
-                    openReadVoteModal(relayId);
-                } else {
-                    if (typeof renderVoteCandidateList === 'function') {
-                        renderVoteCandidateList(targetRelay);
-                    }
-                    openModal('readVoteModal');
-                }
+                // 후보 본문을 열기 전 보던 릴레이 상세 목록으로 바로 복귀합니다.
+                // 별도의 전체 후보 열람/투표 모달(readVoteModal)은 다시 열지 않습니다.
+                openModal('integratedRelayModal');
             } else {
                 handleListCardClick(relayId);
             }
