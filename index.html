@@ -2425,7 +2425,7 @@ body.landing-mode .landing-info-card b {
         <div class="modal-content">
             <div class="modal-header">
                 <div class="modal-title" id="candidateReaderTitle">Leer obra candidata</div>
-                <button class="close-btn" onclick="closeModal('candidateReaderModal')">×</button>
+                <button class="close-btn" onclick="closeModal('candidateReaderModal')">Volver a la lista</button>
             </div>
             <div class="reader-body theme-dark notranslate" id="candidateReaderBody" style="min-height: 200px; max-height: 350px; overflow-y: auto;"></div>
             
@@ -2846,7 +2846,7 @@ body.landing-mode .landing-info-card b {
             <!-- 목록 전용 댓글 버튼: 닫기 바로 위 -->
             <button type="button" id="integratedListCommentRoomButton" class="btn btn-outline" style="width:100%; border-color: var(--success-green); color: var(--success-green); margin-top: 8px;" onclick="openActiveRelayCommentRoom()">💬 Entrar a la sala de comentarios</button>
             <!-- 고정 하단 버튼 -->
-            <button class="btn btn-outline" style="margin-top: 8px;" onclick="closeRelayDetailModal()">Cerrar</button>
+            <button class="btn btn-outline" id="integratedRelayCloseButton" style="margin-top: 8px;" onclick="closeRelayDetailModal()">Cerrar</button>
         </div>
     </div>
 
@@ -6863,6 +6863,7 @@ body.landing-mode .landing-info-card b {
             setTxt('#btnVoteThisCandidate', 'btn_vote_this');
             setTxt('#btnReportCandidate', 'btn_report');
             setTxt('#btnBackFromCandidateReader', 'btn_back_list');
+            setTxt('#candidateReaderModal button[onclick*="closeModal(\'candidateReaderModal\')"]', 'btn_back_list');
 
             setTxt('#commentModalTitle', 'modal_comment_title');
             setTxt('#btn-submit-comment', 'comment_submit_btn');
@@ -6916,6 +6917,8 @@ body.landing-mode .landing-info-card b {
 
             setTxt('#integratedTitle', 'modal_integrated_title');
             setTxt('#integratedRelayModal button[onclick="openActiveRelayCommentRoom()"]', 'btn_enter_comment_room');
+            setTxt('#integratedListCommentRoomButton', 'btn_enter_comment_room');
+            setTxt('#integratedRelayCloseButton', 'btn_close');
             setTxt('#integratedInlineEditor span[style*="var(--success-green)"]', 'inline_write_header');
             setTxt('button[onclick="saveInlineRelayDraft()"]', 'btn_save_draft');
             setTxt('#btn-inline-submit', 'btn_submit');
@@ -11989,11 +11992,18 @@ function renderAdminContentList() {
         let candidateBody = cand.content || '';
         const bodyLang = selectedUserLang || 'ko';
         if (bodyLang !== 'ko') {
-            candidateBody = candidateBody.replace(
-                /^\s*\[제\s*(\d+)화\s*:\s*([^\]\n]+)\]\s*\n\s*\(작가\s*:\s*([^\)\n]+)\)/,
-                (_, ch, chapterTitle, author) =>
-                    `[${t('js_ch_num', { ch })} : ${chapterTitle}]\n\n(${t('js_author_short', { author })})`
-            );
+            // 본문 첫 두 줄에 포함된 시스템 메타데이터만 번역하고,
+            // 이후 사용자가 작성한 스토리 문장은 절대 변경하지 않습니다.
+            const lines = candidateBody.split(/\r?\n/);
+            const chapterMeta = (lines[0] || '').match(/^\s*\[\s*제\s*(\d+)\s*화\s*:\s*(.*?)\s*\]\s*$/);
+            const authorMeta = (lines[1] || '').match(/^\s*\(\s*작가\s*:\s*(.*?)\s*\)\s*$/);
+            if (chapterMeta) {
+                lines[0] = `[${t('js_ch_num', { ch: chapterMeta[1] })} : ${chapterMeta[2]}]`;
+            }
+            if (authorMeta) {
+                lines[1] = `(${t('js_author_short', { author: authorMeta[1] })})`;
+            }
+            candidateBody = lines.join('\n');
         }
         bodyEl.innerText = candidateBody;
     }
