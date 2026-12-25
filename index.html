@@ -7190,11 +7190,18 @@ function getRelayConfirmedStoryText(item) {
         .filter(c => Number(c.ch) > 1 && c.isWinner)
         .sort((a, b) => Number(a.ch) - Number(b.ch));
 
+    // 시스템이 자동으로 붙이는 회차/작가 메타데이터만 현재 언어로 표시합니다.
+    // 실제 작가가 작성한 작품 본문은 번역하거나 수정하지 않습니다.
+    const formatRelayChapterMeta = (chapter, title, author) => {
+        const chapterLabel = (typeof t === 'function') ? t('js_ch_num', { ch: chapter }) : `제 ${chapter}화`;
+        const authorLabel = (typeof t === 'function') ? t('js_author_short', { author: author || 'Pioneer' }) : `작가: ${author || 'Pioneer'}`;
+        return `[${chapterLabel} : ${title || ''}]\n(${authorLabel})`;
+    };
     const parts = [
-        `[제 ${ch1.ch}화 : ${ch1.title || item.title}]\n(작가: ${ch1.author || item.creatorName})\n\n${ch1.content || ''}`
+        `${formatRelayChapterMeta(ch1.ch, ch1.title || item.title, ch1.author || item.creatorName)}\n\n${ch1.content || ''}`
     ];
     confirmedWinners.forEach(w => {
-        parts.push(`[제 ${w.ch}화 : ${w.subtitle || w.title || '무제'}]\n(작가: ${w.author || 'Pioneer'})\n\n${w.content || ''}`);
+        parts.push(`${formatRelayChapterMeta(w.ch, w.subtitle || w.title || '무제', w.author || 'Pioneer')}\n\n${w.content || ''}`);
     });
     return parts.join('\n\n--------------------------------------------------\n\n');
 }
@@ -13472,7 +13479,9 @@ async function submitCreatorContinueChapter() {
                 const chapters = targetRelay.chapters || [];
                 const latestConfirmedCh = chapters.length > 1 ? chapters[chapters.length - 2] : chapters[0];
                 if (latestConfirmedCh) {
-                    storyContentEl.innerText = `[제 ${latestConfirmedCh.ch}화 : ${latestConfirmedCh.title || ''}]\n(작가: ${latestConfirmedCh.author})\n\n${latestConfirmedCh.content}`;
+                    const chapterLabel = t('js_ch_num', { ch: latestConfirmedCh.ch });
+                    const authorLabel = t('js_author_short', { author: latestConfirmedCh.author || 'Pioneer' });
+                    storyContentEl.innerText = `[${chapterLabel} : ${latestConfirmedCh.title || ''}]\n(${authorLabel})\n\n${latestConfirmedCh.content}`;
                 } else {
                     storyContentEl.innerText = targetRelay.content;
                 }
