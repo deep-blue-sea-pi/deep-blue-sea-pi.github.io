@@ -1567,6 +1567,255 @@ body.landing-mode .landing-info-card b {
     }
 }
 
+
+
+/* ===== DEEP BLUE SEA LIST EXPERIENCE V2 =====
+   Visual-only refinement for Relay / Original Series / Blue Archive lists.
+   Keeps existing DOM, data, click handlers, filters and payment logic intact.
+*/
+
+/* Shared list area rhythm */
+#relayListViewContainer,
+#creatorListViewContainer,
+#archiveListViewContainer {
+    color: #e8f5f5;
+}
+#relayListViewContainer .board-list-container,
+#creatorListViewContainer .board-list-container,
+#archiveListViewContainer .board-list-container {
+    display: flex;
+    flex-direction: column;
+    gap: 13px !important;
+    margin-top: 14px;
+}
+
+/* Consistent compact toolbar */
+#relayListViewContainer .sort-filter-bar,
+#creatorListViewContainer .sort-filter-bar,
+#archiveListViewContainer .sort-filter-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 11px 12px;
+    margin: 12px 0 16px;
+    border: 1px solid rgba(126, 207, 204, .22);
+    border-radius: 16px;
+    background: linear-gradient(135deg, rgba(7, 35, 52, .88), rgba(9, 55, 65, .72));
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.035);
+}
+#relayListViewContainer .sort-select,
+#creatorListViewContainer .sort-select,
+#archiveListViewContainer .sort-select,
+#relayListViewContainer .view-toggle-btn,
+#creatorListViewContainer .view-toggle-btn,
+#archiveListViewContainer .view-toggle-btn {
+    min-height: 38px;
+    padding: 8px 12px;
+    border: 1px solid rgba(126, 207, 204, .34) !important;
+    border-radius: 11px !important;
+    background: rgba(7, 39, 55, .94) !important;
+    color: #dff6f3 !important;
+    font-size: .82rem;
+}
+#relayListViewContainer .section-title,
+#creatorListViewContainer .section-title,
+#archiveListViewContainer .section-title {
+    color: #91e4dc !important;
+    letter-spacing: -.015em;
+}
+
+/* Shared row cards */
+#relay-section .relay-list-row-v2,
+#creator-section .creator-list-row-v2,
+#archive-section .archive-list-row-v2,
+#relay-section .board-list-row,
+#creator-section .board-list-row,
+#archive-section .board-list-row {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    padding: 15px 16px !important;
+    overflow: hidden;
+    border: 1px solid rgba(126, 207, 204, .27) !important;
+    border-radius: 19px !important;
+    background: linear-gradient(128deg, rgba(9, 51, 66, .96), rgba(5, 29, 48, .97)) !important;
+    box-shadow: 0 8px 22px rgba(0, 10, 24, .22), inset 0 1px 0 rgba(255,255,255,.035);
+    transition: border-color .2s ease, transform .2s ease, box-shadow .2s ease;
+}
+#relay-section .relay-list-row-v2::after,
+#creator-section .creator-list-row-v2::after,
+#archive-section .archive-list-row-v2::after,
+#relay-section .board-list-row::after,
+#creator-section .board-list-row::after,
+#archive-section .board-list-row::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    width: 116px;
+    height: 116px;
+    right: -70px;
+    top: -76px;
+    border: 1px solid rgba(157, 231, 222, .11);
+    border-radius: 50%;
+    box-shadow: 0 0 0 14px rgba(157, 231, 222, .025), 0 0 0 28px rgba(157, 231, 222, .018);
+    pointer-events: none;
+}
+#relay-section .relay-list-row-v2:active,
+#creator-section .creator-list-row-v2:active,
+#archive-section .archive-list-row-v2:active,
+#relay-section .board-list-row:active,
+#creator-section .board-list-row:active,
+#archive-section .board-list-row:active {
+    transform: scale(.993);
+    border-color: rgba(126, 207, 204, .62) !important;
+    box-shadow: 0 10px 25px rgba(0, 10, 24, .28);
+}
+
+/* Readable title / metadata hierarchy */
+#relay-section .relay-list-title,
+#creator-section .relay-list-title,
+#archive-section .relay-list-title,
+#relay-section .board-col-title,
+#creator-section .board-col-title,
+#archive-section .board-col-title {
+    color: #f0fbfa !important;
+    font-size: .98rem;
+    font-weight: 800;
+    line-height: 1.42;
+}
+#relay-section .relay-list-line2,
+#creator-section .creator-list-line2,
+#archive-section .creator-list-line2 {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px 8px;
+    color: #b5cdd3 !important;
+    font-size: .78rem;
+    line-height: 1.55;
+}
+#relay-section .relay-list-nation,
+#creator-section .relay-list-nation,
+#archive-section .relay-list-nation,
+#relay-section .list-item-num-top,
+#creator-section .list-item-num-top,
+#archive-section .list-item-num-top {
+    border: 1px solid rgba(126, 207, 204, .22);
+    border-radius: 8px;
+    background: rgba(114, 214, 210, .11);
+    color: #b9eee9;
+    padding: 3px 7px;
+    font-size: .7rem;
+    font-weight: 750;
+}
+
+/* Clear, consistent action affordances */
+#relay-section .relay-list-action-box,
+#creator-section .relay-list-action-box,
+#archive-section .relay-list-action-box,
+#relay-section .archive-read-btn-2line,
+#creator-section .archive-read-btn-2line,
+#archive-section .archive-read-btn-2line,
+#relayListViewContainer .board-mini-btn,
+#creatorListViewContainer .board-mini-btn,
+#archiveListViewContainer .board-mini-btn {
+    border-radius: 12px !important;
+    font-weight: 750;
+    box-shadow: none;
+}
+#relay-section .relay-list-action-box,
+#creator-section .relay-list-action-box,
+#archive-section .relay-list-action-box {
+    flex: 0 0 auto;
+    min-width: 82px;
+}
+
+/* Card-view tiles use the same surface language */
+#relayListViewContainer .board-list-container .card,
+#creatorListViewContainer .board-list-container .card,
+#archiveListViewContainer .board-list-container .card,
+#relayListViewContainer .archive-book-shelf-card,
+#creatorListViewContainer .archive-book-shelf-card,
+#archiveListViewContainer .archive-book-shelf-card {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid rgba(126, 207, 204, .27) !important;
+    border-radius: 20px !important;
+    background: linear-gradient(140deg, rgba(9, 51, 66, .96), rgba(5, 29, 48, .97)) !important;
+    box-shadow: 0 9px 24px rgba(0, 10, 24, .24);
+}
+#relayListViewContainer .archive-book-shelf-card:hover,
+#creatorListViewContainer .archive-book-shelf-card:hover,
+#archiveListViewContainer .archive-book-shelf-card:hover {
+    border-color: rgba(126, 207, 204, .55) !important;
+    transform: translateY(-2px);
+    box-shadow: 0 13px 28px rgba(0, 10, 24, .3);
+}
+
+/* Search, pagination and empty/loading feedback */
+#relayListViewContainer input,
+#creatorListViewContainer input,
+#archiveListViewContainer input,
+#relayListViewContainer select,
+#creatorListViewContainer select,
+#archiveListViewContainer select {
+    border-radius: 11px;
+}
+#relayListViewContainer .pagination,
+#creatorListViewContainer .pagination,
+#archiveListViewContainer .pagination {
+    color: #b9d2d8;
+}
+#relayListViewContainer .empty-state,
+#creatorListViewContainer .empty-state,
+#archiveListViewContainer .empty-state {
+    padding: 26px 18px;
+    border: 1px dashed rgba(126, 207, 204, .25);
+    border-radius: 18px;
+    color: #b5cdd3;
+    background: rgba(7, 35, 52, .45);
+}
+
+@media (max-width: 520px) {
+    #relay-section .relay-list-row-v2,
+    #creator-section .creator-list-row-v2,
+    #archive-section .archive-list-row-v2,
+    #relay-section .board-list-row,
+    #creator-section .board-list-row,
+    #archive-section .board-list-row {
+        gap: 9px;
+        padding: 13px 12px !important;
+        border-radius: 17px !important;
+    }
+    #relayListViewContainer .sort-filter-bar,
+    #creatorListViewContainer .sort-filter-bar,
+    #archiveListViewContainer .sort-filter-bar {
+        align-items: stretch;
+        padding: 9px;
+        gap: 8px;
+    }
+    #relayListViewContainer .sort-select,
+    #creatorListViewContainer .sort-select,
+    #archiveListViewContainer .sort-select {
+        max-width: 100%;
+        min-width: 0;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    #relay-section .relay-list-row-v2,
+    #creator-section .creator-list-row-v2,
+    #archive-section .archive-list-row-v2,
+    #relay-section .board-list-row,
+    #creator-section .board-list-row,
+    #archive-section .board-list-row {
+        transition: none;
+    }
+}
+
 </style>
     <meta http-equiv="X-Content-Type-Options" content="nosniff">
     <meta name="referrer" content="strict-origin-when-cross-origin">
