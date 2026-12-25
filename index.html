@@ -1860,6 +1860,207 @@ body.landing-mode .landing-info-card b {
     <meta http-equiv="X-Content-Type-Options" content="nosniff">
     <meta name="referrer" content="strict-origin-when-cross-origin">
     <meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob:; script-src 'self' 'unsafe-inline' https://sdk.minepi.com; style-src 'self' 'unsafe-inline' https:; img-src 'self' https: data: blob:; connect-src 'self' https: wss:; frame-src 'self' https:;">
+
+<style id="unified-list-design-v13">
+/* DEEP BLUE SEA — unified list visual language (Relay / Original / Archive) */
+:root {
+  --list-surface: rgba(10, 35, 62, .78);
+  --list-surface-hover: rgba(16, 57, 86, .92);
+  --list-line: rgba(125, 211, 252, .19);
+  --list-line-hover: rgba(103, 232, 249, .58);
+  --list-muted: #a9c5d8;
+}
+#relayListViewContainer, #creatorListViewContainer, #archiveListViewContainer {
+  color: var(--text-bright);
+}
+#relayListViewContainer .section-header,
+#creatorListViewContainer .section-header,
+#archiveListViewContainer .section-header {
+  margin: 4px 0 14px;
+  padding: 12px 13px;
+  border: 1px solid var(--list-line);
+  border-radius: 15px;
+  background: linear-gradient(110deg, rgba(12,45,73,.92), rgba(11,32,58,.78));
+  box-shadow: 0 8px 22px rgba(0,0,0,.13);
+}
+#relayListViewContainer .section-title,
+#creatorListViewContainer .section-title,
+#archiveListViewContainer .section-title {
+  color: #e5f7ff;
+  font-size: .98rem;
+  font-weight: 850;
+  letter-spacing: -.02em;
+}
+#relayListViewContainer .view-toggle-btn,
+#creatorListViewContainer .view-toggle-btn,
+#archiveListViewContainer .view-toggle-btn {
+  min-height: 34px;
+  padding: 7px 10px;
+  border: 1px solid rgba(125,211,252,.28);
+  border-radius: 10px;
+  background: rgba(18,59,87,.72);
+  color: #d9f4ff;
+  font-size: .72rem;
+  font-weight: 750;
+  white-space: nowrap;
+}
+#relayListViewContainer .sort-filter-bar,
+#creatorListViewContainer .sort-filter-bar,
+#archiveListViewContainer .sort-filter-bar {
+  margin: 0 0 13px !important;
+  padding: 9px;
+  border: 1px solid rgba(125,211,252,.13);
+  border-radius: 13px;
+  background: rgba(7,27,49,.56);
+}
+#relayListViewContainer .sort-select,
+#creatorListViewContainer .sort-select,
+#archiveListViewContainer .sort-select {
+  min-height: 39px;
+  border: 1px solid rgba(125,211,252,.25) !important;
+  border-radius: 10px !important;
+  background-color: rgba(14,48,75,.92) !important;
+  color: #e3f6ff !important;
+  font-size: .78rem;
+  font-weight: 650;
+}
+#relay-card-container.board-list-container,
+#creator-card-container.board-list-container,
+#archive-card-container.board-list-container {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+#relay-card-container .relay-list-row-v2,
+#creator-card-container .creator-list-row-v2,
+#archive-card-container .archive-list-row-v2 {
+  position: relative;
+  min-height: 68px;
+  padding: 12px 13px;
+  gap: 11px;
+  border: 1px solid var(--list-line);
+  border-radius: 14px;
+  background: linear-gradient(115deg, rgba(13,43,70,.94), rgba(9,29,53,.94));
+  box-shadow: 0 5px 15px rgba(0,0,0,.12);
+  transition: border-color .18s ease, background .18s ease, transform .18s ease, box-shadow .18s ease;
+}
+#relay-card-container .relay-list-row-v2:hover,
+#creator-card-container .creator-list-row-v2:hover,
+#archive-card-container .archive-list-row-v2:hover {
+  border-color: var(--list-line-hover);
+  background: linear-gradient(115deg, rgba(17,61,88,.98), rgba(11,39,66,.98));
+  box-shadow: 0 8px 20px rgba(0,0,0,.19);
+  transform: translateY(-1px);
+}
+#relay-card-container .relay-list-left,
+#creator-card-container .creator-list-left,
+#archive-card-container .creator-list-left { gap: 7px; }
+#relay-card-container .relay-list-line1,
+#creator-card-container .creator-list-line1,
+#archive-card-container .creator-list-line1 { gap: 7px; }
+#relay-card-container .relay-list-title,
+#creator-card-container .relay-list-title,
+#archive-card-container .relay-list-title {
+  color: #f0faff;
+  font-size: .9rem;
+  font-weight: 800;
+  letter-spacing: -.015em;
+}
+#relay-card-container .relay-list-nation,
+#creator-card-container .relay-list-nation,
+#archive-card-container .relay-list-nation {
+  padding: 3px 7px;
+  border: 1px solid rgba(103,232,249,.2);
+  border-radius: 7px;
+  background: rgba(34,139,165,.17);
+  color: #9cecf5;
+  font-size: .67rem;
+}
+#relay-card-container .list-item-num-top,
+#creator-card-container .list-item-num-top,
+#archive-card-container .list-item-num-top {
+  min-width: 25px;
+  padding: 2px 5px;
+  border: 1px solid rgba(169,197,216,.17);
+  border-radius: 6px;
+  background: rgba(177,216,235,.08);
+  color: var(--list-muted);
+}
+#relay-card-container .relay-list-line2,
+#creator-card-container .creator-list-line2,
+#archive-card-container .creator-list-line2 {
+  gap: 5px 7px;
+  color: var(--list-muted);
+  font-size: .72rem;
+  line-height: 1.45;
+}
+#relay-card-container .relay-list-action-box {
+  min-width: 78px;
+  min-height: 39px;
+  padding: 8px 11px;
+  border: 1px solid rgba(103,232,249,.48);
+  border-radius: 10px;
+  background: rgba(20,132,157,.19);
+  color: #a5f3fc;
+}
+#relay-card-container .relay-list-action-box.vote-mode {
+  border-color: rgba(251,191,36,.5);
+  background: rgba(180,117,20,.16);
+  color: #fcd58a;
+}
+#creator-card-container .board-col-action,
+#archive-card-container .board-col-action { gap: 5px !important; }
+#creator-card-container .board-mini-btn,
+#archive-card-container .board-mini-btn {
+  min-height: 32px;
+  padding: 6px 10px;
+  border: 1px solid rgba(125,211,252,.32);
+  border-radius: 9px;
+  background: rgba(18,79,105,.3);
+  color: #d9f5ff;
+  font-size: .71rem;
+  font-weight: 750;
+  line-height: 1.2;
+}
+#archive-card-container .archive-read-btn-2line {
+  min-width: 76px;
+  border-color: rgba(103,232,249,.43);
+  background: rgba(20,132,157,.2);
+  color: #b8f5fb;
+}
+#archive-card-container .archive-read-btn-2line .read-btn-price {
+  color: #9edce9;
+}
+@media (max-width: 480px) {
+  #relayListViewContainer .section-header,
+  #creatorListViewContainer .section-header,
+  #archiveListViewContainer .section-header { padding: 10px; }
+  #relayListViewContainer .section-title,
+  #creatorListViewContainer .section-title,
+  #archiveListViewContainer .section-title { font-size: .86rem; }
+  #relayListViewContainer .view-toggle-btn,
+  #creatorListViewContainer .view-toggle-btn,
+  #archiveListViewContainer .view-toggle-btn { padding: 6px 8px; font-size: .67rem; }
+  #relay-card-container .relay-list-row-v2,
+  #creator-card-container .creator-list-row-v2,
+  #archive-card-container .archive-list-row-v2 { padding: 10px; gap: 7px; border-radius: 12px; }
+  #relay-card-container .relay-list-title,
+  #creator-card-container .relay-list-title,
+  #archive-card-container .relay-list-title { font-size: .82rem; }
+  #relay-card-container .relay-list-line2,
+  #creator-card-container .creator-list-line2,
+  #archive-card-container .creator-list-line2 { font-size: .68rem; }
+  #relay-card-container .relay-list-action-box { min-width: 66px; padding: 7px 8px; }
+  #creator-card-container .board-mini-btn,
+  #archive-card-container .board-mini-btn { padding: 6px 7px; font-size: .66rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #relay-card-container .relay-list-row-v2,
+  #creator-card-container .creator-list-row-v2,
+  #archive-card-container .archive-list-row-v2 { transition: none; }
+}
+</style>
+
 </head>
 
 <body class="landing-mode">  
