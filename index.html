@@ -2425,7 +2425,7 @@ body.landing-mode .landing-info-card b {
         <div class="modal-content">
             <div class="modal-header">
                 <div class="modal-title" id="candidateReaderTitle">Leer obra candidata</div>
-                <button class="close-btn" onclick="closeModal('candidateReaderModal')">Volver a la lista</button>
+                <button class="close-btn" onclick="closeModal('candidateReaderModal')">×</button>
             </div>
             <div class="reader-body theme-dark notranslate" id="candidateReaderBody" style="min-height: 200px; max-height: 350px; overflow-y: auto;"></div>
             
@@ -6863,7 +6863,7 @@ body.landing-mode .landing-info-card b {
             setTxt('#btnVoteThisCandidate', 'btn_vote_this');
             setTxt('#btnReportCandidate', 'btn_report');
             setTxt('#btnBackFromCandidateReader', 'btn_back_list');
-            setTxt('#candidateReaderModal button[onclick*="closeModal(\'candidateReaderModal\')"]', 'btn_back_list');
+            // Keep the top-right X close button unchanged; translate only the dedicated back-to-list button.
 
             setTxt('#commentModalTitle', 'modal_comment_title');
             setTxt('#btn-submit-comment', 'comment_submit_btn');
