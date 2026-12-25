@@ -7420,7 +7420,7 @@ function processRelayLifecycle(item, now = Date.now()) {
                 item.chapters = item.chapters.filter(c => c.ch !== currentTargetCh || c === winner);
                 winner.isWinner = true;
 
-                const formatStr = item.format || '';
+                const formatStr = `${item.format || ''} ${item.length || ''}`;
                 const isLongFormat = formatStr.includes('장편') || formatStr.includes('10+');
                 const isFinalProposed = Boolean(winner.isFinalProposal);
                 const isShortLimitReached = (!isLongFormat && currentTargetCh >= 10);
@@ -9644,7 +9644,7 @@ async function forceSettleRelayNow(relayId) {
                 item.chapters = item.chapters.filter(c => c.ch !== targetCh || c === winner);
                 winner.isWinner = true;
 
-                const formatStr = item.format || '';
+                const formatStr = `${item.format || ''} ${item.length || ''}`;
                 const isLongFormat = formatStr.includes('장편') || formatStr.includes('10+');
                 const isFinalProposed = Boolean(winner.isFinalProposal);
                 const isShortLimitReached = (!isLongFormat && targetCh >= 10);
@@ -12178,7 +12178,7 @@ function renderAdminContentList() {
     }
 
     // 3. 단편/장편 회차별 완결 제안/종결 및 안내 문구 세팅
-    const formatStr = targetRelay.format || '';
+    const formatStr = `${targetRelay.format || ''} ${targetRelay.length || ''}`;
     const isLongFormat = formatStr.includes('장편') || formatStr.includes('10+');
     const wrapper = document.getElementById('writerFinalCheckboxWrapper');
     const checkRow = document.getElementById('writerFinalCheckboxRow');
@@ -12541,7 +12541,7 @@ async function executeActualWriterSubmission(relayId, subtitle, content) {
         targetWritingCh = Number(chapters[chapters.length - 1].ch) || 2;
     }
 
-    const formatStr = targetRelay.format || '';
+    const formatStr = `${targetRelay.format || ''} ${targetRelay.length || ''}`;
     const isLongFormat = formatStr.includes('장편') || formatStr.includes('10+');
     const finalFlag = (!isLongFormat && targetWritingCh === 10) ? true : Boolean(isFinal);
 
