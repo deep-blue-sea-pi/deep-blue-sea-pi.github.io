@@ -1845,15 +1845,15 @@ body.landing-mode .landing-info-card b {
     word-break: normal;
     text-align: center;
     line-height: 1.22;
-    font-size: clamp(.58rem, 2.55vw, .78rem);
-    letter-spacing: -.025em;
+    font-size: .82rem;
+    letter-spacing: -.015em;
 }
 #mainNavTabs .tab-btn.active { border-bottom-width: 3px; }
 @media (min-width: 520px) {
     #mainNavTabs .tab-btn { font-size: .82rem; padding: 12px 6px; }
 }
 @media (max-width: 360px) {
-    #mainNavTabs .tab-btn { font-size: .55rem; padding-left: 1px; padding-right: 1px; }
+    #mainNavTabs .tab-btn { font-size: .72rem; padding-left: 2px; padding-right: 2px; }
 }
 
 </style>
@@ -1862,7 +1862,7 @@ body.landing-mode .landing-info-card b {
     <meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob:; script-src 'self' 'unsafe-inline' https://sdk.minepi.com; style-src 'self' 'unsafe-inline' https:; img-src 'self' https: data: blob:; connect-src 'self' https: wss:; frame-src 'self' https:;">
 </head>
 
-<body class="">  
+<body class="landing-mode">  
 <div class="ios-fixed-landing-bg" id="iosFixedLandingBg" aria-hidden="true"></div>
     <div class="drawer-overlay" id="drawerOverlay" onclick="closeDrawer()"></div>
     <div class="side-drawer" id="sideDrawer">
@@ -1920,15 +1920,15 @@ body.landing-mode .landing-info-card b {
     </header>
 
     <div class="nav-tabs" id="mainNavTabs">
-        <button class="tab-btn" id="tabHomeBtn" onclick="switchTab('home')">Inicio</button>
-        <button class="tab-btn active" id="tabRelayBtn" onclick="switchTab('relay')">Relevo de Historias</button>
+        <button class="tab-btn active" id="tabHomeBtn" onclick="switchTab('home')">Inicio</button>
+        <button class="tab-btn" id="tabRelayBtn" onclick="switchTab('relay')">Relevo de Historias</button>
         <button class="tab-btn" id="tabCreatorBtn" onclick="switchTab('creator')">Series Originales</button>
         <button class="tab-btn" id="tabArchiveBtn" onclick="switchTab('archive')">Archivo Azul</button>
     </div>
 
     <div class="container">
         <!-- 홈 메인 섹션 -->
-        <div id="home-section" class="landing-container" style="display: none;">
+        <div id="home-section" class="landing-container">
             <div class="landing-header-box">
                 <img src="logo.png" alt="Deep Blue Sea Logo" class="landing-logo-large">
                 <div class="landing-title-large notranslate">DEEP BLUE SEA</div>
@@ -1971,8 +1971,8 @@ body.landing-mode .landing-info-card b {
         </div>
 
         <!-- 스토리 릴레이 허브 & 목록 섹션 -->
-        <div id="relay-section" style="display: block;">
-            <div id="relayHubView" class="hub-container" style="display: flex;">
+        <div id="relay-section" style="display: none;">
+            <div id="relayHubView" class="hub-container">
                 <div class="hub-guide-card">
                     <div style="font-size: 1.15rem; font-weight: 800; color: var(--primary-cyan); margin-bottom: 10px;">✍️ Guía de Participación en Relevo</div>
                     <div style="font-size: 0.88rem; color: var(--text-bright); line-height: 1.7;">
@@ -2033,7 +2033,27 @@ body.landing-mode .landing-info-card b {
                     </select>
                 </div>
 
-                <div id="relay-card-container" class="board-list-container"></div>
+                <div id="relay-card-container" class="board-list-container">
+                <div class="relay-list-row-v2" onclick="handleListCardClick('card_1796748854216')">
+                    <div class="relay-list-left">
+                        <div class="relay-list-line1">
+                            <span class="list-item-num-top">#1</span>
+                            <span class="relay-list-nation">KR</span>
+                            <span class="relay-list-title">무제 테스트</span>
+                        </div>
+                        <div class="relay-list-line2">
+                            <span style="color: var(--primary-cyan); font-weight: 700;">Cap. 3</span>
+                            <span>·</span>
+                            <span style="color: var(--success-green); font-weight: 700;">0/10 unidos</span>
+                            <span>·</span>
+                            <span style="color: var(--warning-orange);">⏳ 00일 00:00:00</span>
+                        </div>
+                    </div>
+                    <button type="button" class="relay-list-action-box " onclick="event.stopPropagation(); handleListCardClick('card_1796748854216')">
+                        <span class="relay-list-action-main">Escribir</span>
+                    </button>
+                </div>
+            </div>
             </div>
         </div>
 
@@ -11961,10 +11981,21 @@ function renderAdminContentList() {
 
     const blindSuffix = isCandidateBlinded(cand) ? ' [관리자 열람 · 블라인드됨]' : '';
     if (titleEl) {
-        titleEl.innerText = `제 ${cand.ch}화 후보 : ${cand.subtitle || cand.title || '무제'} (작가: ${cand.author})${blindSuffix}`;
+        const candidateTitle = cand.subtitle || cand.title || t('js_untitled');
+        const authorName = cand.author || '';
+        titleEl.innerText = `${t('js_ch_num', { ch: cand.ch })} ${t('js_candidate')} : ${candidateTitle} (${t('js_author_short', { author: authorName })})${blindSuffix}`;
     }
     if (bodyEl) {
-        bodyEl.innerText = cand.content || '';
+        let candidateBody = cand.content || '';
+        const bodyLang = selectedUserLang || 'ko';
+        if (bodyLang !== 'ko') {
+            candidateBody = candidateBody.replace(
+                /^\s*\[제\s*(\d+)화\s*:\s*([^\]\n]+)\]\s*\n\s*\(작가\s*:\s*([^\)\n]+)\)/,
+                (_, ch, chapterTitle, author) =>
+                    `[${t('js_ch_num', { ch })} : ${chapterTitle}]\n\n(${t('js_author_short', { author })})`
+            );
+        }
+        bodyEl.innerText = candidateBody;
     }
 
     if (voteBtn) {
