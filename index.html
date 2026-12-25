@@ -3495,7 +3495,7 @@ body.landing-mode .landing-info-card b {
                 js_post_views: '조회수: {views}',
                 js_vote_booth_title: '{title} - 후보 투표소',
                 js_cand_num: '후보 #{num} : {title}',
-                js_writer_short: '작자: {author}',
+                js_writer_short: '작가: {author}',
                 js_blinded_post_msg: '🚫 20회 이상 신고되어 블라인드 된 글입니다',
                 js_excluded_refunded: '블라인드 처리됨',
                 js_comment_room_fmt: '💬 [{title}] 댓글 소통방',
@@ -4005,7 +4005,7 @@ body.landing-mode .landing-info-card b {
                 js_post_views: 'Views: {views}',
                 js_vote_booth_title: '{title} - Candidate Voting',
                 js_cand_num: 'Candidate #{num}: {title}',
-                js_writer_short: 'Writer: {author}',
+                js_writer_short: 'Author: {author}',
                 js_blinded_post_msg: '🚫 Blinded due to 20+ reports',
                 js_excluded_refunded: 'Hidden after reports',
                 js_comment_room_fmt: '💬 [{title}] Comment Room',
@@ -11892,12 +11892,20 @@ function renderAdminContentList() {
                     ? `<span class="draft-badge" style="color:var(--warning-orange); background:rgba(255,165,0,0.12); border:1px solid rgba(255,165,0,0.35); padding:2px 7px; border-radius:999px; font-size:0.72rem; font-weight:700; flex-shrink:0; margin-left:8px;">${t('js_status_ongoing')}</span>`
                     : `<span style="color:var(--primary-cyan); font-size:0.75rem; flex-shrink:0; margin-left:8px;">${isVoteMode ? t('btn_read_vote_arrow') : t('btn_view_arrow')}</span>`;
 
+                const authorLine = t('js_writer_short', { author: item.author || t('js_anonymous') });
+                const voteLine = isVoteMode && !isDraftItem
+                    ? `<span style="color:var(--warning-orange); font-size:0.76rem; font-weight:700; white-space:nowrap; margin-left:10px;">${t('js_cur_votes', { votes: Number(item.votes) || 0 })}</span>`
+                    : '';
                 candHtml += `
-                    <div class="chapter-list-item" ${clickAttr} style="padding: 10px 12px; margin-bottom: 6px; font-size: 0.82rem;">
-                        <div style="flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
-                            <b style="color:var(--primary-cyan);">${displayTitle}</b> <span style="color:var(--text-sub);">| ${t('js_writer_short', { author: item.author })}</span>
+                    <div class="chapter-list-item" ${clickAttr} style="display:block; padding: 10px 12px; margin-bottom: 6px; font-size: 0.82rem;">
+                        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; min-width:0;">
+                            <b style="color:var(--primary-cyan); flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${displayTitle}</b>
+                            ${actionBadgeHtml}
                         </div>
-                        ${actionBadgeHtml}
+                        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:5px; min-width:0;">
+                            <span style="color:var(--text-sub); font-size:0.76rem; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${authorLine}</span>
+                            ${voteLine}
+                        </div>
                     </div>
                 `;
             });
