@@ -10602,14 +10602,15 @@ function applyBlindToLocalContent(contentId, parentId = null, targetCh = null, s
 
     relayMockList.forEach(item => {
         const isParentMatch = item.id === contentId || (parentId && item.id === parentId);
+        const isCandidateSpecific = Boolean(parentId && contentId !== parentId);
         let matchedChapter = false;
 
         if (Array.isArray(item.chapters)) {
             item.chapters.forEach(ch => {
                 const isChapMatch =
-                    (ch.id && ch.id === contentId) ||
-                    (ch._id && ch._id === contentId) ||
-                    (isParentMatch && targetCh !== null && Number(ch.ch) === Number(targetCh));
+                    (ch.id && String(ch.id) === String(contentId)) ||
+                    (ch._id && String(ch._id) === String(contentId)) ||
+                    (!isCandidateSpecific && isParentMatch && targetCh !== null && Number(ch.ch) === Number(targetCh));
 
                 if (isChapMatch) {
                     matchedChapter = true;
@@ -11133,12 +11134,18 @@ function renderAdminContentList() {
     const matchedCreator = Array.isArray(creatorMockList) ? creatorMockList.find(c => c.id === targetLookupId || c.id === activeId) : null;
 
     let matchedCand = null;
-    if (matchedRelay && Array.isArray(matchedRelay.chapters)) {
+    if (matchedRelay && Array.isArray(matchedRelay.chapters) && activeId !== targetLookupId) {
+        // 후보 신고는 회차 번호가 아니라 후보 고유 ID로만 대상을 확정합니다.
         matchedCand = matchedRelay.chapters.find(c =>
-            (c.id && c.id === activeId) ||
-            (c._id && c._id === activeId) ||
-            (targetCh !== null && Number(c.ch) === Number(targetCh))
-        );
+            String(c._id || '') === String(activeId) ||
+            String(c.id || '') === String(activeId)
+        ) || null;
+
+        if (!matchedCand) {
+            alert(t('alert_report_err_default'));
+            console.error('신고 대상 후보 ID를 찾을 수 없습니다.', { relayId: targetLookupId, candidateId: activeId, targetCh });
+            return;
+        }
     }
 
     const targetAuthor = matchedCand?.author || matchedRelay?.creatorName || matchedCreator?.author || '';
@@ -12324,7 +12331,7 @@ function renderAdminContentList() {
 }
 
 function setupCreatorContinueFinalRules(seriesItem, nextCh) {
-    const formatStr = seriesItem?.format || seriesItem?.length || '';
+    const formatStr = `${seriesItem?.format || ''} ${seriesItem?.length || ''}`;
     const isLongFormat = formatStr.includes('장편') || formatStr.includes('10+');
 
     const wrapper = document.getElementById('creatorFinalCheckboxWrapper');
@@ -12962,27 +12969,20 @@ async function checkEpisodePurchased({ seriesId, seriesTitle, episodeNumber, use
 
         function openCreatorContinueWriteModal() {
             closeModal('creatorReadModal');
-            
-            // 💡 현재 선택된 오리지널 작품의 정보 탐색
-            const targetCreator = creatorMockList.find(item => item.title === activeCreatorTitle);
-            const nextChNum = targetCreator ? (targetCreator.currentCh + 1) : 2;
-            
-            // 💡 단편인지 장편인지 명확하게 판별 (포맷 문자열에 '단편'이 포함되어 있으면 단편으로 확정!)
-            const formatStr = targetCreator ? (targetCreator.format || '') : '';
-            const isShortFormat = formatStr.includes('단편'); 
 
-            const wrapper = document.getElementById('creatorFinalCheckboxWrapper');
-            if (wrapper) {
-                // 📌 조건 적용:
-                // - 단편 (5~10화): 6화부터 완결 체크박스 노출 (isShortFormat && nextChNum >= 6)
-                // - 장편 (10+화): 11화 이상부터 완결 체크박스 노출 (!isShortFormat && nextChNum >= 11)
-                if ((isShortFormat && nextChNum >= 6) || (!isShortFormat && nextChNum >= 11)) {
-                    wrapper.style.display = 'flex';
-                } else {
-                    wrapper.style.display = 'none';
-                    const chkBox = document.getElementById('checkFinalChapterCreator');
-                    if (chkBox) chkBox.checked = false;
-                }
+            // 작품의 format과 length를 함께 확인해 단편/장편을 판별합니다.
+            const targetCreator = creatorMockList.find(item => item.title === activeCreatorTitle);
+            const nextChNum = targetCreator ? (Number(targetCreator.currentCh) || 1) + 1 : 2;
+
+            // 단편은 6~9화에서 선택 완결, 10화는 자동 완결.
+            // 장편은 11화부터 선택 완결.
+            if (targetCreator) {
+                setupCreatorContinueFinalRules(targetCreator, nextChNum);
+            } else {
+                const wrapper = document.getElementById('creatorFinalCheckboxWrapper');
+                const chkBox = document.getElementById('checkFinalChapterCreator');
+                if (wrapper) wrapper.style.display = 'none';
+                if (chkBox) chkBox.checked = false;
             }
 
             openModal('creatorContinueModal');
