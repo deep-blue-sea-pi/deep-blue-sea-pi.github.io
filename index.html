@@ -8900,7 +8900,7 @@ async function clearAllAlarms() {
         }
 
         const txInfo = data.txid ? `\nTXID: ${data.txid}` : (data.paymentId ? `\nPayment ID: ${data.paymentId}` : '');
-        alert(t('alert_withdraw_ok', { gross: grossAmount.toFixed(2), fee: appliedFee.toFixed(2), net: netReceived.toFixed(4), tx: txInfo }));
+        alert(t('alert_withdraw_ok', { gross: grossAmount.toFixed(4), fee: appliedFee.toFixed(4), net: netReceived.toFixed(4), tx: txInfo }));
         updateWalletDisplay();
         if (typeof renderStudioHistoryList === 'function') {
             renderStudioHistoryList();
@@ -10516,7 +10516,7 @@ function applyBlindToLocalContent(contentId, parentId = null, targetCh = null, s
 TXID: ${data.txid}` : (data.paymentId ? `
 Payment ID: ${data.paymentId}` : '');
 
-                alert(t('alert_platform_withdraw_ok', { gross: grossAmount.toFixed(4), fee: feeAmount.toFixed(2), net: netAmount.toFixed(4), tx: txInfo }));
+                alert(t('alert_platform_withdraw_ok', { gross: grossAmount.toFixed(4), fee: feeAmount.toFixed(4), net: netAmount.toFixed(4), tx: txInfo }));
                 await fetchPlatformEarningsFromServer();
             } catch (err) {
                 console.error('❌ 플랫폼 수익 출금 오류:', err);
