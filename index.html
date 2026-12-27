@@ -13998,7 +13998,7 @@ function rateArchiveBook(score) {
                                 ${adminActions}
                             </div>
                         </div>
-                        <div style="white-space: pre-wrap; overflow-wrap: anywhere; color: var(--text-bright); font-size: 0.85rem;">${n.content}</div>
+                        <div style="white-space: normal; overflow-wrap: anywhere; color: var(--text-bright); font-size: 0.85rem;">${escapeHtml(String(n.content || '')).replace(/(?:\\r\\n|\\r|\\n|\\\\r\\n|\\\\n|\\\\r)/g, '<br>')}</div>
                     </div>
                 `;
             }).join('');
