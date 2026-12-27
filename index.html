@@ -3038,9 +3038,7 @@ body.landing-mode .landing-info-card b {
         <button class="page-btn" onclick="rateArchiveBook(5)">⭐ 5</button>
     </div>
 </div>
-            <button class="btn btn-outline" style="border-color: var(--success-green); color: var(--success-green); margin-bottom: 10px;" onclick="openChapterCommentModal()">
-                💬 Entrar a comentarios
-            </button>
+            <button type="button" id="archiveReaderCommentButton" class="btn btn-outline" style="border-color: var(--success-green); color: var(--success-green); margin-bottom: 10px;" onclick="openChapterCommentModal()">💬 Entrar a comentarios</button>
 
             <div style="display: flex; gap: 8px; margin-top: 8px;" id="archiveReaderBottomNav">
                 <button class="btn btn-outline" style="flex: 1; margin: 0;" onclick="closeModal('archiveChapterReaderModal'); switchTab('archive');">Ver otras obras</button>
@@ -7333,6 +7331,7 @@ body.landing-mode .landing-info-card b {
             setTxt('button[onclick="rateArchiveBook(3)"]', 'reader_rate_3');
             setTxt('button[onclick="rateArchiveBook(4)"]', 'reader_rate_4');
             setTxt('button[onclick="rateArchiveBook(5)"]', 'reader_rate_5');
+            setTxt('#archiveReaderCommentButton', 'btn_enter_comment_short');
             setTxt('#archiveReaderBottomNav button', 'reader_other_works');
 
             setTxt('#createModal .modal-title', 'modal_create_relay_title');
