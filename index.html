@@ -3811,6 +3811,7 @@ body.landing-mode .landing-info-card b {
                 js_candidate: '후보작',
                 js_total_ch_single: '총 {total}화 · {author}',
                 js_total_ch_multi: '총 {total}화 · {author} 외 {extra}명',
+                js_author_others: '{author} 외 {extra}명',
                 js_ch_author_note: '{summary} (이 회차 작가: {author})',
                 js_participating: '{cur}/{max} 참여중',
                 js_no_alarms: '새로운 실시간 알림이 없습니다.',
@@ -4351,6 +4352,7 @@ body.landing-mode .landing-info-card b {
                 js_candidate: 'Candidate',
                 js_total_ch_single: '{total} Chs · {author}',
                 js_total_ch_multi: '{total} Chs · {author} +{extra}',
+                js_author_others: '{author} and {extra} other contributor(s)',
                 js_ch_author_note: '{summary} (Chapter Author: {author})',
                 js_participating: '{cur}/{max} Joined',
                 js_no_alarms: 'No new notifications.',
@@ -4890,7 +4892,8 @@ body.landing-mode .landing-info-card b {
                 js_anonymous: '匿名',
                 js_candidate: '候选作',
                 js_total_ch_single: '共 {total} 章 · {author}',
-                js_total_ch_multi: '共 {total} 章 · {author} 等 {extra} 人',
+                js_total_ch_multi: '共 {total} 章 · {author} 等另外 {extra} 人',
+                js_author_others: '{author} 等另外 {extra} 人',
                 js_ch_author_note: '{summary}（本章作者: {author}）',
                 js_participating: '{cur}/{max} 参与中',
                 js_no_alarms: '暂无新的实时通知。',
@@ -5430,7 +5433,8 @@ body.landing-mode .landing-info-card b {
                 js_anonymous: 'Anonim',
                 js_candidate: 'Kandidat',
                 js_total_ch_single: 'Total {total} Bab · {author}',
-                js_total_ch_multi: 'Total {total} Bab · {author} +{extra}',
+                js_total_ch_multi: 'Total {total} Bab · {author} dan {extra} lainnya',
+                js_author_others: '{author} dan {extra} lainnya',
                 js_ch_author_note: '{summary} (Penulis Bab Ini: {author})',
                 js_participating: '{cur}/{max} Bergabung',
                 js_no_alarms: 'Tidak ada notifikasi baru.',
@@ -5971,6 +5975,7 @@ body.landing-mode .landing-info-card b {
                 js_candidate: 'Candidato',
                 js_total_ch_single: 'Total {total} cap. · {author}',
                 js_total_ch_multi: 'Total {total} cap. · {author} y {extra} más',
+                js_author_others: '{author} y {extra} más',
                 js_ch_author_note: '{summary} (Autor del cap.: {author})',
                 js_participating: '{cur}/{max} Participando',
                 js_no_alarms: 'No hay notificaciones nuevas.',
@@ -6510,7 +6515,8 @@ body.landing-mode .landing-info-card b {
                 js_anonymous: 'Ẩn danh',
                 js_candidate: 'Bài dự thi',
                 js_total_ch_single: 'Tổng {total} chương · {author}',
-                js_total_ch_multi: 'Tổng {total} chương · {author} & {extra} người khác',
+                js_total_ch_multi: 'Tổng {total} chương · {author} và {extra} người khác',
+                js_author_others: '{author} và {extra} người khác',
                 js_ch_author_note: '{summary} (Tác giả chương này: {author})',
                 js_participating: '{cur}/{max} Đang tham gia',
                 js_no_alarms: 'Không có thông báo mới.',
@@ -7830,9 +7836,9 @@ function isMyArchiveBook(item) {
             }
 
             if (extraCount <= 0) {
-                return `총 ${totalCh}화 · ${firstAuthor}`;
+                return t('js_total_ch_single', { total: totalCh, author: firstAuthor });
             }
-            return `총 ${totalCh}화 · ${firstAuthor} 외 ${extraCount}명`;
+            return t('js_total_ch_multi', { total: totalCh, author: firstAuthor, extra: extraCount });
         }
 
         function updateArchiveReaderCreditDisplay(item, chObj = null) {
@@ -11294,8 +11300,8 @@ function renderArchiveList(page) {
                 }
                 if (authorIndicator) {
                     authorIndicator.innerText = extraAuthorsCount > 0
-                        ? `${firstAuthor} 외 ${extraAuthorsCount}명`
-                        : `${firstAuthor}`;
+                        ? t('js_author_others', { author: firstAuthor, extra: extraAuthorsCount })
+                        : firstAuthor;
                     authorIndicator.style.display = 'block';
                 }
             }
