@@ -2716,7 +2716,7 @@ body.landing-mode .landing-info-card b {
                         </div>
                         <div style="padding: 10px; border-radius: 9px; background: rgba(15, 23, 42, 0.42);">
                             <div id="studioWithdrawnLabel" style="font-size: 0.75rem; color: var(--text-sub);">누적 출금 신청액</div>
-                            <div id="studioTotalWithdrawn" style="font-size: 1.05rem; font-weight: 800; color: var(--primary-cyan);">0.0000 PI</div>
+                            <div id="studioTotalWithdrawn" style="font-size: 1.05rem; font-weight: 800; color: var(--warning-orange);">0.0000 PI</div>
                         </div>
                     </div>
                     <div id="studioEarningsHistoryList" style="display: flex; flex-direction: column; gap: 8px;">
@@ -3513,7 +3513,8 @@ body.landing-mode .landing-info-card b {
         
         let creatorStudioHistory = [];
         let creatorEarningsHistory = [];
-        let creatorTotalEarnedPi = 0;    // 크리에이터 스튜디오 참여 이력 (빈 배열로 시작
+        let creatorTotalEarnedPi = 0;
+        let creatorEarningsVisibleCount = 5;    // 크리에이터 스튜디오 참여 이력 (빈 배열로 시작
         let alarmList = [];           // 💡 가짜 알림 샘플을 비우고 실시간 알림을 담을 배열
         let archiveDataList = [];
 
@@ -3741,6 +3742,8 @@ body.landing-mode .landing-info-card b {
                 studio_ledger_creator: "내 정산액",
                 studio_ledger_fee: "플랫폼 수수료",
                 studio_ledger_net: "실수령액",
+                studio_ledger_show_more: "더 보기",
+                studio_ledger_show_less: "접기",
                 studio_claim_btn: '지갑으로 수익 출금하기 (Claim)',
                 studio_history_header: '📚 내가 참여한 릴레이 및 오리지널 연재 이력 (지분 현황)',
                 studio_draft_header: '📝 임시 저장된 글',
@@ -4262,6 +4265,8 @@ body.landing-mode .landing-info-card b {
                 studio_ledger_creator: "Your Earnings",
                 studio_ledger_fee: "Platform Fee",
                 studio_ledger_net: "Net Received",
+                studio_ledger_show_more: "Show more",
+                studio_ledger_show_less: "Show less",
                 studio_claim_btn: 'Claim Earnings to Wallet',
                 studio_history_header: '📚 My Relay & Original Series History (Share Status)',
                 studio_draft_header: '📝 Saved Drafts',
@@ -4783,6 +4788,8 @@ body.landing-mode .landing-info-card b {
                 studio_ledger_creator: "您的收益",
                 studio_ledger_fee: "平台手续费",
                 studio_ledger_net: "实际到账",
+                studio_ledger_show_more: "显示更多",
+                studio_ledger_show_less: "收起",
                 studio_claim_btn: '提现收益至钱包 (Claim)',
                 studio_history_header: '📚 我参与的接龙与原创连载记录（份额现状）',
                 studio_draft_header: '📝 草稿箱',
@@ -5304,6 +5311,8 @@ body.landing-mode .landing-info-card b {
                 studio_ledger_creator: "Pendapatan Anda",
                 studio_ledger_fee: "Biaya Platform",
                 studio_ledger_net: "Diterima Bersih",
+                studio_ledger_show_more: "Lihat lebih banyak",
+                studio_ledger_show_less: "Tampilkan lebih sedikit",
                 studio_claim_btn: 'Tarik Pendapatan ke Dompet (Claim)',
                 studio_history_header: '📚 Riwayat Estafet & Seri Orisinal Saya (Status Saham)',
                 studio_draft_header: '📝 Draf Tersimpan',
@@ -5825,6 +5834,8 @@ body.landing-mode .landing-info-card b {
                 studio_ledger_creator: "Tus ingresos",
                 studio_ledger_fee: "Comisión de la plataforma",
                 studio_ledger_net: "Importe neto recibido",
+                studio_ledger_show_more: "Mostrar más",
+                studio_ledger_show_less: "Mostrar menos",
                 studio_claim_btn: 'Retirar ganancias a la billetera',
                 studio_history_header: '📚 Mi historial de relevos y series originales',
                 studio_draft_header: '📝 Borradores guardados',
@@ -6346,6 +6357,8 @@ body.landing-mode .landing-info-card b {
                 studio_ledger_creator: "Thu nhập của bạn",
                 studio_ledger_fee: "Phí nền tảng",
                 studio_ledger_net: "Số tiền thực nhận",
+                studio_ledger_show_more: "Xem thêm",
+                studio_ledger_show_less: "Thu gọn",
                 studio_claim_btn: 'Rút thu nhập về ví (Claim)',
                 studio_history_header: '📚 Lịch sử tiếp sức & truyện nguyên tác của tôi',
                 studio_draft_header: '📝 Bản nháp đã lưu',
@@ -9723,6 +9736,20 @@ async function clearAllAlarms() {
             return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
         }
 
+        function showMoreCreatorEarnings() {
+            creatorEarningsVisibleCount = Math.min(
+                creatorEarningsHistory.length,
+                Math.max(5, creatorEarningsVisibleCount) + 5
+            );
+            renderCreatorEarningsLedger();
+        }
+
+        function toggleCreatorEarningsList() {
+            creatorEarningsVisibleCount = creatorEarningsVisibleCount >= creatorEarningsHistory.length
+                ? 5 : creatorEarningsHistory.length;
+            renderCreatorEarningsLedger();
+        }
+
         function renderCreatorEarningsLedger() {
             const list = document.getElementById('studioEarningsHistoryList');
             if (!list) return;
@@ -9736,8 +9763,11 @@ async function clearAllAlarms() {
                 if (el) el.textContent = t(key) || fallback;
             });
 
-            const history = Array.isArray(creatorEarningsHistory) ? creatorEarningsHistory : [];
-            const items = history.filter(h => ['original_episode','archive_sale','claim'].includes(String(h.type || '')));
+            const items = (Array.isArray(creatorEarningsHistory) ? creatorEarningsHistory : [])
+                .filter(h => ['original_episode','archive_sale','claim'].includes(String(h.type || '')))
+                .slice()
+                .sort((a,b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime());
+
             const withdrawn = items.filter(h => h.type === 'claim')
                 .reduce((sum,h) => sum + Math.max(0, Number(h.grossAmount ?? h.amount ?? 0) || 0), 0);
             const lifetimeEl = document.getElementById('studioLifetimeEarned');
@@ -9752,20 +9782,23 @@ async function clearAllAlarms() {
             const typeLabel = type => ({
                 original_episode: t('studio_ledger_original') || '오리지널 회차 결제 수익',
                 archive_sale: t('studio_ledger_archive') || '블루 아카이브 소장 수익',
-                claim: t('studio_ledger_claim') || '지갑 출금'
+                claim: t('studio_ledger_claim') || '크리에이터 수익 출금'
             }[type] || type);
             const money = n => `${(Number(n) || 0).toFixed(4)} PI`;
             const dateText = value => {
                 const d = value ? new Date(value) : null;
                 return d && !Number.isNaN(d.getTime()) ? d.toLocaleString() : '';
             };
-            items.sort((a,b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime());
-            list.innerHTML = items.map(item => {
+            const visible = items.slice(0, Math.max(5, creatorEarningsVisibleCount || 5));
+            const cards = visible.map(item => {
                 const claim = item.type === 'claim';
                 const gross = Number(item.grossAmount ?? item.amount ?? 0) || 0;
                 const creator = Number(claim ? (item.netAmount ?? item.amount ?? 0) : (item.amount ?? item.netAmount ?? 0)) || 0;
                 const fee = Number(item.feeAmount ?? 0) || 0;
-                const title = escapeStudioLedgerText(item.relayTitle || typeLabel(item.type));
+                const titleText = claim
+                    ? (t('studio_ledger_claim') || '크리에이터 수익 출금')
+                    : (item.relayTitle || typeLabel(item.type));
+                const title = escapeStudioLedgerText(titleText);
                 const date = escapeStudioLedgerText(dateText(item.createdAt));
                 const grossLabel = escapeStudioLedgerText(t('studio_ledger_gross') || '결제 총액');
                 const creatorLabel = escapeStudioLedgerText(claim ? (t('studio_ledger_net') || '실수령액') : (t('studio_ledger_creator') || '내 정산액'));
@@ -9784,6 +9817,14 @@ async function clearAllAlarms() {
                     </div>
                 </div>`;
             }).join('');
+
+            const remaining = items.length - visible.length;
+            const moreLabel = escapeStudioLedgerText(t('studio_ledger_show_more') || '더 보기');
+            const lessLabel = escapeStudioLedgerText(t('studio_ledger_show_less') || '접기');
+            const control = items.length > 5
+                ? `<button type="button" onclick="${visible.length < items.length ? 'showMoreCreatorEarnings()' : 'toggleCreatorEarningsList()'}" style="width:100%;padding:10px;border:1px solid var(--border-glow);border-radius:9px;background:rgba(2,132,199,0.12);color:var(--primary-cyan);font-weight:700;cursor:pointer;">${visible.length < items.length ? `${moreLabel} (${remaining})` : lessLabel}</button>`
+                : '';
+            list.innerHTML = cards + control;
         }
 
 // 💰 서버 정산 결과 반영 및 크리에이터 스튜디오 잔액 동기화
@@ -9799,6 +9840,7 @@ async function fetchCreatorEarningsFromServer() {
             creatorClaimablePi = Math.max(0, Number(data.claimablePi) || 0);
             creatorTotalEarnedPi = Math.max(0, Number(data.totalEarnedPi) || 0);
             creatorEarningsHistory = Array.isArray(data.history) ? data.history.slice() : [];
+            creatorEarningsVisibleCount = 5;
             renderCreatorEarningsLedger();
             syncRewardedEarningsState(creatorClaimablePi);
             updateWalletDisplay();
