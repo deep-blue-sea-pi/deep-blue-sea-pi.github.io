@@ -9761,7 +9761,7 @@ async function clearAllAlarms() {
             if (section === 'archive') {
                 switchTab('archive');
                 const found = archiveDataList.find(a => a.id === targetId);
-                if (found) openArchiveChapterReader(found, 1, false);
+                if (found) buyAndReadArchive(found.id, found.title, getArchiveBookPrice(found));
                 else showArchiveFilteredList('relay');
             } else if (section === 'creator' || section === 'writer') {
                 switchTab('creator');
@@ -11116,6 +11116,25 @@ function renderArchiveList(page) {
             return false;
         }
 
+        async function fetchVerifiedArchiveBookForReading(bookId) {
+            if (!piAccessToken) {
+                const auth = await initPiAuth();
+                if (!auth || !piAccessToken) return null;
+            }
+            const baseUrl = String(BACKEND_URL || '').replace(/\/+$/, '');
+            const response = await fetch(`${baseUrl}/api/archive/${encodeURIComponent(bookId)}`, {
+                method: 'GET',
+                cache: 'no-store',
+                headers: { 'Authorization': `Bearer ${piAccessToken}` }
+            });
+            const result = await response.json().catch(() => ({}));
+            if (!response.ok || !result.success || !result.data || !Array.isArray(result.data.chapters)) {
+                alert(result.message || '작품 열람 권한을 확인하지 못했습니다. 결제 상태를 확인한 뒤 다시 시도해주세요.');
+                return null;
+            }
+            return result.data;
+        }
+
         function openArchiveItemById(id) {
             const item = (Array.isArray(archiveDataList) ? archiveDataList.find(a => a.id === id) : null)
                 || (Array.isArray(archiveDataList) ? archiveDataList[0] : null);
@@ -11134,14 +11153,8 @@ function renderArchiveList(page) {
                 return;
             }
 
-            if (!Array.isArray(item.chapters) || item.chapters.length === 0) {
-                item.chapters = [{
-                    ch: 1,
-                    title: item.subtitle || item.title || '제 1화',
-                    author: item.creatorName || item.author || 'Pioneer',
-                    content: item.desc || item.content || '본문 내용이 준비 중입니다.'
-                }];
-            }
+            // Archive cards contain chapter metadata only. Full text is fetched from the protected API after entitlement is confirmed.
+            if (!Array.isArray(item.chapters)) item.chapters = [];
 
             const bookId = item.id || id;
             const bookTitle = item.title || title || '블루 아카이브 도서';
@@ -11174,8 +11187,10 @@ function renderArchiveList(page) {
             }
 
             if (creatorAccess.isCreator === true) {
+                const fullBook = await fetchVerifiedArchiveBookForReading(bookId);
+                if (!fullBook) return;
                 markArchiveOwnedLocal({ archiveId: bookId, title: bookTitle, userId: currentUserId, forceUnhide: true });
-                openArchiveChapterReader(item, 1, false);
+                openArchiveChapterReader(fullBook, 1, false);
                 return;
             }
 
@@ -11185,7 +11200,9 @@ function renderArchiveList(page) {
                 userId: currentUserId
             });
             if (alreadyOwned) {
-                openArchiveChapterReader(item, 1, false);
+                const fullBook = await fetchVerifiedArchiveBookForReading(bookId);
+                if (!fullBook) return;
+                openArchiveChapterReader(fullBook, 1, false);
                 return;
             }
 
@@ -11209,9 +11226,11 @@ function renderArchiveList(page) {
                 }
                 creditQuote = quoteData;
                 if (quoteData.fullyOwned || Number(quoteData.amountDuePi) <= 0) {
+                    const fullBook = await fetchVerifiedArchiveBookForReading(bookId);
+                    if (!fullBook) return;
                     markArchiveOwnedLocal({ archiveId: bookId, title: bookTitle, userId: currentUserId, forceUnhide: true });
                     alert('오리지널 시리즈에서 구매한 회차만으로 전체 열람 권한이 충족되었습니다. 추가 결제 없이 읽을 수 있습니다.');
-                    openArchiveChapterReader(item, 1, false);
+                    openArchiveChapterReader(fullBook, 1, false);
                     return;
                 }
                 amountToPay = Number(quoteData.amountDuePi);
@@ -11250,7 +11269,8 @@ function renderArchiveList(page) {
                     item.subscribers = (Number(item.subscribers) || item.views || 1);
                     if (typeof renderArchiveList === 'function') renderArchiveList();
                     alert(t('alert_archive_purchased', { title: bookTitle, price: amountToPay }));
-                    openArchiveChapterReader(item, 1, false);
+                    const fullBook = await fetchVerifiedArchiveBookForReading(bookId);
+                    if (fullBook) openArchiveChapterReader(fullBook, 1, false);
                 }
             });
         }
