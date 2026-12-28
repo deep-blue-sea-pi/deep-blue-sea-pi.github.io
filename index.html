@@ -7838,7 +7838,7 @@ function isMyArchiveBook(item) {
             if (extraCount <= 0) {
                 return t('js_total_ch_single', { total: totalCh, author: firstAuthor });
             }
-            return t('js_total_ch_multi', { total: totalCh, author: firstAuthor, extra: extraCount });
+            return `${t('js_total_ch_single', { total: totalCh, author: firstAuthor })} +${extraCount}`;
         }
 
         function updateArchiveReaderCreditDisplay(item, chObj = null) {
@@ -11300,7 +11300,7 @@ function renderArchiveList(page) {
                 }
                 if (authorIndicator) {
                     authorIndicator.innerText = extraAuthorsCount > 0
-                        ? t('js_author_others', { author: firstAuthor, extra: extraAuthorsCount })
+                        ? `${firstAuthor} +${extraAuthorsCount}`
                         : firstAuthor;
                     authorIndicator.style.display = 'block';
                 }
