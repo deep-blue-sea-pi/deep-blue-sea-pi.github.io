@@ -11063,7 +11063,19 @@ function renderArchiveList(page) {
                 alert(result.message || '작품 열람 권한을 확인하지 못했습니다. 결제 상태를 확인한 뒤 다시 시도해주세요.');
                 return null;
             }
-            return result.data;
+            // 상세 API의 원본 데이터는 archiveId를 사용하고,
+            // 화면/별점 기능은 id를 사용하므로 두 식별자를 동일하게 유지합니다.
+            const fullBook = result.data;
+            const canonicalArchiveId = String(
+                fullBook.archiveId || fullBook.id || bookId || ''
+            ).trim();
+            if (!canonicalArchiveId) {
+                alert('작품 식별 정보를 확인할 수 없어 열람 정보를 처리하지 못했습니다.');
+                return null;
+            }
+            fullBook.id = canonicalArchiveId;
+            fullBook.archiveId = canonicalArchiveId;
+            return fullBook;
         }
 
         function openArchiveItemById(id) {
@@ -14332,7 +14344,9 @@ async function rateArchiveBook(score) {
             if (!auth || !piAccessToken) return;
         }
 
-        const archiveId = String(activeArchiveReaderItem.id || '').trim();
+        const archiveId = String(
+            activeArchiveReaderItem.archiveId || activeArchiveReaderItem.id || ''
+        ).trim();
         if (!archiveId) {
             alert('작품 정보를 확인할 수 없어 별점을 저장하지 못했습니다.');
             return;
