@@ -11075,6 +11075,24 @@ function renderArchiveList(page) {
             }
             fullBook.id = canonicalArchiveId;
             fullBook.archiveId = canonicalArchiveId;
+
+            // The protected detail endpoint intentionally returns story content,
+            // while rating aggregates are supplied by the public archive list.
+            // Preserve the list aggregate when opening the full reader document.
+            const archiveSummary = (Array.isArray(archiveDataList) ? archiveDataList : [])
+                .find(book => String(book.archiveId || book.id || '').trim() === canonicalArchiveId);
+            if (archiveSummary) {
+                const summaryCount = Number(archiveSummary.ratingCount);
+                const summarySum = Number(archiveSummary.ratingSum);
+                if (Number.isFinite(summaryCount) && summaryCount >= 0) {
+                    fullBook.ratingCount = summaryCount;
+                }
+                if (Number.isFinite(summarySum) && summarySum >= 0) {
+                    fullBook.ratingSum = summarySum;
+                }
+            }
+            fullBook.ratingCount = Number(fullBook.ratingCount) || 0;
+            fullBook.ratingSum = Number(fullBook.ratingSum) || 0;
             return fullBook;
         }
 
