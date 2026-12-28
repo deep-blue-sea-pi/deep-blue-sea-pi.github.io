@@ -8513,7 +8513,7 @@ async function fetchArchiveListFromServer() {
                     views: Number(b.subscribers ?? b.views ?? 0) || 0,
                     subscribers: Number(b.subscribers ?? b.views ?? 0) || 0,
                     ratingSum: Number(b.ratingSum) || 0,
-                    ratingCount: 0,
+                    ratingCount: Number(b.ratingCount) || 0,
                     completedAt: b.completedAt || b.createdAt || null,
                     createdAt: b.createdAt || null,
                     timestamp: (b.completedAt || b.createdAt) ? new Date(b.completedAt || b.createdAt).getTime() : Date.now(),
@@ -8523,12 +8523,16 @@ async function fetchArchiveListFromServer() {
                     reviews: []
                 };
             });
-            const existingIds = new Set(archiveDataList.map(a => a.id));
-            serverBooks.forEach(sb => {
-                if (!existingIds.has(sb.id)) {
-                    archiveDataList.unshift(sb);
-                    existingIds.add(sb.id);
-                }
+            const serverById = new Map(serverBooks.map(book => [book.id, book]));
+            const mergedIds = new Set();
+            archiveDataList = archiveDataList.map(existing => {
+                const serverBook = serverById.get(existing.id);
+                if (!serverBook) return existing;
+                mergedIds.add(existing.id);
+                return { ...existing, ...serverBook };
+            });
+            serverBooks.forEach(serverBook => {
+                if (!mergedIds.has(serverBook.id)) archiveDataList.unshift(serverBook);
             });
             renderArchiveList();
         }
@@ -13945,27 +13949,92 @@ async function submitCreatorContinueChapter() {
     container.innerHTML = html || `<p style="text-align:center; color:var(--text-sub); padding:20px;">${t("js_no_candidates_ch", { ch: chapterNum })}</p>`;
 }
 
-        // ⭐ 작품 별점 매기기 (중복 평가 방지 + 평균 별점 계산)
-function rateArchiveBook(score) {
+        // ⭐ 작품 별점 매기기 (서버 DB 저장, Pi 계정당 작품별 1회)
+async function rateArchiveBook(score) {
     if (!activeArchiveReaderItem) return;
-    const rateKey = `rated_archive_${activeArchiveReaderItem.id}_${currentUserId}`;
-    if (localStorage.getItem(rateKey)) {
-        alert(t("alert_already_rated"));
-        return;
+
+    const selectedScore = Number(score);
+    if (!Number.isInteger(selectedScore) || selectedScore < 1 || selectedScore > 5) return;
+
+    try {
+        // Pi 계정 인증 토큰을 확보한 뒤 서버에서 UID를 검증해 저장한다.
+        if (!piAccessToken) {
+            const auth = await initPiAuth({ silent: false });
+            if (!auth || !piAccessToken) return;
+        }
+
+        const archiveId = String(activeArchiveReaderItem.id || '').trim();
+        if (!archiveId) {
+            alert('작품 정보를 확인할 수 없어 별점을 저장하지 못했습니다.');
+            return;
+        }
+
+        const baseUrl = (typeof BACKEND_URL !== 'undefined' && BACKEND_URL)
+            ? BACKEND_URL
+            : 'https://deep-blue-server.onrender.com';
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 15000);
+
+        let response;
+        try {
+            response = await fetch(`${String(baseUrl).replace(/\/+$/, '')}/api/archive/rating`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${piAccessToken}`
+                },
+                body: JSON.stringify({ archiveId, score: selectedScore }),
+                signal: controller.signal
+            });
+        } finally {
+            clearTimeout(timeoutId);
+        }
+
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok || !result.success) {
+            if (response.status === 401) {
+                piAccessToken = '';
+                alert('로그인 인증이 만료됐어. 다시 로그인한 뒤 별점을 남겨줘.');
+            } else {
+                alert(result.message || '별점을 DB에 저장하지 못했습니다. 잠시 후 다시 시도해주세요.');
+            }
+            return;
+        }
+
+        // 이미 평가한 계정이면 서버에 저장된 기존 점수를 그대로 표시한다.
+        const savedScore = Number(result.score) || selectedScore;
+        activeArchiveReaderItem.ratingSum = Number(result.ratingSum) || 0;
+        activeArchiveReaderItem.ratingCount = Number(result.ratingCount) || 0;
+        const rateKey = `rated_archive_${archiveId}_${currentUserId}`;
+        localStorage.setItem(rateKey, String(savedScore));
+
+        const avg = activeArchiveReaderItem.ratingCount
+            ? (activeArchiveReaderItem.ratingSum / activeArchiveReaderItem.ratingCount).toFixed(1)
+            : '0.0';
+        const statusEl = document.getElementById('archiveRatingStatusText');
+        if (statusEl) {
+            statusEl.innerText = t('js_rating_status_short', {
+                avg,
+                count: activeArchiveReaderItem.ratingCount
+            });
+        }
+
+        if (result.alreadyRated) {
+            alert(t('alert_already_rated'));
+        } else {
+            alert(t('js_rating_saved', { score: savedScore, avg }));
+        }
+
+        // 서버 집계값을 다시 받아 목록/상세 화면의 평균 별점을 동기화한다.
+        await fetchArchiveListFromServer();
+        renderArchiveList();
+    } catch (error) {
+        console.error('Archive rating DB save error:', error);
+        const message = error?.name === 'AbortError'
+            ? '별점 저장 요청 시간이 초과됐습니다. 네트워크를 확인한 뒤 다시 시도해주세요.'
+            : '별점 저장 중 오류가 발생했습니다. 네트워크 연결을 확인한 뒤 다시 시도해주세요.';
+        alert(message);
     }
-
-    activeArchiveReaderItem.ratingSum = (activeArchiveReaderItem.ratingSum || 0) + score;
-    activeArchiveReaderItem.ratingCount = (activeArchiveReaderItem.ratingCount || 0) + 1;
-    localStorage.setItem(rateKey, String(score));
-
-    const avg = (activeArchiveReaderItem.ratingSum / activeArchiveReaderItem.ratingCount).toFixed(1);
-    const statusEl = document.getElementById('archiveRatingStatusText');
-    if (statusEl) {
-        statusEl.innerText = t("js_rating_status_short", { avg, count: activeArchiveReaderItem.ratingCount });
-    }
-
-    alert(t("js_rating_saved", { score, avg }));
-    renderArchiveList();
 }
 
         
