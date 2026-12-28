@@ -8377,7 +8377,7 @@ async function fetchCreatorList() {
                         ch: 1,
                         title: item.subtitle || '제 1화',
                         author: item.author || 'wnalsdud88',
-                        content: item.desc || ''
+                        content: ''
                     }];
 
                 return {
@@ -8390,7 +8390,7 @@ async function fetchCreatorList() {
                     nation: normalizeNationCode(item.nation),
                     currentCh: Number(item.currentCh) || 1,
                     author: item.author || 'wnalsdud88',
-                    desc: item.desc || '',
+                    desc: '',
                     isCompleted: Boolean(item.isCompleted),
                     completedAt: item.completedAt ? new Date(item.completedAt).getTime() : null,
                     reportCount: Number(item.reportCount || 0),
@@ -13750,18 +13750,40 @@ async function checkEpisodePurchased({ seriesId, seriesTitle, episodeNumber, use
                 triggerReportAction(targetCreator.id, '오리지널 회차', targetCreator.id);
                 };
             }
-            const chapterObj = targetCreator && targetCreator.chapters 
-                ? targetCreator.chapters.find(c => c.ch === chNum) 
-                : null;
+            // 본문은 목록 응답/브라우저 캐시에서 읽지 않고, 서버의 회차별 권한 확인 API에서만 가져온다.
+            let chapterObj = null;
+            try {
+                if (Number(chNum) > 1 && (!piAccessToken || !currentPiUid)) {
+                    if (typeof authenticatePiWithPayments === 'function') {
+                        await authenticatePiWithPayments();
+                    }
+                }
+                const baseUrl = (typeof BACKEND_URL !== 'undefined' && BACKEND_URL)
+                    ? String(BACKEND_URL).replace(/\/+$/, '')
+                    : 'https://deep-blue-server.onrender.com';
+                const headers = {};
+                if (piAccessToken) headers.Authorization = `Bearer ${piAccessToken}`;
+                const response = await fetch(
+                    `${baseUrl}/api/creator/${encodeURIComponent(targetCreator ? targetCreator.id : '')}/chapter/${encodeURIComponent(chNum)}`,
+                    { method: 'GET', cache: 'no-store', headers }
+                );
+                const result = await response.json().catch(() => ({}));
+                if (!response.ok || !result.success || !result.data) {
+                    alert(result.message || '회차 본문을 불러오지 못했습니다.');
+                    return;
+                }
+                chapterObj = result.data;
+            } catch (readError) {
+                console.error('Protected original chapter fetch failed:', readError);
+                alert('회차 본문을 불러오지 못했습니다. 네트워크 연결을 확인해주세요.');
+                return;
+            }
 
-            document.getElementById('singleReaderTitle').innerText = chapterObj 
-                ? `${title} - 제 ${chNum}화 : ${chapterObj.title}` 
-                : `${title} - 제 ${chNum}화`;
-            
-            document.getElementById('singleReaderBody').innerText = chapterObj 
-                ? chapterObj.content 
-                : (targetCreator ? targetCreator.desc : "저장된 본문 내용이 없습니다.");
-            
+            document.getElementById('singleReaderTitle').innerText =
+                `${title} - 제 ${chNum}화 : ${chapterObj.subtitle || chapterObj.title || ''}`;
+            document.getElementById('singleReaderBody').innerText =
+                chapterObj.content || '저장된 본문 내용이 없습니다.';
+
             openModal('creatorSingleReaderModal');
         }
         function openCreatorReadModalFromReader() {
