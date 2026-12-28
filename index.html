@@ -9219,6 +9219,11 @@ async function clearAllAlarms() {
                 : 'https://deep-blue-server.onrender.com';
             const author = String(currentUserId || '').trim();
             if (!author) return;
+            if (!piAccessToken && typeof initPiAuth === 'function') {
+                const authResult = await initPiAuth({ silent: true });
+                if (authResult?.accessToken) piAccessToken = authResult.accessToken;
+            }
+            if (!piAccessToken) throw new Error('Pi 로그인이 필요합니다.');
             const rawId = String(extraMeta.relayId || extraMeta.creatorId || '').trim()
                 || String(entryKey).replace(/^(relay_|creator_)/, '');
             const payload = {
@@ -9232,7 +9237,7 @@ async function clearAllAlarms() {
             };
             const res = await fetch(`${baseUrl}/api/creator/history/hide`, {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${piAccessToken}` },
                 body: JSON.stringify(payload)
             });
             const data = await res.json().catch(() => ({}));
@@ -9754,22 +9759,23 @@ async function clearAllAlarms() {
         return;
     }
 
-    let resolvedPiUid = currentPiUid || localStorage.getItem('deep_blue_pi_uid') || '';
-    if (!resolvedPiUid && window.Pi && typeof window.Pi.authenticate === 'function') {
-        try {
+    let resolvedPiUid = '';
+    try {
+        if (!piAccessToken || !currentPiUid) {
             const auth = await window.Pi.authenticate(['username', 'payments', 'wallet_address'], onIncompletePaymentFound);
+            if (auth?.accessToken) piAccessToken = auth.accessToken;
             if (auth?.user?.username) currentUserId = auth.user.username;
             if (auth?.user?.uid) {
-                resolvedPiUid = auth.user.uid;
-                currentPiUid = auth.user.uid;
-                localStorage.setItem('deep_blue_pi_uid', resolvedPiUid);
+                currentPiUid = String(auth.user.uid).trim();
+                localStorage.setItem('deep_blue_pi_uid', currentPiUid);
             }
-        } catch (authErr) {
-            console.warn("Pi UID 자동 조회 실패:", authErr);
         }
+        resolvedPiUid = String(currentPiUid || '').trim();
+    } catch (authErr) {
+        console.warn('Pi 출금 인증 실패:', authErr);
     }
 
-    if (!resolvedPiUid) {
+    if (!resolvedPiUid || !piAccessToken) {
         alert(t("alert_pi_uid_missing"));
         return;
     }
@@ -9781,7 +9787,7 @@ async function clearAllAlarms() {
     try {
         const res = await fetch(`${baseUrl}/api/creator/claim`, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${piAccessToken}` },
             body: JSON.stringify({
                 author: currentUserId,
                 piUid: resolvedPiUid,
@@ -9939,10 +9945,15 @@ async function clearAllAlarms() {
 async function fetchCreatorEarningsFromServer() {
     if (!currentUserId) return;
     try {
+        if (!piAccessToken && typeof initPiAuth === 'function' && window.Pi && typeof window.Pi.authenticate === 'function') {
+            const authResult = await initPiAuth({ silent: true });
+            if (authResult?.accessToken) piAccessToken = authResult.accessToken;
+        }
+        if (!piAccessToken) return;
         const baseUrl = (typeof BACKEND_URL !== 'undefined' && BACKEND_URL)
             ? BACKEND_URL
             : 'https://deep-blue-server.onrender.com';
-        const res = await fetch(`${baseUrl}/api/creator/earnings/${encodeURIComponent(currentUserId)}`);
+        const res = await fetch(`${baseUrl}/api/creator/earnings/${encodeURIComponent(currentUserId)}`, { headers: { 'Authorization': `Bearer ${piAccessToken}` } });
         const data = await res.json();
         if (res.ok && data.success) {
             creatorClaimablePi = Math.max(0, Number(data.claimablePi) || 0);
