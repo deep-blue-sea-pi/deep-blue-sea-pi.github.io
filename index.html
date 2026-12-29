@@ -2892,8 +2892,14 @@ body.landing-mode .landing-info-card b {
             작가님들과 독자님들이 자유롭게 소통하고 의견을 나누는 공간입니다.
         </div>
 
-        <!-- 글 작성 영역 -->
-        <div style="background: rgba(56,189,248,0.06); border:1px solid var(--border-glow); padding: 12px; border-radius: 12px; margin-bottom: 14px;">
+        <!-- 게시글 목록을 먼저 표시 -->
+        <div id="freeBoardListContainer" style="max-height: 320px; overflow-y: auto;"></div>
+
+        <!-- 글쓰기 버튼은 목록 아래에 배치 -->
+        <button class="btn btn-primary" id="freeBoardWriteToggle" style="margin-top: 14px; width: 100%;" onclick="toggleFreeBoardComposer()">✍️ 글쓰기</button>
+
+        <!-- 글 작성 영역: 사용자가 글쓰기를 누를 때만 표시 -->
+        <div id="freeBoardWriteBox" style="display:none; background: rgba(56,189,248,0.06); border:1px solid var(--border-glow); padding: 12px; border-radius: 12px; margin-top: 12px;">
             <div class="form-group" style="margin-bottom: 8px;">
                 <input type="text" class="form-control" id="inputFreeTitle" maxlength="150" oninput="updateCharCounterUI(this, 'free-title-count', 0, 150)" placeholder="게시글 제목을 입력하세요 (최대 150자)...">
                 <div class="byte-counter-info"><span class="guide-text">최대 150자</span><span class="byte-status" id="free-title-count">0 / 150자</span></div>
@@ -2904,9 +2910,6 @@ body.landing-mode .landing-info-card b {
             </div>
             <button class="btn btn-primary" id="btn-submit-free" style="margin:0; padding: 8px;" disabled="" onclick="submitFreeBoardPost()">게시글 등록</button>
         </div>
-
-        <!-- 게시글 목록 리스트 -->
-        <div id="freeBoardListContainer" style="max-height: 260px; overflow-y: auto;"></div>
 
         <button class="btn btn-outline" style="margin-top: 14px;" onclick="closeModal('freeBoardModal')" data-i18n-close="true">닫기</button>
     </div>
@@ -3757,6 +3760,8 @@ body.landing-mode .landing-info-card b {
                 free_title_ph: '게시글 제목을 입력하세요 (최대 150자)...',
                 free_content_ph: '내용을 입력하세요 (최대 4,000자)...',
                 free_submit_btn: '게시글 등록',
+                free_write_btn: '✍️ 글쓰기',
+                free_cancel_btn: '작성 취소',
                 modal_terms_title: '📜 서비스 이용약관',
                 modal_privacy_title: '🔒 개인정보 처리방침',
                 modal_archive_ch_title: '회차 목록',
@@ -4308,6 +4313,8 @@ body.landing-mode .landing-info-card b {
                 free_title_ph: 'Enter post title (max 150 chars)...',
                 free_content_ph: 'Enter content (max 4,000 chars)...',
                 free_submit_btn: 'Publish Post',
+                free_write_btn: '✍️ Write a Post',
+                free_cancel_btn: 'Cancel Writing',
                 modal_terms_title: '📜 Terms of Service',
                 modal_privacy_title: '🔒 Privacy Policy',
                 modal_archive_ch_title: 'Chapter List',
@@ -4859,6 +4866,8 @@ body.landing-mode .landing-info-card b {
                 free_title_ph: '请输入帖子标题（最多150字）...',
                 free_content_ph: '请输入内容（最多4,000字）...',
                 free_submit_btn: '发布帖子',
+                free_write_btn: '✍️ 发布帖子',
+                free_cancel_btn: '取消编辑',
                 modal_terms_title: '📜 服务条款',
                 modal_privacy_title: '🔒 隐私政策',
                 modal_archive_ch_title: '章节目录',
@@ -5410,6 +5419,8 @@ body.landing-mode .landing-info-card b {
                 free_title_ph: 'Masukkan judul postingan (maks 150 karakter)...',
                 free_content_ph: 'Masukkan isi postingan (maks 4.000 karakter)...',
                 free_submit_btn: 'Terbitkan Postingan',
+                free_write_btn: '✍️ Tulis Postingan',
+                free_cancel_btn: 'Batal Menulis',
                 modal_terms_title: '📜 Ketentuan Layanan',
                 modal_privacy_title: '🔒 Kebijakan Privasi',
                 modal_archive_ch_title: 'Daftar Bab',
@@ -5961,6 +5972,8 @@ body.landing-mode .landing-info-card b {
                 free_title_ph: 'Ingresa el título (máx. 150 caracteres)...',
                 free_content_ph: 'Ingresa el contenido (máx. 4,000 caracteres)...',
                 free_submit_btn: 'Publicar',
+                free_write_btn: '✍️ Escribir publicación',
+                free_cancel_btn: 'Cancelar escritura',
                 modal_terms_title: '📜 Términos de servicio',
                 modal_privacy_title: '🔒 Política de privacidad',
                 modal_archive_ch_title: 'Lista de capítulos',
@@ -6512,6 +6525,8 @@ body.landing-mode .landing-info-card b {
                 free_title_ph: 'Nhập tiêu đề bài viết (tối đa 150 ký tự)...',
                 free_content_ph: 'Nhập nội dung (tối đa 4.000 ký tự)...',
                 free_submit_btn: 'Đăng bài',
+                free_write_btn: '✍️ Viết bài',
+                free_cancel_btn: 'Hủy viết bài',
                 modal_terms_title: '📜 Điều khoản dịch vụ',
                 modal_privacy_title: '🔒 Chính sách bảo mật',
                 modal_archive_ch_title: 'Danh sách chương',
@@ -9025,6 +9040,7 @@ function parseArchiveMeta(item) {
         function openNavModal(modalId) {
     closeDrawer();
     if (modalId === 'freeBoardModal') {
+        if (typeof toggleFreeBoardComposer === 'function') toggleFreeBoardComposer(false);
         if (typeof fetchFreeBoardPosts === 'function') fetchFreeBoardPosts();
         else renderFreeBoardList();
     }
@@ -14266,6 +14282,19 @@ async function submitCreatorContinueChapter() {
         let freeBoardCurrentPage = 1;
         const FREE_BOARD_PER_PAGE = 20;
 
+        function toggleFreeBoardComposer(forceOpen) {
+            const box = document.getElementById('freeBoardWriteBox');
+            const button = document.getElementById('freeBoardWriteToggle');
+            if (!box || !button) return;
+            const shouldOpen = typeof forceOpen === 'boolean' ? forceOpen : box.style.display === 'none';
+            box.style.display = shouldOpen ? 'block' : 'none';
+            button.innerText = shouldOpen ? t('free_cancel_btn') : t('free_write_btn');
+            if (shouldOpen) {
+                const titleInput = document.getElementById('inputFreeTitle');
+                if (titleInput) titleInput.focus();
+            }
+        }
+
         function renderFreeBoardList(page = 1) {
             freeBoardCurrentPage = page;
             const container = document.getElementById('freeBoardListContainer');
@@ -14415,6 +14444,7 @@ async function submitCreatorContinueChapter() {
             }
             
             alert(t("alert_free_posted"));
+            toggleFreeBoardComposer(false);
             renderFreeBoardList(1);
         }
 
