@@ -2572,7 +2572,7 @@ body.landing-mode .landing-info-card b {
                         <select class="sort-select" id="archiveSortSelect" onchange="renderArchiveList()">
                             <option value="rating">별점 높은 순</option>
                             <option value="time">최신순 (시간순)</option>
-                            <option value="views">구독 높은 순 (인기순)</option>
+                            <option value="owners">소장자 많은 순 (인기순)</option>
                             <option value="length">길이 단편 순</option>
                         </select>
                     </div>
@@ -2593,7 +2593,7 @@ body.landing-mode .landing-info-card b {
                             <span>·</span>
                             <span style="color: var(--warning-orange); font-weight: 700;">공상 과학</span>
                             <span>·</span>
-                            <span style="color: var(--success-green); font-weight: 700;">구독 0명</span>
+                            <span style="color: var(--success-green); font-weight: 700;">소장 0명</span>
                             <span>·</span>
                             <span style="color: var(--text-bright); font-weight: 600;">총 10화 · wnalsdud88</span>
                         </div>
@@ -3586,7 +3586,7 @@ body.landing-mode .landing-info-card b {
                 btn_back_archive: '⬅ 아카이브로',
                 archive_sort_rating: '별점 높은 순',
                 archive_sort_time: '최신순 (시간순)',
-                archive_sort_views: '구독 높은 순 (인기순)',
+                archive_sort_owners: '소장자 많은 순 (인기순)',
                 archive_sort_length: '길이 단편 순',
                 archive_search_placeholder: '제목, 작가, 장르 검색 (최대 100자)...',
                 btn_search: '🔍 검색',
@@ -3596,7 +3596,7 @@ body.landing-mode .landing-info-card b {
                 empty_archive_search: '"{query}"에 대한 검색 결과가 없습니다.',
                 archive_btn_read: '도서 읽기',
                 archive_btn_read_price: '📖 도서 읽기 ({price} PI)',
-                archive_subscribers: '구독 {count}명',
+                archive_owners: '소장 {count}명',
                 archive_total_ch: '총 {ch}화',
                 archive_completed_date: '📅 완결일: {date}',
                 badge_relay: '릴레이',
@@ -4135,7 +4135,7 @@ body.landing-mode .landing-info-card b {
                 btn_back_archive: '⬅ Archive',
                 archive_sort_rating: 'Highest Rated',
                 archive_sort_time: 'Newest First',
-                archive_sort_views: 'Most Subscribed',
+                archive_sort_owners: 'Most Owned',
                 archive_sort_length: 'Shortest First',
                 archive_search_placeholder: 'Search title, author, genre (max 100 chars)...',
                 btn_search: '🔍 Search',
@@ -4145,7 +4145,7 @@ body.landing-mode .landing-info-card b {
                 empty_archive_search: 'No results found for "{query}".',
                 archive_btn_read: 'Read Book',
                 archive_btn_read_price: '📖 Read Book ({price} PI)',
-                archive_subscribers: '{count} readers',
+                archive_owners: '{count} owners',
                 archive_total_ch: '{ch} Chs',
                 archive_completed_date: '📅 Completed: {date}',
                 badge_relay: 'Relay',
@@ -4684,7 +4684,7 @@ body.landing-mode .landing-info-card b {
                 btn_back_archive: '⬅ 返回档案馆',
                 archive_sort_rating: '评分最高',
                 archive_sort_time: '最新发布',
-                archive_sort_views: '订阅最多（热门）',
+                archive_sort_owners: '收藏人数最多（热门）',
                 archive_sort_length: '短篇优先',
                 archive_search_placeholder: '搜索标题、作者、类型（最多100字）...',
                 btn_search: '🔍 搜索',
@@ -4694,7 +4694,7 @@ body.landing-mode .landing-info-card b {
                 empty_archive_search: '未找到与“{query}”相关的结果。',
                 archive_btn_read: '阅读图书',
                 archive_btn_read_price: '📖 阅读图书 ({price} PI)',
-                archive_subscribers: '订阅 {count}人',
+                archive_owners: '收藏 {count}人',
                 archive_total_ch: '共 {ch} 章',
                 archive_completed_date: '📅 完结日期: {date}',
                 badge_relay: '接龙',
@@ -5233,7 +5233,7 @@ body.landing-mode .landing-info-card b {
                 btn_back_archive: '⬅ Ke Arsip',
                 archive_sort_rating: 'Rating Tertinggi',
                 archive_sort_time: 'Terbaru (Waktu)',
-                archive_sort_views: 'Pelanggan Terbanyak (Populer)',
+                archive_sort_owners: 'Pemilik Terbanyak (Populer)',
                 archive_sort_length: 'Urutan Cerita Pendek',
                 archive_search_placeholder: 'Cari judul, penulis, genre (maks. 100 karakter)...',
                 btn_search: '🔍 Cari',
@@ -5243,7 +5243,7 @@ body.landing-mode .landing-info-card b {
                 empty_archive_search: 'Tidak ada hasil pencarian untuk "{query}".',
                 archive_btn_read: 'Baca Buku',
                 archive_btn_read_price: '📖 Baca Buku ({price} PI)',
-                archive_subscribers: '{count} pembaca',
+                archive_owners: '{count} pemilik',
                 archive_total_ch: 'Total {ch} Bab',
                 archive_completed_date: '📅 Tanggal Tamat: {date}',
                 badge_relay: 'Estafet',
@@ -5782,7 +5782,7 @@ body.landing-mode .landing-info-card b {
                 btn_back_archive: '⬅ Al Archivo',
                 archive_sort_rating: 'Mejor Calificados',
                 archive_sort_time: 'Más Recientes',
-                archive_sort_views: 'Más Suscritos',
+                archive_sort_owners: 'Más Coleccionados',
                 archive_sort_length: 'Más Cortos Primero',
                 archive_search_placeholder: 'Buscar título, autor, género (máx. 100)...',
                 btn_search: '🔍 Buscar',
@@ -5792,7 +5792,7 @@ body.landing-mode .landing-info-card b {
                 empty_archive_search: 'No hay resultados para "{query}".',
                 archive_btn_read: 'Leer Libro',
                 archive_btn_read_price: '📖 Leer Libro ({price} PI)',
-                archive_subscribers: '{count} lectores',
+                archive_owners: '{count} propietarios',
                 archive_total_ch: 'Total {ch} caps.',
                 archive_completed_date: '📅 Completado: {date}',
                 badge_relay: 'Relevo',
@@ -6331,7 +6331,7 @@ body.landing-mode .landing-info-card b {
                 btn_back_archive: '⬅ Về Thư Viện',
                 archive_sort_rating: 'Đánh giá cao nhất',
                 archive_sort_time: 'Mới nhất',
-                archive_sort_views: 'Nhiều lượt đăng ký nhất',
+                archive_sort_owners: 'Nhiều người sở hữu nhất',
                 archive_sort_length: 'Truyện ngắn trước',
                 archive_search_placeholder: 'Tìm tiêu đề, tác giả, thể loại (tối đa 100 ký tự)...',
                 btn_search: '🔍 Tìm',
@@ -6341,7 +6341,7 @@ body.landing-mode .landing-info-card b {
                 empty_archive_search: 'Không tìm thấy kết quả cho "{query}".',
                 archive_btn_read: 'Đọc sách',
                 archive_btn_read_price: '📖 Đọc sách ({price} PI)',
-                archive_subscribers: '{count} độc giả',
+                archive_owners: '{count} người sở hữu',
                 archive_total_ch: 'Tổng {ch} chương',
                 archive_completed_date: '📅 Hoàn thành: {date}',
                 badge_relay: 'Tiếp sức',
@@ -6987,7 +6987,8 @@ body.landing-mode .landing-info-card b {
             // 5-5. 잔여 숫자+단위 조합 보조 치환 (N명, N개, N건, N권, N편, N부, N일 N시간 N분 남음)
             text = text.replace(/^(\d+)\s*일\s*(\d+)\s*시간\s*(\d+)\s*분\s*남음$/, (_, d, h, m) => t('js_time_left', { d, h, m }));
             text = text.replace(/^(\d+)\s*\/\s*(\d+)\s*참여중$/, (_, cur, max) => t('relay_participants_status', { cur, max }));
-            text = text.replace(/^구독\s*(\d+)\s*명$/, (_, count) => t('archive_subscribers', { count }));
+            text = text.replace(/^구독\s*(\d+)\s*명$/, (_, count) => t('archive_owners', { count }));
+            text = text.replace(/^소장\s*(\d+)\s*명$/, (_, count) => t('archive_owners', { count }));
             text = text.replace(/^후보\s*(\d+)\s*개$/, (_, count) => t('relay_candidates_count', { count }));
             text = text.replace(/^(\d+)\s*건\s*진행\s*중$/, (_, count) => t('count_in_progress', { count }));
             text = text.replace(/^현재\s*(\d+)\s*건\s*연재\s*중$/, (_, count) => t('count_serializing', { count }));
@@ -7337,7 +7338,7 @@ body.landing-mode .landing-info-card b {
             if (archiveSortSel && archiveSortSel.options.length >= 4) {
                 archiveSortSel.options[0].text = t('archive_sort_rating');
                 archiveSortSel.options[1].text = t('archive_sort_time');
-                archiveSortSel.options[2].text = t('archive_sort_views');
+                archiveSortSel.options[2].text = t('archive_sort_owners');
                 archiveSortSel.options[3].text = t('archive_sort_length');
             }
             const archiveSearchInput = document.getElementById('archiveSearchInput');
@@ -8766,7 +8767,8 @@ async function fetchArchiveListFromServer() {
                     totalCh: chLen,
                     isLong: Boolean(b.isLong) || chLen >= 11,
                     views: Number(b.subscribers ?? b.views ?? 0) || 0,
-                    subscribers: Number(b.subscribers ?? b.views ?? 0) || 0,
+                    owners: Number(b.ownershipCount ?? b.owners ?? b.subscribers ?? b.views ?? 0) || 0,
+                    ownershipCount: Number(b.ownershipCount ?? b.owners ?? b.subscribers ?? b.views ?? 0) || 0,
                     ratingSum: Number(b.ratingSum) || 0,
                     ratingCount: Number(b.ratingCount) || 0,
                     completedAt: b.completedAt || b.createdAt || null,
@@ -10923,10 +10925,10 @@ function renderArchiveList(page) {
         if (sortBy === 'time') {
             return (b.timestamp || 0) - (a.timestamp || 0);
         }
-        if (sortBy === 'views') {
-            const subA = Number(a.subscribers ?? a.views ?? 0) || 0;
-            const subB = Number(b.subscribers ?? b.views ?? 0) || 0;
-            return subB - subA;
+        if (sortBy === 'owners' || sortBy === 'views') {
+            const ownersA = Number(a.owners ?? a.ownershipCount ?? a.subscribers ?? a.views ?? 0) || 0;
+            const ownersB = Number(b.owners ?? b.ownershipCount ?? b.subscribers ?? b.views ?? 0) || 0;
+            return ownersB - ownersA;
         }
         if (sortBy === 'length') {
             const chA = Number(a.totalCh) || (a.chapters ? a.chapters.length : 1);
@@ -10987,7 +10989,7 @@ function renderArchiveList(page) {
 
         const bookPrice = getArchiveBookPrice(item);
         const completedDateStr = formatArchiveCompletedDate(item);
-        const subCount = Number(item.subscribers ?? item.views ?? 0) || 0;
+        const ownerCount = Number(item.owners ?? item.ownershipCount ?? item.subscribers ?? item.views ?? 0) || 0;
         const chCount = item.totalCh || (item.chapters ? item.chapters.length : 1);
         const isMyArchive = isMyArchiveBook(item);
         const isPaidArchive = !isMyArchive && isArchiveBookOwnedLocal(item);
@@ -11025,7 +11027,7 @@ function renderArchiveList(page) {
                             <span>·</span>
                             <span style="color: var(--warning-orange); font-weight: 700;">${genreLabel}</span>
                             <span>·</span>
-                            <span style="color: var(--success-green); font-weight: 700;">${t('archive_subscribers', { count: subCount })}</span>
+                            <span style="color: var(--success-green); font-weight: 700;">${t('archive_owners', { count: ownerCount })}</span>
                             <span>·</span>
                             <span style="color: ${isMyArchive && isCreatorType ? 'var(--warning-orange)' : 'var(--text-bright)'}; font-weight: ${isMyArchive && isCreatorType ? '800' : '600'};">${formatArchiveAuthorCredit(item)}</span>
                         </div>
@@ -11052,7 +11054,7 @@ function renderArchiveList(page) {
                         </div>
                     </div>
                     <div class="title-with-flag"><span class="flag-badge">${item.flag || '🇰🇷'}</span><h3>${item.title}</h3></div>
-                    <div style="font-size: 0.8rem; color: ${isMyArchive && isCreatorType ? 'var(--warning-orange)' : 'var(--primary-cyan)'}; font-weight: 700; margin-bottom: 8px;">${formatArchiveAuthorCredit(item)} · <span style="color: var(--success-green);">${t('archive_subscribers', { count: subCount })}</span></div>
+                    <div style="font-size: 0.8rem; color: ${isMyArchive && isCreatorType ? 'var(--warning-orange)' : 'var(--primary-cyan)'}; font-weight: 700; margin-bottom: 8px;">${formatArchiveAuthorCredit(item)} · <span style="color: var(--success-green);">${t('archive_owners', { count: ownerCount })}</span></div>
                     <p style="font-size: 0.85rem; color: var(--text-sub); margin-bottom: 12px;">"${item.desc}"</p>
                     <button type="button" class="btn btn-primary" style="${cardBtnInlineStyle}" onclick="event.stopPropagation(); openArchiveItemById('${item.id}')">${cardReadBtnText}</button>
                     ${completedDateStr ? `<div style="font-size: 0.76rem; color: var(--text-sub); margin-top: 8px; text-align: center;">${t('archive_completed_date', { date: completedDateStr })}</div>` : ''}
