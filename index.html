@@ -2420,14 +2420,14 @@ body.landing-mode .landing-info-card b {
                 </div>
                 <div class="hub-action-btn-card" onclick="showRelayListView('write')">
                     <div>
-                        <div style="font-size: 0.98rem; font-weight: 800; color: var(--success-green); margin-bottom: 2px;">📖릴레이 참여 가능한 글목록 보기 <br>(<span id="relayWriteCountBadge">불러오는 중...</span>)</div>
+                        <div style="font-size: 0.98rem; font-weight: 800; color: var(--success-green); margin-bottom: 2px;">📖릴레이 참여 가능한 글목록 보기 <br>(<span id="relayWriteCountBadge">불러오기 실패</span>)</div>
                         <div style="font-size: 0.78rem; color: var(--text-sub);">집필 경쟁이 진행 중인 릴레이에 도전하세요.</div>
                     </div>
                     <div style="font-weight: 700; color: var(--success-green);">목록보기 ➔</div>
                 </div>
                 <div class="hub-action-btn-card" onclick="showRelayListView('vote')">
                     <div>
-                        <div style="font-size: 0.98rem; font-weight: 800; color: var(--warning-orange); margin-bottom: 2px;">🗳️릴레이 후보에 투표하기 <br>(<span id="relayVoteCountBadge">불러오는 중...</span>)</div>
+                        <div style="font-size: 0.98rem; font-weight: 800; color: var(--warning-orange); margin-bottom: 2px;">🗳️릴레이 후보에 투표하기 <br>(<span id="relayVoteCountBadge">불러오기 실패</span>)</div>
                         <div style="font-size: 0.78rem; color: var(--text-sub);">독자로 참여하여 마음에 드는 후보작에 투표하세요.</div>
                     </div>
                     <div style="font-weight: 700; color: var(--warning-orange);">투표소 ➔</div>
@@ -2457,27 +2457,7 @@ body.landing-mode .landing-info-card b {
                     </select>
                 </div>
 
-                <div id="relay-card-container" class="board-list-container">
-                <div class="relay-list-row-v2" onclick="handleListCardClick('card_1796748854216')">
-                    <div class="relay-list-left">
-                        <div class="relay-list-line1">
-                            <span class="list-item-num-top">#1</span>
-                            <span class="relay-list-nation">KR</span>
-                            <span class="relay-list-title">무제 테스트</span>
-                        </div>
-                        <div class="relay-list-line2">
-                            <span style="color: var(--primary-cyan); font-weight: 700;">3화</span>
-                            <span>·</span>
-                            <span style="color: var(--success-green); font-weight: 700;">0/10 참여중</span>
-                            <span>·</span>
-                            <span style="color: var(--warning-orange);">⏳ 00일 00:00:00</span>
-                        </div>
-                    </div>
-                    <button type="button" class="relay-list-action-box " onclick="event.stopPropagation(); handleListCardClick('card_1796748854216')">
-                        <span class="relay-list-action-main">이어쓰기</span>
-                    </button>
-                </div>
-            </div>
+                <div id="relay-card-container" class="board-list-container"><p style="text-align:center; color:var(--text-sub); padding:30px;">진행 중인 스토리 릴레이가 없습니다.</p></div>
             </div>
         </div>
 
@@ -2507,7 +2487,7 @@ body.landing-mode .landing-info-card b {
                 </div>
                 <div class="hub-action-btn-card" onclick="showCreatorListView()">
                     <div>
-                        <div style="font-size: 0.98rem; font-weight: 800; color: var(--primary-cyan); margin-bottom: 2px;">📚오리지널 작품 연재중 목록보기<br>(<span id="creatorListCountBadge">연재 목록을 불러오는 중...</span>)</div>
+                        <div style="font-size: 0.98rem; font-weight: 800; color: var(--primary-cyan); margin-bottom: 2px;">📚오리지널 작품 연재중 목록보기<br>(<span id="creatorListCountBadge">연재 목록을 불러오지 못했습니다.</span>)</div>
                         <div style="font-size: 0.78rem; color: var(--text-sub);">크리에이터들이 연재 중인 명작들을 탐색하세요.</div>
                     </div>
                     <div style="font-weight: 700; color: var(--primary-cyan);">목록보기 ➔</div>
@@ -2537,63 +2517,7 @@ body.landing-mode .landing-info-card b {
                     </select>
                 </div>
 
-                <div id="creator-card-container" class="board-list-container">
-                <div class="creator-list-row-v2" onclick="openCreatorReadModal('테스트 오리지널 (결제검증용)', 3, 'test_creator')">
-                    <div class="creator-list-left">
-                        <div class="creator-list-line1">
-                            <span class="list-item-num-top">#2</span>
-                            <span class="relay-list-nation">KR</span>
-                            <span class="relay-list-title">테스트 오리지널 (결제검증용)</span>
-                        </div>
-                        <div class="creator-list-line2">
-                            <span style="color: var(--primary-cyan); font-weight: 700;">단편</span>
-                            <span>·</span>
-                            <span>소설</span>
-                            <span>·</span>
-                            <span style="color: var(--warning-orange); font-weight: 700;">판타지</span>
-                            <span>·</span>
-                            <span style="color: var(--success-green); font-weight: 700;">3화 연재중</span>
-                            <span>·</span>
-                            <span>작가: test_creator</span>
-                        </div>
-                        
-                    </div>
-                    <span class="board-col-action" style="display: flex; flex-direction: column; gap: 4px; align-items: stretch; flex-shrink: 0;">
-                        <button type="button" class="board-mini-btn" onclick="event.stopPropagation(); openCreatorReadModal('테스트 오리지널 (결제검증용)', 3, 'test_creator')">작품 보기</button>
-                        <button type="button" class="creator-work-follow" title="구독" onclick="event.stopPropagation(); toggleCreatorWorkFollow('테스트 오리지널 (결제검증용)', '')">구독+</button>
-                        <button type="button" class="board-mini-btn" style="margin-top: 8px; border-color: var(--success-green); color: var(--success-green); background: rgba(74,222,128,0.12);" onclick="event.stopPropagation(); toggleFollow('test_creator')">+ 작가 팔로우</button>
-            
-                    </span>
-                </div>
-            
-                <div class="creator-list-row-v2" onclick="openCreatorReadModal('애국가', 2, 'wnalsdud88')">
-                    <div class="creator-list-left">
-                        <div class="creator-list-line1">
-                            <span class="list-item-num-top">#1</span>
-                            <span class="relay-list-nation">KR</span>
-                            <span class="relay-list-title">애국가</span>
-                        </div>
-                        <div class="creator-list-line2">
-                            <span style="color: var(--primary-cyan); font-weight: 700;">단편</span>
-                            <span>·</span>
-                            <span>시나리오</span>
-                            <span>·</span>
-                            <span style="color: var(--warning-orange); font-weight: 700;">역사</span>
-                            <span>·</span>
-                            <span style="color: var(--success-green); font-weight: 700;">2화 연재중</span>
-                            <span>·</span>
-                            <span>작가: wnalsdud88</span>
-                        </div>
-                        
-                    </div>
-                    <span class="board-col-action" style="display: flex; flex-direction: column; gap: 4px; align-items: stretch; flex-shrink: 0;">
-                        <button type="button" class="board-mini-btn" onclick="event.stopPropagation(); openCreatorReadModal('애국가', 2, 'wnalsdud88')">작품 보기</button>
-                        <button type="button" class="creator-work-follow" title="구독" onclick="event.stopPropagation(); toggleCreatorWorkFollow('애국가', '')">구독+</button>
-                        <button type="button" class="board-mini-btn" style="margin-top: 8px; border-color: var(--success-green); color: var(--success-green); background: rgba(74,222,128,0.12);" onclick="event.stopPropagation(); toggleFollow('wnalsdud88')">+ 작가 팔로우</button>
-            
-                    </span>
-                </div>
-            </div>
+                <div id="creator-card-container" class="board-list-container"><p style="text-align:center; color:var(--text-sub); padding:30px;">해당하는 오리지널 시리즈가 없습니다.</p></div>
             </div>
         </div>
 
@@ -2707,7 +2631,7 @@ body.landing-mode .landing-info-card b {
             </div>
             <div style="font-size: 0.88rem; color: var(--text-bright); line-height: 1.7; margin-bottom: 16px;">
                 <div style="background: rgba(56,189,248,0.1); border:1px dashed var(--primary-cyan); padding: 14px; border-radius: 12px; margin-bottom: 14px;">
-                    <div><span id="studioClaimableLabel">출금 가능 정산액 (Claimable):</span> <span style="color:var(--success-green); font-weight:800;" id="studioClaimableBalance">0.0 PI</span></div>
+                    <div><span id="studioClaimableLabel">출금 가능 정산액 (Claimable):</span> <span style="color:var(--success-green); font-weight:800;" id="studioClaimableBalance">0.0000 PI</span></div>
                     <div id="studioFeeNotice" style="font-size: 0.78rem; color: var(--text-sub); margin-top: 4px;">💡 출금 시 파이 전송 수수료 0.01 PI가 차감됩니다. (표시 금액은 총 수익금 기준)</div>
                     <button class="btn btn-primary" style="margin-top: 10px; padding: 8px;" onclick="claimCreatorEarnings()">지갑으로 수익 출금하기 (Claim)</button>
                 </div>
@@ -13091,6 +13015,10 @@ function renderAdminContentList() {
     }
 
     const btnContainer = document.getElementById('integratedButtonContainer');
+    // 알림 신청 UI는 Pi 로그인 사용자에게만 노출한다.
+    // 모달을 다시 열 때 이전 표시 상태가 남지 않도록 먼저 숨긴다.
+    const writerNotifyControl = document.getElementById('relayWriterNotifyOptin');
+    if (writerNotifyControl) writerNotifyControl.style.display = 'none';
     const alreadySubmittedByMe = candidates.some(c => matchesRelayViewer(c));
     const slotSecuredByMe = hasReservedRelaySlot(targetRelay, targetWritingCh);
     const inlineEditor = document.getElementById('integratedInlineEditor');
@@ -13123,7 +13051,8 @@ function renderAdminContentList() {
         setListCommentButtonVisible(true);
         btnContainer.innerHTML = `<button class="btn btn-primary" style="width:100%; margin:0;" onclick="joinRelaySlotWithPayment('${targetRelay.id}')">${t('js_join_relay_btn', { unit: CURRENCY_UNIT, cur: currentParticipants, max: maxSlots })}</button>`;
         const writerNotify = document.getElementById('relayWriterNotifyOptin');
-        if (writerNotify) writerNotify.style.display = 'flex';
+        // 비로그인 사용자는 이어쓰기 참여 자체가 불가능하므로 신청 체크박스도 숨긴다.
+        if (writerNotify) writerNotify.style.display = (currentUserId && piAccessToken) ? 'flex' : 'none';
         if (inlineEditor) inlineEditor.style.display = 'none';
     }
 
@@ -13209,7 +13138,7 @@ function renderAdminContentList() {
     }
 
     const voterNotifyOptin = document.getElementById('relayVoterNotifyOptin');
-    if (voterNotifyOptin) voterNotifyOptin.style.display = ((targetRelay.phase === 'vote') && !isCandidateBlinded(cand)) ? 'flex' : 'none';
+    if (voterNotifyOptin) voterNotifyOptin.style.display = ((targetRelay.phase === 'vote') && !isCandidateBlinded(cand) && currentUserId && piAccessToken) ? 'flex' : 'none';
     if (voteBtn) {
         const isVotePhase = (targetRelay.phase === 'vote') && !isCandidateBlinded(cand);
         voteBtn.style.display = isVotePhase ? 'block' : 'none';
