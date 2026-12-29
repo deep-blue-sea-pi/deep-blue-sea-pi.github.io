@@ -2796,7 +2796,7 @@ body.landing-mode .landing-info-card b {
             
             <label id="relayVoterNotifyOptin" style="display:none; align-items:center; gap:8px; margin:8px 2px 4px; font-size:0.82rem; color:var(--text-sub);">
                 <input type="checkbox" id="relayVoterNotifyCheck" style="width:17px;height:17px;">
-                <span>이 릴레이의 진행 알림 받기</span>
+                <span id="relayVoterNotifyLabel">🔔 이 릴레이의 진행 알림 받기</span>
             </label>
             <div class="button-group" style="margin-top: 10px;">
                 <button class="btn btn-primary" id="btnVoteThisCandidate" style="flex:2;">🗳️ 이 글에 투표하기</button>
@@ -3185,7 +3185,7 @@ body.landing-mode .landing-info-card b {
             <div class="button-group" style="flex-direction: column;" id="integratedButtonContainer"></div>
             <label id="relayWriterNotifyOptin" style="display:none; align-items:center; gap:8px; margin:8px 2px 4px; font-size:0.82rem; color:var(--text-sub);">
                 <input type="checkbox" id="relayWriterNotifyCheck" style="width:17px;height:17px;">
-                <span>알림 받기 · 투표 시작부터 릴레이 완결까지</span>
+                <span id="relayWriterNotifyLabel">🔔 알림 받기 · 투표 시작부터 릴레이 완결까지</span>
             </label>
 
             <!-- 3-1. 슬롯 확보 시 바로 열리는 작성 창 -->
@@ -3467,6 +3467,8 @@ body.landing-mode .landing-info-card b {
         // ==========================================
        const I18N = {
             ko: {
+                relay_writer_notify_optin: '🔔 알림 받기 · 투표 시작부터 릴레이 완결까지',
+                relay_voter_notify_optin: '🔔 이 릴레이의 진행 알림 받기',
                 relay_status_loading: '불러오는 중...',
                 relay_status_error: '불러오기 실패',
                 creator_status_loading: '연재 목록을 불러오는 중...',
@@ -3891,7 +3893,7 @@ body.landing-mode .landing-info-card b {
                 js_relay_vote_header: '🗳️ [제 {ch}화 후보작 투표 진행 중] ({cur}/{max}명)',
                 js_relay_write_header: '✍️ [제 {ch}화 이어쓰기 진행 중] ({cur}/{max}명)',
                 js_cand_list_vote: '🗳️ 제 {ch}화 후보작 목록 ({count}개)',
-                js_cand_list_write: '✍️ 현재 참여 중인 제 {ch}화 목록 ({cur}/{max}명)',
+                js_cand_list_write: '✍️ 제 {ch}화 참여 현황 ({cur}/{max}명)',
                 js_writing_in_progress: '집필 중',
                 js_draft_alert: '✍️ 현재 작가가 집필(임시저장) 중인 글입니다. 최종 제출 후 열람할 수 있습니다.',
                 js_no_candidates_ch: '등록된 제 {ch}화 후보작이 없습니다.',
@@ -4016,6 +4018,8 @@ body.landing-mode .landing-info-card b {
                 alert_free_post_fail: '게시글 등록에 실패했습니다.',
             },
             en: {
+                relay_writer_notify_optin: '🔔 Get alerts · From voting start until relay completion',
+                relay_voter_notify_optin: '🔔 Receive updates for this relay',
                 relay_status_loading: 'Loading...',
                 relay_status_error: 'Failed to load',
                 creator_status_loading: 'Loading stories...',
@@ -4565,6 +4569,8 @@ body.landing-mode .landing-info-card b {
                 alert_free_post_fail: 'Failed to submit post.',
             },
             'zh-CN': {
+                relay_writer_notify_optin: '🔔 接收通知 · 从投票开始直到接力故事完结',
+                relay_voter_notify_optin: '🔔 接收此接力故事的进度通知',
                 relay_status_loading: '加载中...',
                 relay_status_error: '加载失败',
                 creator_status_loading: '正在加载连载列表...',
@@ -5114,6 +5120,8 @@ body.landing-mode .landing-info-card b {
                 alert_free_post_fail: '帖子发布失败。'
             },
             id: {
+                relay_writer_notify_optin: '🔔 Terima notifikasi · Dari awal pemungutan suara hingga relay selesai',
+                relay_voter_notify_optin: '🔔 Terima pembaruan untuk relay ini',
                 relay_status_loading: 'Memuat...',
                 relay_status_error: 'Gagal memuat',
                 creator_status_loading: 'Memuat daftar cerita...',
@@ -5663,6 +5671,8 @@ body.landing-mode .landing-info-card b {
                 alert_free_post_fail: 'Gagal mengirim postingan.',
             },
             es: {
+                relay_writer_notify_optin: '🔔 Recibir avisos · Desde el inicio de la votación hasta que termine el relay',
+                relay_voter_notify_optin: '🔔 Recibir novedades de este relay',
                 relay_status_loading: 'Cargando...',
                 relay_status_error: 'Error al cargar',
                 creator_status_loading: 'Cargando la lista de historias...',
@@ -6212,6 +6222,8 @@ body.landing-mode .landing-info-card b {
                 alert_free_post_fail: 'Error al publicar el mensaje.',
             },
             vi: {
+                relay_writer_notify_optin: '🔔 Nhận thông báo · Từ khi bắt đầu bình chọn đến khi câu chuyện hoàn tất',
+                relay_voter_notify_optin: '🔔 Nhận cập nhật về câu chuyện tiếp sức này',
                 relay_status_loading: 'Đang tải...',
                 relay_status_error: 'Tải thất bại',
                 creator_status_loading: 'Đang tải danh sách truyện...',
@@ -7544,6 +7556,8 @@ body.landing-mode .landing-info-card b {
             setTxt('#btn-submit-write', 'btn_submit_write');
 
             setTxt('#integratedTitle', 'modal_integrated_title');
+            setTxt('#relayWriterNotifyLabel', 'relay_writer_notify_optin');
+            setTxt('#relayVoterNotifyLabel', 'relay_voter_notify_optin');
             setTxt('#integratedRelayModal button[onclick="openActiveRelayCommentRoom()"]', 'btn_enter_comment_room');
             setTxt('#integratedListCommentRoomButton', 'btn_enter_comment_room');
             setTxt('#integratedRelayCloseButton', 'btn_close');
