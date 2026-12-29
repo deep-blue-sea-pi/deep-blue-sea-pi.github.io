@@ -2305,7 +2305,7 @@ body.landing-mode .landing-info-card b {
             </div>
             <button class="btn btn-primary" style="margin-top: 8px; padding: 8px; font-size: 0.8rem;" onclick="initPiAuth()">🪙 파이 지갑 로그인 연동</button>
             <div class="user-balance-box" style="margin-top: 8px;">
-                <div>💰 총수익 : <b id="drawerTotalNet">0.0000</b> PI</div>
+                <div>💰 총수익 : <b id="drawerTotalNet">0.0</b> PI</div>
             </div>
         </div>
 
@@ -2371,7 +2371,7 @@ body.landing-mode .landing-info-card b {
                 <div class="landing-action-card" onclick="switchTab('relay')">
                     <div>
                         <div style="font-size: 1.15rem; font-weight: 800; color: var(--primary-cyan); margin-bottom: 6px;">스토리 릴레이</div>
-                        <div style="font-size: 0.92rem; color: var(--text-bright); font-weight: 600; margin-bottom: 10px; line-height: 1.5;">📌 집단지성으로 함께 이야기를 만들어가는 릴레이 창작 공간</div>
+                        <div style="font-size: 0.92rem; color: var(--text-bright); font-weight: 600; margin-bottom: 10px; line-height: 1.5;">📌 집단지성으로 함께 이야기를 만들어가는<br>릴레이 창작 공간</div>
                     </div>
                     <div style="font-size: 0.85rem; font-weight: 700; color: var(--success-green); text-align: right;">스토리 릴레이 허브 입장 ➔</div>
                 </div>
@@ -2379,7 +2379,7 @@ body.landing-mode .landing-info-card b {
                 <div class="landing-action-card" onclick="switchTab('creator')">
                     <div>
                         <div style="font-size: 1.15rem; font-weight: 800; color: var(--success-green); margin-bottom: 6px;">오리지널 시리즈</div>
-                        <div style="font-size: 0.92rem; color: var(--text-bright); font-weight: 600; margin-bottom: 10px; line-height: 1.5;">📌 한 사람의 작가가 한 스토리의 주인공이 되어 끝까지 끌고 가는 나만의 연재 공간</div>
+                        <div style="font-size: 0.92rem; color: var(--text-bright); font-weight: 600; margin-bottom: 10px; line-height: 1.5;">📌 한 사람의 작가가 한 스토리의 주인공이 되어<br>끝까지 끌고 가는 나만의 연재 공간</div>
                     </div>
                     <div style="font-size: 0.85rem; font-weight: 700; color: var(--primary-cyan); text-align: right;">오리지널 시리즈 허브 입장 ➔</div>
                 </div>
@@ -2387,7 +2387,7 @@ body.landing-mode .landing-info-card b {
                 <div class="landing-action-card" onclick="switchTab('archive')">
                     <div>
                         <div style="font-size: 1.15rem; font-weight: 800; color: #7dd3fc; margin-bottom: 6px;">블루 아카이브</div>
-                        <div style="font-size: 0.92rem; color: var(--text-bright); font-weight: 600; margin-bottom: 10px; line-height: 1.5;">📌 완결된 명작들을 소장하고 평가하는 탈중앙화 디지털 도서관</div>
+                        <div style="font-size: 0.92rem; color: var(--text-bright); font-weight: 600; margin-bottom: 10px; line-height: 1.5;">📌 완결된 명작들을 소장하고 평가하는<br>탈중앙화 디지털 도서관</div>
                     </div>
                     <div style="font-size: 0.85rem; font-weight: 700; color: var(--primary-cyan); text-align: right;">블루 아카이브 허브 입장 ➔</div>
                 </div>
@@ -2420,14 +2420,14 @@ body.landing-mode .landing-info-card b {
                 </div>
                 <div class="hub-action-btn-card" onclick="showRelayListView('write')">
                     <div>
-                        <div style="font-size: 0.98rem; font-weight: 800; color: var(--success-green); margin-bottom: 2px;">📖릴레이 참여 가능한 글목록 보기 <br>(<span id="relayWriteCountBadge">불러오기 실패</span>)</div>
+                        <div style="font-size: 0.98rem; font-weight: 800; color: var(--success-green); margin-bottom: 2px;">📖릴레이 참여 가능한 글목록 보기 <br>(<span id="relayWriteCountBadge">1건 진행 중</span>)</div>
                         <div style="font-size: 0.78rem; color: var(--text-sub);">집필 경쟁이 진행 중인 릴레이에 도전하세요.</div>
                     </div>
                     <div style="font-weight: 700; color: var(--success-green);">목록보기 ➔</div>
                 </div>
                 <div class="hub-action-btn-card" onclick="showRelayListView('vote')">
                     <div>
-                        <div style="font-size: 0.98rem; font-weight: 800; color: var(--warning-orange); margin-bottom: 2px;">🗳️릴레이 후보에 투표하기 <br>(<span id="relayVoteCountBadge">불러오기 실패</span>)</div>
+                        <div style="font-size: 0.98rem; font-weight: 800; color: var(--warning-orange); margin-bottom: 2px;">🗳️릴레이 후보에 투표하기 <br>(<span id="relayVoteCountBadge">불러오는 중...</span>)</div>
                         <div style="font-size: 0.78rem; color: var(--text-sub);">독자로 참여하여 마음에 드는 후보작에 투표하세요.</div>
                     </div>
                     <div style="font-weight: 700; color: var(--warning-orange);">투표소 ➔</div>
@@ -2457,7 +2457,27 @@ body.landing-mode .landing-info-card b {
                     </select>
                 </div>
 
-                <div id="relay-card-container" class="board-list-container"><p style="text-align:center; color:var(--text-sub); padding:30px;">진행 중인 스토리 릴레이가 없습니다.</p></div>
+                <div id="relay-card-container" class="board-list-container">
+                <div class="relay-list-row-v2" onclick="handleListCardClick('card_1796748854216')">
+                    <div class="relay-list-left">
+                        <div class="relay-list-line1">
+                            <span class="list-item-num-top">#1</span>
+                            <span class="relay-list-nation">KR</span>
+                            <span class="relay-list-title">무제 테스트</span>
+                        </div>
+                        <div class="relay-list-line2">
+                            <span style="color: var(--primary-cyan); font-weight: 700;">3화</span>
+                            <span>·</span>
+                            <span style="color: var(--success-green); font-weight: 700;">0/10 참여중</span>
+                            <span>·</span>
+                            <span style="color: var(--warning-orange);">⏳ 00일 00:00:00</span>
+                        </div>
+                    </div>
+                    <button type="button" class="relay-list-action-box " onclick="event.stopPropagation(); handleListCardClick('card_1796748854216')">
+                        <span class="relay-list-action-main">이어쓰기</span>
+                    </button>
+                </div>
+            </div>
             </div>
         </div>
 
@@ -2474,7 +2494,7 @@ body.landing-mode .landing-info-card b {
                             <div><b>STEP 1. 첫 화 무료 공개</b></div>
                             <div><b>STEP 2. 유료 연재(2화부터)</b><br><span style="color: var(--text-sub); font-size: 0.84rem;">구독료 : 챕터당 0.1 PI</span></div>
                             <div><b>STEP 3. 작가 수익 정산</b><br><span style="color: var(--text-sub); font-size: 0.84rem;">작가 배분 : 결제 수익의 95%<br>플랫폼 배분 : 결제 수익의 5%</span></div>
-                            <div><b>STEP 4. 완결 후 아카이브 수익</b><br><span style="color: var(--text-sub); font-size: 0.84rem;">작품 완결 후 블루 아카이브 소장 결제 수익의 95%가 해당 작가에게 배분됩니다.</span></div>
+                            <div><b>STEP 4. 완결 후 아카이브 수익 분배</b><br><span style="color: var(--text-sub); font-size: 0.84rem;">아카이브 소장 결제 수익의 95%를 공식 채택 챕터 수에 비례해 참여 작가에게 분배합니다.<br>작품 채택 자체에 별도의 PI 상금은 없습니다.</span></div>
                         </div>
                     </div>
                 </div>
@@ -2487,7 +2507,7 @@ body.landing-mode .landing-info-card b {
                 </div>
                 <div class="hub-action-btn-card" onclick="showCreatorListView()">
                     <div>
-                        <div style="font-size: 0.98rem; font-weight: 800; color: var(--primary-cyan); margin-bottom: 2px;">📚오리지널 작품 연재중 목록보기<br>(<span id="creatorListCountBadge">연재 목록을 불러오지 못했습니다.</span>)</div>
+                        <div style="font-size: 0.98rem; font-weight: 800; color: var(--primary-cyan); margin-bottom: 2px;">📚오리지널 작품 연재중 목록보기<br>(<span id="creatorListCountBadge">불러오는 중...</span>)</div>
                         <div style="font-size: 0.78rem; color: var(--text-sub);">크리에이터들이 연재 중인 명작들을 탐색하세요.</div>
                     </div>
                     <div style="font-weight: 700; color: var(--primary-cyan);">목록보기 ➔</div>
@@ -2517,7 +2537,63 @@ body.landing-mode .landing-info-card b {
                     </select>
                 </div>
 
-                <div id="creator-card-container" class="board-list-container"><p style="text-align:center; color:var(--text-sub); padding:30px;">해당하는 오리지널 시리즈가 없습니다.</p></div>
+                <div id="creator-card-container" class="board-list-container">
+                <div class="creator-list-row-v2" onclick="openCreatorReadModal('테스트 오리지널 (결제검증용)', 3, 'test_creator')">
+                    <div class="creator-list-left">
+                        <div class="creator-list-line1">
+                            <span class="list-item-num-top">#2</span>
+                            <span class="relay-list-nation">KR</span>
+                            <span class="relay-list-title">테스트 오리지널 (결제검증용)</span>
+                        </div>
+                        <div class="creator-list-line2">
+                            <span style="color: var(--primary-cyan); font-weight: 700;">단편</span>
+                            <span>·</span>
+                            <span>소설</span>
+                            <span>·</span>
+                            <span style="color: var(--warning-orange); font-weight: 700;">판타지</span>
+                            <span>·</span>
+                            <span style="color: var(--success-green); font-weight: 700;">3화 연재중</span>
+                            <span>·</span>
+                            <span>작가: test_creator</span>
+                        </div>
+                        
+                    </div>
+                    <span class="board-col-action" style="display: flex; flex-direction: column; gap: 4px; align-items: stretch; flex-shrink: 0;">
+                        <button type="button" class="board-mini-btn" onclick="event.stopPropagation(); openCreatorReadModal('테스트 오리지널 (결제검증용)', 3, 'test_creator')">작품 보기</button>
+                        <button type="button" class="creator-work-follow" title="구독" onclick="event.stopPropagation(); toggleCreatorWorkFollow('테스트 오리지널 (결제검증용)', '')">구독+</button>
+                        <button type="button" class="board-mini-btn" style="margin-top: 8px; border-color: var(--success-green); color: var(--success-green); background: rgba(74,222,128,0.12);" onclick="event.stopPropagation(); toggleFollow('test_creator')">+ 작가 팔로우</button>
+            
+                    </span>
+                </div>
+            
+                <div class="creator-list-row-v2" onclick="openCreatorReadModal('애국가', 2, 'wnalsdud88')">
+                    <div class="creator-list-left">
+                        <div class="creator-list-line1">
+                            <span class="list-item-num-top">#1</span>
+                            <span class="relay-list-nation">KR</span>
+                            <span class="relay-list-title">애국가</span>
+                        </div>
+                        <div class="creator-list-line2">
+                            <span style="color: var(--primary-cyan); font-weight: 700;">단편</span>
+                            <span>·</span>
+                            <span>시나리오</span>
+                            <span>·</span>
+                            <span style="color: var(--warning-orange); font-weight: 700;">역사</span>
+                            <span>·</span>
+                            <span style="color: var(--success-green); font-weight: 700;">2화 연재중</span>
+                            <span>·</span>
+                            <span>작가: wnalsdud88</span>
+                        </div>
+                        
+                    </div>
+                    <span class="board-col-action" style="display: flex; flex-direction: column; gap: 4px; align-items: stretch; flex-shrink: 0;">
+                        <button type="button" class="board-mini-btn" onclick="event.stopPropagation(); openCreatorReadModal('애국가', 2, 'wnalsdud88')">작품 보기</button>
+                        <button type="button" class="creator-work-follow" title="구독" onclick="event.stopPropagation(); toggleCreatorWorkFollow('애국가', '')">구독+</button>
+                        <button type="button" class="board-mini-btn" style="margin-top: 8px; border-color: var(--success-green); color: var(--success-green); background: rgba(74,222,128,0.12);" onclick="event.stopPropagation(); toggleFollow('wnalsdud88')">+ 작가 팔로우</button>
+            
+                    </span>
+                </div>
+            </div>
             </div>
         </div>
 
@@ -2526,7 +2602,7 @@ body.landing-mode .landing-info-card b {
             <div id="archiveHubView" class="hub-container">
                 <div class="hub-guide-card">
                     <div style="font-size: 1.15rem; font-weight: 800; color: #7dd3fc; margin-bottom: 10px;">🏛️블루 아카이브(Digital Library) 안내</div>
-                    <div style="font-size: 0.88rem; color: var(--text-bright); line-height: 1.7;"><div style="margin-bottom: 10px;">릴레이와 오리지널에서 완결된 작품을 소장하고 평가하는 디지털 도서관입니다.</div>• <b>분량 구분:</b> 단편 (5~10화) / 장편 (11화 이상)<br>• <b>소장 요금:</b> 단편 0.5 PI / 장편 1.0 PI<br>• <b>수익 분배:</b> 작가 전체 95% / 플랫폼 5%<br>• <b>릴레이 작품:</b> 공식 채택 챕터 수에 비례해 작가별 분배<br>• <b>오리지널 작품:</b> 해당 작품 작가에게 작가 몫 95% 배분<br>• <b>미래 가치:</b> 우수 완결작의 RWA/NFT 자산화 및 글로벌 IP 수익 공유를 추후 추진할 계획입니다.<br>• <b>창작자 혜택:</b> 공식 채택 회차에 참여한 릴레이 작가는 해당 완결작을 추가 결제 없이 열람할 수 있습니다.</div>
+                    <div style="font-size: 0.88rem; color: var(--text-bright); line-height: 1.7;"><div style="margin-bottom: 10px;">릴레이와 오리지널에서 완결된 작품을 소장하고 평가하는 디지털 도서관입니다.</div>• <b>분량 구분:</b> 단편 (5~10화) / 장편 (11화 이상)<br>• <b>소장 요금:</b> 단편 0.5 PI / 장편 1.0 PI<br>• <b>수익 분배:</b> 작가 전체 95% / 플랫폼 5%<br>• <b>릴레이 작품:</b> 공식 채택 챕터 수에 비례해 작가별 분배<br>• <b>오리지널 작품:</b> 해당 작품 작가에게 작가 몫 95% 배분<br>• <b>미래 가치:</b> 우수 완결작의 RWA/NFT 자산화 및 글로벌 IP 수익 공유를 추후 추진할 계획입니다.</div>
                 </div>
 
 
@@ -2631,7 +2707,7 @@ body.landing-mode .landing-info-card b {
             </div>
             <div style="font-size: 0.88rem; color: var(--text-bright); line-height: 1.7; margin-bottom: 16px;">
                 <div style="background: rgba(56,189,248,0.1); border:1px dashed var(--primary-cyan); padding: 14px; border-radius: 12px; margin-bottom: 14px;">
-                    <div><span id="studioClaimableLabel">출금 가능 정산액 (Claimable):</span> <span style="color:var(--success-green); font-weight:800;" id="studioClaimableBalance">0.0000 PI</span></div>
+                    <div><span id="studioClaimableLabel">출금 가능 정산액 (Claimable):</span> <span style="color:var(--success-green); font-weight:800;" id="studioClaimableBalance">0.0 PI</span></div>
                     <div id="studioFeeNotice" style="font-size: 0.78rem; color: var(--text-sub); margin-top: 4px;">💡 출금 시 파이 전송 수수료 0.01 PI가 차감됩니다. (표시 금액은 총 수익금 기준)</div>
                     <button class="btn btn-primary" style="margin-top: 10px; padding: 8px;" onclick="claimCreatorEarnings()">지갑으로 수익 출금하기 (Claim)</button>
                 </div>
@@ -2665,7 +2741,7 @@ body.landing-mode .landing-info-card b {
                 </div>
                 <div class="modal-accordion-body" id="studioDraftAccordion"><div class="modal-sub-item"><span>• 임시 저장된 원고가 없습니다.</span></div></div>
             </div>
-            <button class="btn btn-outline" onclick="closeModal('creatorStudioModal')" data-i18n-close="true">닫기</button>
+            <button class="btn btn-outline" onclick="closeModal('creatorStudioModal')">닫기</button>
         </div>
     </div>
 
@@ -2677,7 +2753,7 @@ body.landing-mode .landing-info-card b {
             </div>
             <div style="font-size: 0.88rem; color: var(--text-bright); line-height: 1.6; margin-bottom: 12px;">
                 <div class="modal-accordion-header" onclick="toggleModalAccordion('subWriterAccordion')">
-                    <span>✨ 팔로잉 작가 (0명)</span>
+                    <span>✨ 팔로우한 작가 (0명)</span>
                     <span id="subWriterArrow">▼</span>
                 </div>
                 <div class="modal-accordion-body" id="subWriterAccordion"><div class="modal-sub-item"><span>• 팔로잉 중인 작가가 없습니다.</span></div></div>
@@ -2700,7 +2776,7 @@ body.landing-mode .landing-info-card b {
                 </div>
                 <div class="modal-accordion-body" id="subArchiveAccordion"><div class="modal-sub-item"><span>• 소장한 아카이브 도서가 없습니다.</span></div></div>
             </div>
-            <button class="btn btn-outline" onclick="closeModal('subscriptionActivityModal')" data-i18n-close="true">닫기</button>
+            <button class="btn btn-outline" onclick="closeModal('subscriptionActivityModal')">닫기</button>
         </div>
     </div>
 
@@ -2711,7 +2787,7 @@ body.landing-mode .landing-info-card b {
                 <button class="close-btn" onclick="closeModal('alarmModal')">×</button>
             </div>
             <div style="font-size: 0.88rem; color: var(--text-bright); line-height: 1.7;" id="alarmListContainer"><div style="text-align:center; color:var(--text-sub); padding:15px;">새로운 실시간 알림이 없습니다.</div></div>
-            <button class="btn btn-outline" style="margin-top: 14px;" onclick="closeModal('alarmModal')" data-i18n-close="true">닫기</button>
+            <button class="btn btn-outline" style="margin-top: 14px;" onclick="closeModal('alarmModal')">닫기</button>
         </div>
     </div>
 
@@ -2768,7 +2844,7 @@ body.landing-mode .landing-info-card b {
                 </div>
                 <div id="adminReportedContentList" style="max-height: 250px; overflow-y: auto;"></div>
             </div>
-            <button class="btn btn-outline" style="margin-top: 16px;" onclick="closeModal('adminDashboardModal')" data-i18n-close="true">닫기</button>
+            <button class="btn btn-outline" style="margin-top: 16px;" onclick="closeModal('adminDashboardModal')">닫기</button>
         </div>
     </div>
 
@@ -2782,7 +2858,7 @@ body.landing-mode .landing-info-card b {
                 현재 진행 중인 챕터 직전까지 채택되어 연재된 누적 본문입니다.
             </div>
             <div class="reader-body theme-dark" id="prevChaptersBody" style="min-height: 200px; max-height: 350px; overflow-y: auto;"></div>
-            <button class="btn btn-outline" style="margin-top: 14px;" onclick="closeModal('relayPrevChaptersModal')" data-i18n-close="true">닫기</button>
+            <button class="btn btn-outline" style="margin-top: 14px;" onclick="closeModal('relayPrevChaptersModal')">닫기</button>
         </div>
     </div>
 
@@ -2796,7 +2872,7 @@ body.landing-mode .landing-info-card b {
             
             <label id="relayVoterNotifyOptin" style="display:none; align-items:center; gap:8px; margin:8px 2px 4px; font-size:0.82rem; color:var(--text-sub);">
                 <input type="checkbox" id="relayVoterNotifyCheck" style="width:17px;height:17px;">
-                <span id="relayVoterNotifyLabel">🔔 이 릴레이의 진행 알림 받기</span>
+                <span id="relayVoterNotifyLabel">이 릴레이의 진행 알림 받기</span>
             </label>
             <div class="button-group" style="margin-top: 10px;">
                 <button class="btn btn-primary" id="btnVoteThisCandidate" style="flex:2;">🗳️ 이 글에 투표하기</button>
@@ -2822,7 +2898,7 @@ body.landing-mode .landing-info-card b {
                 <button class="btn btn-primary" id="btn-submit-comment" style="margin-top: 8px; padding: 10px;" disabled="" onclick="submitChapterComment()">댓글 남기기</button>
             </div>
             <div id="chapterCommentListContainer" style="max-height: 250px; overflow-y: auto;"></div>
-            <button class="btn btn-outline" style="margin-top: 14px;" onclick="closeModal('chapterCommentModal')" data-i18n-close="true">닫기</button>
+            <button class="btn btn-outline" style="margin-top: 14px;" onclick="closeModal('chapterCommentModal')">닫기</button>
         </div>
     </div>
 
@@ -2833,7 +2909,7 @@ body.landing-mode .landing-info-card b {
                 <button class="close-btn" onclick="closeModal('aboutModal')">×</button>
             </div>
             <div class="landing-info-text" style="font-size: 0.88rem; line-height: 1.7;"><b>• 앱 제작 동기 &amp; 비전</b><br>AI가 고도로 발전하는 시대 속에서도 인간 고유의 상상력과 스토리텔링 능력은 대체될 수 없습니다. Deep Blue Sea는 집단지성을 활용하여 누구나 창작에 참여하고 그 가치를 공정하게 보상받는 탈중앙화 Web3 생태계를 지향합니다.</div>
-            <button class="btn btn-outline" style="margin-top: 14px;" onclick="closeModal('aboutModal')" data-i18n-close="true">닫기</button>
+            <button class="btn btn-outline" style="margin-top: 14px;" onclick="closeModal('aboutModal')">닫기</button>
         </div>
     </div>
 
@@ -2864,7 +2940,7 @@ body.landing-mode .landing-info-card b {
                     <b>📌 알파 테스트 안내</b><br>• 현재 Deep Blue Sea는 알파 테스트 서비스 기간으로, 모든 기능은 <b>PI</b>를 기반으로 동작하며 유저 피드백을 수집하고 있습니다.
                 </div>
             </div>
-            <button class="btn btn-outline" style="margin-top: 14px;" onclick="closeModal('noticeModal')" data-i18n-close="true">닫기</button>
+            <button class="btn btn-outline" style="margin-top: 14px;" onclick="closeModal('noticeModal')">닫기</button>
         </div>
     </div>
 
@@ -2877,7 +2953,7 @@ body.landing-mode .landing-info-card b {
             <div style="font-size: 0.88rem; color: var(--text-bright); line-height: 1.7;">
                 <b>📧 공식 제안 &amp; 문의 메일</b><br>• <a href="mailto:deepblueseapinet@gmail.com" style="color: var(--primary-cyan); text-decoration: underline;">deepblueseapinet@gmail.com</a>
             </div>
-            <button class="btn btn-outline" style="margin-top: 14px;" onclick="closeModal('contactModal')" data-i18n-close="true">닫기</button>
+            <button class="btn btn-outline" style="margin-top: 14px;" onclick="closeModal('contactModal')">닫기</button>
         </div>
     </div>
 
@@ -2911,7 +2987,7 @@ body.landing-mode .landing-info-card b {
             <button class="btn btn-primary" id="btn-submit-free" style="margin:0; padding: 8px;" disabled="" onclick="submitFreeBoardPost()">게시글 등록</button>
         </div>
 
-        <button class="btn btn-outline" style="margin-top: 14px;" onclick="closeModal('freeBoardModal')" data-i18n-close="true">닫기</button>
+        <button class="btn btn-outline" style="margin-top: 14px;" onclick="closeModal('freeBoardModal')">닫기</button>
     </div>
 </div>
 
@@ -2922,7 +2998,7 @@ body.landing-mode .landing-info-card b {
                 <button class="close-btn" onclick="closeModal('termsModal')">×</button>
             </div>
             <iframe src="terms.html" style="width: 100%; flex: 1; border: none; background: rgba(2, 9, 22, 0.5); border-radius: 10px; padding: 4px;"></iframe>
-            <button class="btn btn-outline" style="margin-top: 14px; flex-shrink: 0;" onclick="closeModal('termsModal')" data-i18n-close="true">닫기</button>
+            <button class="btn btn-outline" style="margin-top: 14px; flex-shrink: 0;" onclick="closeModal('termsModal')">닫기</button>
         </div>
     </div>
 
@@ -2933,7 +3009,7 @@ body.landing-mode .landing-info-card b {
                 <button class="close-btn" onclick="closeModal('privacyModal')">×</button>
             </div>
             <iframe src="privacy.html" style="width: 100%; flex: 1; border: none; background: rgba(2, 9, 22, 0.5); border-radius: 10px; padding: 4px;"></iframe>
-            <button class="btn btn-outline" style="margin-top: 14px; flex-shrink: 0;" onclick="closeModal('privacyModal')" data-i18n-close="true">닫기</button>
+            <button class="btn btn-outline" style="margin-top: 14px; flex-shrink: 0;" onclick="closeModal('privacyModal')">닫기</button>
         </div>
     </div>
 
@@ -2944,7 +3020,7 @@ body.landing-mode .landing-info-card b {
                 <button class="close-btn" onclick="closeModal('archiveChapterListModal')">×</button>
             </div>
             <div id="archiveChapterListContainer"></div>
-            <button class="btn btn-outline" style="margin-top: 14px;" onclick="closeModal('archiveChapterListModal')" data-i18n-close="true">닫기</button>
+            <button class="btn btn-outline" style="margin-top: 14px;" onclick="closeModal('archiveChapterListModal')">닫기</button>
         </div>
     </div>
 
@@ -2991,7 +3067,9 @@ body.landing-mode .landing-info-card b {
         <button class="page-btn" onclick="rateArchiveBook(5)">⭐ 5점</button>
     </div>
 </div>
-            <button type="button" id="archiveReaderCommentButton" class="btn btn-outline" style="border-color: var(--success-green); color: var(--success-green); margin-bottom: 10px;" onclick="openChapterCommentModal()">💬 댓글 소통방 입장하기</button>
+            <button type="button" id="archiveReaderCommentButton" class="btn btn-outline" style="border-color: var(--success-green); color: var(--success-green); margin-bottom: 10px;" onclick="openChapterCommentModal()">
+                💬 댓글 소통방 입장하기
+            </button>
 
             <div style="display: flex; gap: 8px; margin-top: 8px;" id="archiveReaderBottomNav">
                 <button class="btn btn-outline" style="flex: 1; margin: 0;" onclick="closeModal('archiveChapterReaderModal'); switchTab('archive');">다른 작품 보기</button>
@@ -3196,7 +3274,7 @@ body.landing-mode .landing-info-card b {
             <div class="button-group" style="flex-direction: column;" id="integratedButtonContainer"></div>
             <label id="relayWriterNotifyOptin" style="display:none; align-items:center; gap:8px; margin:8px 2px 4px; font-size:0.82rem; color:var(--text-sub);">
                 <input type="checkbox" id="relayWriterNotifyCheck" style="width:17px;height:17px;">
-                <span id="relayWriterNotifyLabel">🔔 알림 받기 · 투표 시작부터 릴레이 완결까지</span>
+                <span id="relayWriterNotifyLabel">알림 받기 · 투표 시작부터 릴레이 완결까지</span>
             </label>
 
             <!-- 3-1. 슬롯 확보 시 바로 열리는 작성 창 -->
@@ -3228,7 +3306,7 @@ body.landing-mode .landing-info-card b {
             <!-- 목록 전용 댓글 버튼: 닫기 바로 위 -->
             <button type="button" id="integratedListCommentRoomButton" class="btn btn-outline" style="width:100%; border-color: var(--success-green); color: var(--success-green); margin-top: 8px;" onclick="openActiveRelayCommentRoom()">💬 작품 댓글 소통방 입장하기</button>
             <!-- 고정 하단 버튼 -->
-            <button class="btn btn-outline" id="integratedRelayCloseButton" style="margin-top: 8px;" onclick="closeRelayDetailModal()" data-i18n-close="true">닫기</button>
+            <button class="btn btn-outline" id="integratedRelayCloseButton" style="margin-top: 8px;" onclick="closeRelayDetailModal()">닫기</button>
         </div>
     </div>
 
@@ -3242,7 +3320,7 @@ body.landing-mode .landing-info-card b {
                 <button class="close-btn" onclick="closeModal('readVoteModal')">×</button>
             </div>
             <div id="candidateListContainer"></div>
-            <button class="btn btn-outline" style="margin-top: 14px;" onclick="closeModal('readVoteModal')" data-i18n-close="true">닫기</button>
+            <button class="btn btn-outline" style="margin-top: 14px;" onclick="closeModal('readVoteModal')">닫기</button>
         </div>
     </div>
 
@@ -3257,7 +3335,7 @@ body.landing-mode .landing-info-card b {
             <button type="button" class="btn btn-outline" style="border-color: var(--success-green); color: var(--success-green); margin-top: 12px;" onclick="openActiveCreatorCommentRoom()">💬 작품 댓글 소통방 입장하기</button>
             <button class="btn btn-primary" id="btnContinueCreatorWrite" style="margin-top: 10px; background: var(--success-green); color: #020916; display: none;" onclick="openCreatorContinueWriteModal()">✍️ 다음 회차 연재하기</button>
             
-            <button type="button" class="btn btn-outline" id="creatorReadCloseButton" style="margin-top: 8px;" onclick="closeModal('creatorReadModal')" data-i18n-close="true">닫기</button>
+            <button type="button" class="btn btn-outline" id="creatorReadCloseButton" style="margin-top: 8px;" onclick="closeModal('creatorReadModal')">닫기</button>
         </div>
     </div>
 
@@ -3480,6 +3558,14 @@ body.landing-mode .landing-info-card b {
             ko: {
                 relay_writer_notify_optin: '🔔 알림 받기 · 투표 시작부터 릴레이 완결까지',
                 relay_voter_notify_optin: '🔔 이 릴레이의 진행 알림 받기',
+                relay_detail_notify_on: t('relay_detail_notify_on'),
+                relay_detail_notify_off: t('relay_detail_notify_off'),
+                relay_detail_notify_hint_on: t('relay_detail_notify_hint_on'),
+                relay_detail_notify_hint_off: t('relay_detail_notify_hint_off'),
+                relay_detail_notify_login: t('relay_detail_notify_login'),
+                relay_detail_notify_login_hint: t('relay_detail_notify_login_hint'),
+                relay_detail_notify_error: t('relay_detail_notify_error'),
+                relay_detail_notify_unsubscribed: t('relay_detail_notify_unsubscribed'),
                 relay_status_loading: '불러오는 중...',
                 relay_status_error: '불러오기 실패',
                 creator_status_loading: '연재 목록을 불러오는 중...',
@@ -4033,6 +4119,14 @@ body.landing-mode .landing-info-card b {
             en: {
                 relay_writer_notify_optin: '🔔 Get alerts · From voting start until relay completion',
                 relay_voter_notify_optin: '🔔 Receive updates for this relay',
+                relay_detail_notify_on: '🔔 Relay notifications on',
+                relay_detail_notify_off: '🔕 Get relay notifications',
+                relay_detail_notify_hint_on: 'You will receive alerts when voting starts, the official entry is selected, and the relay is completed. Uncheck to stop future alerts.',
+                relay_detail_notify_hint_off: 'Check to receive alerts when voting starts, the official entry is selected, and the relay is completed.',
+                relay_detail_notify_login: '🔔 Sign in with Pi to manage alerts',
+                relay_detail_notify_login_hint: 'Sign in to subscribe to or cancel notifications for this relay.',
+                relay_detail_notify_error: '🔔 Unable to check notification settings.',
+                relay_detail_notify_unsubscribed: 'Notifications have been turned off. Check again to subscribe.',
                 relay_status_loading: 'Loading...',
                 relay_status_error: 'Failed to load',
                 creator_status_loading: 'Loading stories...',
@@ -4586,6 +4680,14 @@ body.landing-mode .landing-info-card b {
             'zh-CN': {
                 relay_writer_notify_optin: '🔔 接收通知 · 从投票开始直到接力故事完结',
                 relay_voter_notify_optin: '🔔 接收此接力故事的进度通知',
+                relay_detail_notify_on: '🔔 已开启接力通知',
+                relay_detail_notify_off: '🔕 接收接力通知',
+                relay_detail_notify_hint_on: '您将收到投票开始、正式入选作品确定及接力完结通知。取消勾选即可停止后续通知。',
+                relay_detail_notify_hint_off: '勾选后即可接收投票开始、正式入选作品确定及接力完结通知。',
+                relay_detail_notify_login: '🔔 登录 Pi 后可管理通知',
+                relay_detail_notify_login_hint: '登录后即可管理此接力故事的通知订阅或取消订阅。',
+                relay_detail_notify_error: '🔔 无法读取通知设置。',
+                relay_detail_notify_unsubscribed: '已关闭通知。再次勾选即可重新订阅。',
                 relay_status_loading: '加载中...',
                 relay_status_error: '加载失败',
                 creator_status_loading: '正在加载连载列表...',
@@ -5139,6 +5241,14 @@ body.landing-mode .landing-info-card b {
             id: {
                 relay_writer_notify_optin: '🔔 Terima notifikasi · Dari awal pemungutan suara hingga relay selesai',
                 relay_voter_notify_optin: '🔔 Terima pembaruan untuk relay ini',
+                relay_detail_notify_on: '🔔 Notifikasi relay aktif',
+                relay_detail_notify_off: '🔕 Aktifkan notifikasi relay',
+                relay_detail_notify_hint_on: 'Anda akan menerima pemberitahuan saat voting dimulai, karya resmi dipilih, dan relay selesai. Hapus centang untuk menghentikan pemberitahuan berikutnya.',
+                relay_detail_notify_hint_off: 'Centang untuk menerima pemberitahuan saat voting dimulai, karya resmi dipilih, dan relay selesai.',
+                relay_detail_notify_login: '🔔 Masuk dengan Pi untuk mengatur notifikasi',
+                relay_detail_notify_login_hint: 'Masuk untuk berlangganan atau membatalkan notifikasi relay ini.',
+                relay_detail_notify_error: '🔔 Pengaturan notifikasi tidak dapat diperiksa.',
+                relay_detail_notify_unsubscribed: 'Notifikasi telah dimatikan. Centang kembali untuk berlangganan.',
                 relay_status_loading: 'Memuat...',
                 relay_status_error: 'Gagal memuat',
                 creator_status_loading: 'Memuat daftar cerita...',
@@ -5692,6 +5802,14 @@ body.landing-mode .landing-info-card b {
             es: {
                 relay_writer_notify_optin: '🔔 Recibir avisos · Desde el inicio de la votación hasta que termine el relay',
                 relay_voter_notify_optin: '🔔 Recibir novedades de este relay',
+                relay_detail_notify_on: '🔔 Notificaciones del relay activadas',
+                relay_detail_notify_off: '🔕 Recibir notificaciones del relay',
+                relay_detail_notify_hint_on: 'Recibirás avisos cuando comience la votación, se elija la obra oficial y el relay finalice. Desmarca para detener futuros avisos.',
+                relay_detail_notify_hint_off: 'Marca para recibir avisos cuando comience la votación, se elija la obra oficial y el relay finalice.',
+                relay_detail_notify_login: '🔔 Inicia sesión con Pi para gestionar avisos',
+                relay_detail_notify_login_hint: 'Inicia sesión para suscribirte o cancelar las notificaciones de este relay.',
+                relay_detail_notify_error: '🔔 No se pudo consultar la configuración de avisos.',
+                relay_detail_notify_unsubscribed: 'Notificaciones desactivadas. Vuelve a marcar para suscribirte.',
                 relay_status_loading: 'Cargando...',
                 relay_status_error: 'Error al cargar',
                 creator_status_loading: 'Cargando la lista de historias...',
@@ -6245,6 +6363,14 @@ body.landing-mode .landing-info-card b {
             vi: {
                 relay_writer_notify_optin: '🔔 Nhận thông báo · Từ khi bắt đầu bình chọn đến khi câu chuyện hoàn tất',
                 relay_voter_notify_optin: '🔔 Nhận cập nhật về câu chuyện tiếp sức này',
+                relay_detail_notify_on: '🔔 Đã bật thông báo tiếp sức',
+                relay_detail_notify_off: '🔕 Nhận thông báo tiếp sức',
+                relay_detail_notify_hint_on: 'Bạn sẽ nhận thông báo khi bắt đầu bình chọn, xác nhận tác phẩm chính thức và khi câu chuyện hoàn tất. Bỏ chọn để dừng thông báo tiếp theo.',
+                relay_detail_notify_hint_off: 'Chọn để nhận thông báo khi bắt đầu bình chọn, xác nhận tác phẩm chính thức và khi câu chuyện hoàn tất.',
+                relay_detail_notify_login: '🔔 Đăng nhập Pi để quản lý thông báo',
+                relay_detail_notify_login_hint: 'Đăng nhập để đăng ký hoặc hủy thông báo cho câu chuyện tiếp sức này.',
+                relay_detail_notify_error: '🔔 Không thể kiểm tra cài đặt thông báo.',
+                relay_detail_notify_unsubscribed: 'Đã tắt thông báo. Chọn lại để đăng ký.',
                 relay_status_loading: 'Đang tải...',
                 relay_status_error: 'Tải thất bại',
                 creator_status_loading: 'Đang tải danh sách truyện...',
@@ -9629,6 +9755,21 @@ async function clearAllAlarms() {
                 if (!res.ok || !result.success || !Array.isArray(result.data)) return;
 
                 const hiddenSet = getHiddenSubscriptionKeys(cleanUserId);
+
+                // 완결된 릴레이는 '투표에 참여중인 글'에서 제외합니다.
+                // /api/relay/list는 서버 DB의 진행 중 릴레이만 반환하므로 localStorage 기록에 의존하지 않습니다.
+                let activeRelayIds = null;
+                try {
+                    const relayRes = await fetch(`${baseUrl}/api/relay/list`, { cache: 'no-store' });
+                    const relayJson = await relayRes.json().catch(() => ({}));
+                    if (relayRes.ok && relayJson.success && Array.isArray(relayJson.data)) {
+                        activeRelayIds = new Set(relayJson.data.map(r => String(r.relayId || r.id || '').trim()).filter(Boolean));
+                        userVotedRelays = userVotedRelays.filter(v => activeRelayIds.has(String(v.id || '').trim()));
+                    }
+                } catch (filterError) {
+                    console.warn('진행 중 릴레이 상태 확인 보류:', filterError);
+                }
+
                 result.data.forEach(doc => {
                     const itemId = String(doc.itemId || '').trim();
                     const title = String(doc.title || '').trim();
@@ -9651,7 +9792,7 @@ async function clearAllAlarms() {
                         }
                     } else if (category === 'vote' || itemId.startsWith('vote:')) {
                         const relayId = String(meta.relayId || itemId.replace(/^vote:/, '')).trim();
-                        if (relayId && !userVotedRelays.some(v => v.id === relayId)) {
+                        if (relayId && (!activeRelayIds || activeRelayIds.has(relayId)) && !userVotedRelays.some(v => v.id === relayId)) {
                             userVotedRelays.push({
                                 id: relayId,
                                 title: title || relayId,
@@ -12486,8 +12627,8 @@ function renderAdminContentList() {
             check.disabled = true;
             if (!piAccessToken) {
                 check.checked = false;
-                if (text) text.textContent = '🔔 Pi 로그인 후 알림 설정 가능';
-                if (hint) hint.textContent = '로그인하면 이 릴레이의 알림 신청 및 취소 상태를 관리할 수 있습니다.';
+                if (text) text.textContent = t('relay_detail_notify_login');
+                if (hint) hint.textContent = t('relay_detail_notify_login_hint');
                 return;
             }
             try {
@@ -12498,14 +12639,14 @@ function renderAdminContentList() {
                 if (!response.ok || !result.success) throw new Error(result.message || '알림 상태를 불러오지 못했습니다.');
                 check.checked = Boolean(result.active);
                 check.disabled = false;
-                if (text) text.textContent = check.checked ? '🔔 릴레이 알림 받는 중' : '🔕 릴레이 알림 받기';
+                if (text) text.textContent = check.checked ? t('relay_detail_notify_on') : t('relay_detail_notify_off');
                 if (hint) hint.textContent = check.checked
-                    ? '투표 시작, 공식 채택작 확정, 릴레이 완결 알림을 받습니다. 체크를 해제하면 이후 알림이 중단됩니다.'
-                    : '체크하면 투표 시작, 공식 채택작 확정, 릴레이 완결 알림을 받습니다.';
+                    ? t('relay_detail_notify_hint_on')
+                    : t('relay_detail_notify_hint_off');
             } catch (error) {
                 check.checked = false;
                 check.disabled = true;
-                if (text) text.textContent = '🔔 알림 설정을 확인할 수 없습니다.';
+                if (text) text.textContent = t('relay_detail_notify_error');
                 if (hint) hint.textContent = error.message || 'Pi 로그인 후 다시 시도해주세요.';
             }
         }
@@ -12527,10 +12668,10 @@ function renderAdminContentList() {
                 check.checked = Boolean(result.active);
                 const text = document.getElementById('relayDetailNotifyText');
                 const hint = document.getElementById('relayDetailNotifyHint');
-                if (text) text.textContent = check.checked ? '🔔 릴레이 알림 받는 중' : '🔕 릴레이 알림 받기';
+                if (text) text.textContent = check.checked ? t('relay_detail_notify_on') : t('relay_detail_notify_off');
                 if (hint) hint.textContent = check.checked
-                    ? '투표 시작, 공식 채택작 확정, 릴레이 완결 알림을 받습니다. 체크를 해제하면 이후 알림이 중단됩니다.'
-                    : '알림을 해제했습니다. 다시 체크하면 알림을 재신청할 수 있습니다.';
+                    ? t('relay_detail_notify_hint_on')
+                    : t('relay_detail_notify_unsubscribed');
             } catch (error) {
                 check.checked = !requestedActive;
                 alert(error.message || '알림 설정을 저장하지 못했습니다.');
