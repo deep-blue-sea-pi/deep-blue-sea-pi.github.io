@@ -2794,6 +2794,10 @@ body.landing-mode .landing-info-card b {
             </div>
             <div class="reader-body theme-dark notranslate" id="candidateReaderBody" style="min-height: 200px; max-height: 350px; overflow-y: auto;"></div>
             
+            <label id="relayVoterNotifyOptin" style="display:none; align-items:center; gap:8px; margin:8px 2px 4px; font-size:0.82rem; color:var(--text-sub);">
+                <input type="checkbox" id="relayVoterNotifyCheck" style="width:17px;height:17px;">
+                <span>이 릴레이의 진행 알림 받기</span>
+            </label>
             <div class="button-group" style="margin-top: 10px;">
                 <button class="btn btn-primary" id="btnVoteThisCandidate" style="flex:2;">🗳️ 이 글에 투표하기</button>
                 <button class="btn btn-outline" id="btnReportCandidate" style="flex:1; border-color:var(--danger-red); color:var(--danger-red);" onclick="triggerReportAction('cand_active', '릴레이 후보작')">🚨 신고</button>
@@ -3179,6 +3183,10 @@ body.landing-mode .landing-info-card b {
             
             <!-- 3. 하단 액션 버튼 영역 (무료 이어쓰기 참가 / 투표 버튼 동적 생성) -->
             <div class="button-group" style="flex-direction: column;" id="integratedButtonContainer"></div>
+            <label id="relayWriterNotifyOptin" style="display:none; align-items:center; gap:8px; margin:8px 2px 4px; font-size:0.82rem; color:var(--text-sub);">
+                <input type="checkbox" id="relayWriterNotifyCheck" style="width:17px;height:17px;">
+                <span>알림 받기 · 투표 시작부터 릴레이 완결까지</span>
+            </label>
 
             <!-- 3-1. 슬롯 확보 시 바로 열리는 작성 창 -->
             <div id="integratedInlineEditor" style="display: none; margin-top: 10px; padding-top: 12px; border-top: 1px solid rgba(56,189,248,0.22);">
@@ -7702,6 +7710,7 @@ function getNationCode(selectElementId) {
                 ? (candidate._id || candidate.id || '')
                 : '';
 
+            const wantsRelayNotifications = Boolean(document.getElementById('relayVoterNotifyCheck')?.checked);
             fetch(`${BACKEND_URL}/api/relay/vote`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -7718,6 +7727,9 @@ function getNationCode(selectElementId) {
     .then(data => {
         if (data && data.success && data.data && candidate && typeof data.votes === 'number') {
             candidate.votes = data.votes;
+            if (wantsRelayNotifications) {
+                registerRelayNotificationOptin(relayId, 'voter').catch(notifyError => { console.warn('Relay notification opt-in failed:', notifyError); alert(notifyError.message); });
+            }
 
             if (typeof renderVoteCandidateList === 'function') {
                 renderVoteCandidateList(targetRelay);
@@ -8905,7 +8917,7 @@ function parseArchiveMeta(item) {
             let resolvedPiUid = currentPiUid || localStorage.getItem('deep_blue_pi_uid') || '';
             if (!resolvedPiUid && window.Pi && typeof window.Pi.authenticate === 'function') {
                 try {
-                    const auth = await window.Pi.authenticate(['username', 'payments', 'wallet_address'], onIncompletePaymentFound);
+                    const auth = await window.Pi.authenticate(['username', 'payments', 'wallet_address', 'in_app_notifications'], onIncompletePaymentFound);
                     if (auth?.accessToken) piAccessToken = auth.accessToken;
                     if (auth?.user?.username) currentUserId = auth.user.username;
                     if (auth?.user?.uid) {
@@ -8923,7 +8935,7 @@ function parseArchiveMeta(item) {
         async function initPiAuth(options = {}) {
          const silent = Boolean(options && options.silent);
          try {
-        const auth = await window.Pi.authenticate(['username', 'payments', 'wallet_address'], onIncompletePaymentFound);
+        const auth = await window.Pi.authenticate(['username', 'payments', 'wallet_address', 'in_app_notifications'], onIncompletePaymentFound);
         piAccessToken = auth.accessToken;
         currentUserId = auth.user.username;
         currentPiUid = String(auth?.user?.uid || '').trim();
@@ -9871,7 +9883,7 @@ async function clearAllAlarms() {
     let resolvedPiUid = '';
     try {
         if (!piAccessToken || !currentPiUid) {
-            const auth = await window.Pi.authenticate(['username', 'payments', 'wallet_address'], onIncompletePaymentFound);
+            const auth = await window.Pi.authenticate(['username', 'payments', 'wallet_address', 'in_app_notifications'], onIncompletePaymentFound);
             if (auth?.accessToken) piAccessToken = auth.accessToken;
             if (auth?.user?.username) currentUserId = auth.user.username;
             if (auth?.user?.uid) {
@@ -12418,6 +12430,21 @@ function renderAdminContentList() {
             handleByteCheckRelay(bodyInput, 'inline-writer-byte', 'btn-inline-submit');
         }
 
+        async function registerRelayNotificationOptin(relayId, role) {
+            if (!piAccessToken) {
+                const auth = await initPiAuth();
+                if (!auth || !piAccessToken) throw new Error('Pi 로그인이 필요합니다.');
+            }
+            const response = await fetch(`${BACKEND_URL}/api/relay/notifications/subscribe`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${piAccessToken}` },
+                body: JSON.stringify({ relayId, role })
+            });
+            const result = await response.json().catch(() => ({}));
+            if (!response.ok || !result.success) throw new Error(result.message || '알림 신청을 저장하지 못했습니다.');
+            return result;
+        }
+
         async function joinRelaySlotWithPayment(relayId) {
             if (!currentUserId) {
                 alert(t("alert_login_required"));
@@ -12454,6 +12481,7 @@ function renderAdminContentList() {
                 return;
             }
 
+            const wantsRelayNotifications = Boolean(document.getElementById('relayWriterNotifyCheck')?.checked);
             try {
                 const joinRes = await fetch(`${BACKEND_URL}/api/relay/join`, {
                     method: 'POST',
@@ -12471,6 +12499,10 @@ function renderAdminContentList() {
                 }
 
                 const serverRelayData = joinJson.data;
+                if (wantsRelayNotifications) {
+                    try { await registerRelayNotificationOptin(relayId, 'writer'); }
+                    catch (notifyError) { console.warn('Relay notification opt-in failed:', notifyError); alert(notifyError.message); }
+                }
                 if (Array.isArray(serverRelayData.slots)) targetRelay.slots = serverRelayData.slots;
                 if (serverRelayData.phase) targetRelay.phase = serverRelayData.phase;
                 if (serverRelayData.progress) targetRelay.progress = serverRelayData.progress;
@@ -12842,6 +12874,8 @@ function renderAdminContentList() {
     } else {
         setListCommentButtonVisible(true);
         btnContainer.innerHTML = `<button class="btn btn-primary" style="width:100%; margin:0;" onclick="joinRelaySlotWithPayment('${targetRelay.id}')">${t('js_join_relay_btn', { unit: CURRENCY_UNIT, cur: currentParticipants, max: maxSlots })}</button>`;
+        const writerNotify = document.getElementById('relayWriterNotifyOptin');
+        if (writerNotify) writerNotify.style.display = 'flex';
         if (inlineEditor) inlineEditor.style.display = 'none';
     }
 
@@ -12925,6 +12959,8 @@ function renderAdminContentList() {
         bodyEl.innerText = candidateBody;
     }
 
+    const voterNotifyOptin = document.getElementById('relayVoterNotifyOptin');
+    if (voterNotifyOptin) voterNotifyOptin.style.display = ((targetRelay.phase === 'vote') && !isCandidateBlinded(cand)) ? 'flex' : 'none';
     if (voteBtn) {
         const isVotePhase = (targetRelay.phase === 'vote') && !isCandidateBlinded(cand);
         voteBtn.style.display = isVotePhase ? 'block' : 'none';
