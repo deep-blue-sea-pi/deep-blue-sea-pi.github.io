@@ -2689,7 +2689,7 @@ body.landing-mode .landing-info-card b {
                 <div class="modal-accordion-body" id="subVoteAccordion"><div class="modal-sub-item"><span>• 투표에 참여한 릴레이가 없습니다.</span></div></div>
 
                 <div class="modal-accordion-header" onclick="toggleModalAccordion('subCreatorAccordion')">
-                    <span>📚 팔로우한 오리지널 작품 (0개)</span>
+                    <span>📚 구독 중인 연재 (0개)</span>
                     <span id="subCreatorArrow">▼</span>
                 </div>
                 <div class="modal-accordion-body" id="subCreatorAccordion"><div class="modal-sub-item"><span>• 팔로우한 오리지널 작품이 없습니다.</span></div></div>
@@ -3436,7 +3436,7 @@ body.landing-mode .landing-info-card b {
         let freeBoardPosts = [];
         let followingWriters = [];        // 1. 팔로잉 작가 목록
         let userVotedRelays = [];         // 2. 투표 참여한 릴레이 목록
-        let subscribedCreators = [];      // 3. 팔로우한 오리지널 작품 목록
+        let subscribedCreators = [];      // 3. 구독 중인 연재 목록
         let creatorAlertSettings = {};  // 작품별 새 회차/완결 알림 ON/OFF
         let ownedArchives = [];           // 4. 소장한 아카이브 도서 목록
         let creatorClaimablePi = 0.0;     // 5. 출금 가능 정산액 (0.0부터 실제 누적)
@@ -3557,12 +3557,12 @@ body.landing-mode .landing-info-card b {
                 creator_btn_follow: '+ 팔로우',
                 creator_btn_follow_author: '+ 작가 팔로우',
                 creator_btn_followed_author: '✓ 작가 팔로잉',
-                creator_btn_follow_work: '+ 작품 팔로우',
-                creator_btn_followed_work: '✓ 작품 팔로잉',
+                creator_btn_follow_work: '+ 연재 구독',
+                creator_btn_followed_work: '✓ 구독 중인 연재',
                 creator_alert_on: '🔔 알림 ON',
                 creator_alert_off: '🔕 알림 OFF',
-                creator_work_short: '작품+',
-                creator_work_followed_short: '작품✓',
+                creator_work_short: '연재+',
+                creator_work_followed_short: '연재✓',
                 creator_btn_following: '✓ 팔로잉',
                 btn_vote_this_candidate: '이 후보에 투표하기 🗳️',
                 btn_vote_disabled: '투표하기 비활성화',
@@ -3689,7 +3689,7 @@ body.landing-mode .landing-info-card b {
                 modal_sub_title: '📌 나의 구독 활동 (Subscription Activity)',
                 sub_following_header: '✨ 팔로잉 작가 ({count}명)',
                 sub_voted_header: '🗳️ 투표에 참여중인 글 ({count}건)',
-                sub_series_header: '📚 팔로우한 오리지널 작품 ({count}개)',
+                sub_series_header: '📚 구독 중인 연재 ({count}개)',
                 sub_archive_header: '🏛️ 소장한 아카이브 도서 ({count}권)',
                 modal_alarm_title: '🔔 실시간 알림 피드 (Notifications)',
                 alarm_clear_all: "🗑️ 전체 비우기",
@@ -4106,12 +4106,12 @@ body.landing-mode .landing-info-card b {
                 creator_btn_follow: '+ Follow',
                 creator_btn_follow_author: '+ Follow Author',
                 creator_btn_followed_author: '✓ Following Author',
-                creator_btn_follow_work: '+ Follow Work',
-                creator_btn_followed_work: '✓ Following Work',
+                creator_btn_follow_work: '+ Subscribe to Series',
+                creator_btn_followed_work: '✓ Subscribed',
                 creator_alert_on: '🔔 Alerts ON',
                 creator_alert_off: '🔕 Alerts OFF',
-                creator_work_short: 'Work+',
-                creator_work_followed_short: 'Work✓',
+                creator_work_short: 'Series+',
+                creator_work_followed_short: 'Series✓',
                 creator_btn_following: '✓ Following',
                 btn_vote_this_candidate: 'Vote for Candidate 🗳️',
                 btn_vote_disabled: 'Voting Disabled',
@@ -4238,7 +4238,7 @@ body.landing-mode .landing-info-card b {
                 modal_sub_title: '📌 My Subscription Activity',
                 sub_following_header: '✨ Following Authors ({count})',
                 sub_voted_header: '🗳️ Active Voted Stories ({count})',
-                sub_series_header: '📚 Followed Original Works ({count})',
+                sub_series_header: '📚 Subscribed Series ({count})',
                 sub_archive_header: '🏛️ Owned Archive Books ({count})',
                 modal_alarm_title: '🔔 Real-time Notifications',
                 alarm_clear_all: "🗑️ Clear All",
@@ -4655,12 +4655,12 @@ body.landing-mode .landing-info-card b {
                 creator_btn_follow: '+ 关注',
                 creator_btn_follow_author: '+ 关注作家',
                 creator_btn_followed_author: '✓ 已关注作家',
-                creator_btn_follow_work: '+ 关注作品',
-                creator_btn_followed_work: '✓ 已关注作品',
+                creator_btn_follow_work: '+ 订阅连载',
+                creator_btn_followed_work: '✓ 已订阅',
                 creator_alert_on: '🔔 通知开启',
                 creator_alert_off: '🔕 通知关闭',
-                creator_work_short: '作品+',
-                creator_work_followed_short: '作品✓',
+                creator_work_short: '连载+',
+                creator_work_followed_short: '连载✓',
                 creator_btn_following: '✓ 已关注',
                 btn_vote_this_candidate: '投此候选作 🗳️',
                 btn_vote_disabled: '投票已禁用',
@@ -4787,7 +4787,7 @@ body.landing-mode .landing-info-card b {
                 modal_sub_title: '📌 我的订阅动态 (Subscription Activity)',
                 sub_following_header: '✨ 关注的作家 ({count}位)',
                 sub_voted_header: '🗳️ 参与投票的作品 ({count}篇)',
-                sub_series_header: '📚 关注的原创作品 ({count}部)',
+                sub_series_header: '📚 已订阅的连载 ({count}部)',
                 sub_archive_header: '🏛️ 收藏的档案馆图书 ({count}本)',
                 modal_alarm_title: '🔔 实时通知动态 (Notifications)',
                 alarm_clear_all: "🗑️ 清空全部",
@@ -5204,12 +5204,12 @@ body.landing-mode .landing-info-card b {
                 creator_btn_follow: '+ Ikuti',
                 creator_btn_follow_author: '+ Ikuti Penulis',
                 creator_btn_followed_author: '✓ Mengikuti Penulis',
-                creator_btn_follow_work: '+ Ikuti Karya',
-                creator_btn_followed_work: '✓ Mengikuti Karya',
+                creator_btn_follow_work: '+ Berlangganan Serial',
+                creator_btn_followed_work: '✓ Berlangganan',
                 creator_alert_on: '🔔 Notifikasi ON',
                 creator_alert_off: '🔕 Notifikasi OFF',
-                creator_work_short: 'Karya+',
-                creator_work_followed_short: 'Karya✓',
+                creator_work_short: 'Serial+',
+                creator_work_followed_short: 'Serial✓',
                 creator_btn_following: '✓ Mengikuti',
                 btn_vote_this_candidate: 'Pilih Kandidat Ini 🗳️',
                 btn_vote_disabled: 'Voting Dinonaktifkan',
@@ -5336,7 +5336,7 @@ body.landing-mode .landing-info-card b {
                 modal_sub_title: '📌 Aktivitas Langganan Saya',
                 sub_following_header: '✨ Penulis Diikuti ({count})',
                 sub_voted_header: '🗳️ Cerita yang Dipilih ({count})',
-                sub_series_header: '📚 Karya Orisinal Diikuti ({count})',
+                sub_series_header: '📚 Serial yang Diikuti ({count})',
                 sub_archive_header: '🏛️ Buku Arsip Dimiliki ({count})',
                 modal_alarm_title: '🔔 Notifikasi Real-time',
                 alarm_clear_all: "🗑️ Hapus Semua",
@@ -5753,12 +5753,12 @@ body.landing-mode .landing-info-card b {
                 creator_btn_follow: '+ Seguir',
                 creator_btn_follow_author: '+ Seguir autor',
                 creator_btn_followed_author: '✓ Siguiendo autor',
-                creator_btn_follow_work: '+ Seguir obra',
-                creator_btn_followed_work: '✓ Siguiendo obra',
+                creator_btn_follow_work: '+ Suscribirse a la serie',
+                creator_btn_followed_work: '✓ Suscrito',
                 creator_alert_on: '🔔 Alertas ON',
                 creator_alert_off: '🔕 Alertas OFF',
-                creator_work_short: 'Obra+',
-                creator_work_followed_short: 'Obra✓',
+                creator_work_short: 'Serie+',
+                creator_work_followed_short: 'Serie✓',
                 creator_btn_following: '✓ Siguiendo',
                 btn_vote_this_candidate: 'Votar por Candidato 🗳️',
                 btn_vote_disabled: 'Votación Deshabilitada',
@@ -5885,7 +5885,7 @@ body.landing-mode .landing-info-card b {
                 modal_sub_title: '📌 Mi actividad de suscripción',
                 sub_following_header: '✨ Autores seguidos ({count})',
                 sub_voted_header: '🗳️ Historias votadas ({count})',
-                sub_series_header: '📚 Obras originales seguidas ({count})',
+                sub_series_header: '📚 Series suscritas ({count})',
                 sub_archive_header: '📚 Libros de archivo adquiridos ({count})',
                 modal_alarm_title: '🔔 Notificaciones en tiempo real',
                 alarm_clear_all: "🗑️ Borrar todo",
@@ -6302,12 +6302,12 @@ body.landing-mode .landing-info-card b {
                 creator_btn_follow: '+ Theo dõi',
                 creator_btn_follow_author: '+ Theo dõi tác giả',
                 creator_btn_followed_author: '✓ Đang theo dõi tác giả',
-                creator_btn_follow_work: '+ Theo dõi tác phẩm',
-                creator_btn_followed_work: '✓ Đang theo dõi tác phẩm',
+                creator_btn_follow_work: '+ Đăng ký theo dõi bộ truyện',
+                creator_btn_followed_work: '✓ Đã đăng ký',
                 creator_alert_on: '🔔 Bật thông báo',
                 creator_alert_off: '🔕 Tắt thông báo',
-                creator_work_short: 'Tác phẩm+',
-                creator_work_followed_short: 'Tác phẩm✓',
+                creator_work_short: 'Truyện+',
+                creator_work_followed_short: 'Truyện✓',
                 creator_btn_following: '✓ Đang theo dõi',
                 btn_vote_this_candidate: 'Bình chọn Ứng viên 🗳️',
                 btn_vote_disabled: 'Đã tắt bình chọn',
@@ -6434,7 +6434,7 @@ body.landing-mode .landing-info-card b {
                 modal_sub_title: '📌 Hoạt động theo dõi của tôi',
                 sub_following_header: '✨ Tác giả đang theo dõi ({count})',
                 sub_voted_header: '🗳️ Truyện đang bình chọn ({count})',
-                sub_series_header: '📚 Tác phẩm nguyên tác đang theo dõi ({count})',
+                sub_series_header: '📚 Bộ truyện đã đăng ký ({count})',
                 sub_archive_header: '🏛️ Sách lưu trữ đã sở hữu ({count})',
                 modal_alarm_title: '🔔 Thông báo thời gian thực',
                 alarm_clear_all: "🗑️ Xóa tất cả",
@@ -9727,7 +9727,7 @@ async function clearAllAlarms() {
                     }).join('');
             }
 
-            // (3) 구독중인 오리지널 시리즈
+            // (3) 구독 중인 연재
             const creatorBody = document.getElementById('subCreatorAccordion');
             const creatorHeader = document.querySelector('[onclick="toggleModalAccordion(\'subCreatorAccordion\')"] span');
             if (creatorHeader) creatorHeader.innerHTML = t("sub_series_header", { count: subscribedCreators.length });
