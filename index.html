@@ -1954,6 +1954,11 @@ body.landing-mode .landing-info-card b {
   }
 }
 
+
+        .creator-inline-follow { margin-left: 5px; padding: 2px 6px; border: 1px solid var(--success-green); border-radius: 7px; background: rgba(74,222,128,.09); color: var(--success-green); font-size: .66rem; font-weight: 800; white-space: nowrap; cursor: pointer; }
+        .creator-work-follow { margin-left: 5px; padding: 2px 7px; border: 1px solid var(--primary-cyan); border-radius: 7px; background: rgba(56,189,248,.09); color: var(--primary-cyan); font-size: .66rem; font-weight: 800; white-space: nowrap; cursor: pointer; flex-shrink: 0; }
+        .creator-alert-toggle { flex-shrink: 0; padding: 3px 6px; border: 1px solid var(--primary-cyan); border-radius: 7px; background: rgba(56,189,248,.08); color: var(--primary-cyan); font-size: .65rem; font-weight: 800; cursor: pointer; }
+
 </style>
     <meta http-equiv="X-Content-Type-Options" content="nosniff">
     <meta name="referrer" content="strict-origin-when-cross-origin">
@@ -2684,10 +2689,10 @@ body.landing-mode .landing-info-card b {
                 <div class="modal-accordion-body" id="subVoteAccordion"><div class="modal-sub-item"><span>• 투표에 참여한 릴레이가 없습니다.</span></div></div>
 
                 <div class="modal-accordion-header" onclick="toggleModalAccordion('subCreatorAccordion')">
-                    <span>📚 구독중인 오리지널 시리즈 (0개)</span>
+                    <span>📚 팔로우한 오리지널 작품 (0개)</span>
                     <span id="subCreatorArrow">▼</span>
                 </div>
-                <div class="modal-accordion-body" id="subCreatorAccordion"><div class="modal-sub-item"><span>• 구독중인 오리지널 시리즈가 없습니다.</span></div></div>
+                <div class="modal-accordion-body" id="subCreatorAccordion"><div class="modal-sub-item"><span>• 팔로우한 오리지널 작품이 없습니다.</span></div></div>
 
                 <div class="modal-accordion-header" onclick="toggleModalAccordion('subArchiveAccordion')">
                     <span>🏛️ 소장한 아카이브 도서 (0권)</span>
@@ -3431,7 +3436,8 @@ body.landing-mode .landing-info-card b {
         let freeBoardPosts = [];
         let followingWriters = [];        // 1. 팔로잉 작가 목록
         let userVotedRelays = [];         // 2. 투표 참여한 릴레이 목록
-        let subscribedCreators = [];      // 3. 구독(열람)한 오리지널 시리즈 목록
+        let subscribedCreators = [];      // 3. 팔로우한 오리지널 작품 목록
+        let creatorAlertSettings = {};  // 작품별 새 회차/완결 알림 ON/OFF
         let ownedArchives = [];           // 4. 소장한 아카이브 도서 목록
         let creatorClaimablePi = 0.0;     // 5. 출금 가능 정산액 (0.0부터 실제 누적)
         
@@ -3549,6 +3555,14 @@ body.landing-mode .landing-info-card b {
                 creator_author_label: '작가 : {author}',
                 creator_author_colon: '작가: {author}',
                 creator_btn_follow: '+ 팔로우',
+                creator_btn_follow_author: '+ 작가 팔로우',
+                creator_btn_followed_author: '✓ 작가 팔로잉',
+                creator_btn_follow_work: '+ 작품 팔로우',
+                creator_btn_followed_work: '✓ 작품 팔로잉',
+                creator_alert_on: '🔔 알림 ON',
+                creator_alert_off: '🔕 알림 OFF',
+                creator_work_short: '작품+',
+                creator_work_followed_short: '작품✓',
                 creator_btn_following: '✓ 팔로잉',
                 btn_vote_this_candidate: '이 후보에 투표하기 🗳️',
                 btn_vote_disabled: '투표하기 비활성화',
@@ -3675,7 +3689,7 @@ body.landing-mode .landing-info-card b {
                 modal_sub_title: '📌 나의 구독 활동 (Subscription Activity)',
                 sub_following_header: '✨ 팔로잉 작가 ({count}명)',
                 sub_voted_header: '🗳️ 투표에 참여중인 글 ({count}건)',
-                sub_series_header: '📚 구독중인 오리지널 시리즈 ({count}개)',
+                sub_series_header: '📚 팔로우한 오리지널 작품 ({count}개)',
                 sub_archive_header: '🏛️ 소장한 아카이브 도서 ({count}권)',
                 modal_alarm_title: '🔔 실시간 알림 피드 (Notifications)',
                 alarm_clear_all: "🗑️ 전체 비우기",
@@ -3843,7 +3857,7 @@ body.landing-mode .landing-info-card b {
                 js_following_empty: '• 팔로잉 중인 작가가 없습니다.',
                 js_following_row: '• {name} (새 회차 알림 활성화)',
                 js_voted_empty: '• 투표에 참여한 릴레이가 없습니다.',
-                js_series_empty: '• 구독중인 오리지널 시리즈가 없습니다.',
+                js_series_empty: '• 팔로우한 오리지널 작품이 없습니다.',
                 js_series_row: '• {name} (알림 수신중)',
                 js_archive_empty: '• 소장한 아카이브 도서가 없습니다.',
                 js_archive_row: '• {title} (영구 소장)',
@@ -4090,6 +4104,14 @@ body.landing-mode .landing-info-card b {
                 creator_author_label: 'Author: {author}',
                 creator_author_colon: 'Author: {author}',
                 creator_btn_follow: '+ Follow',
+                creator_btn_follow_author: '+ Follow Author',
+                creator_btn_followed_author: '✓ Following Author',
+                creator_btn_follow_work: '+ Follow Work',
+                creator_btn_followed_work: '✓ Following Work',
+                creator_alert_on: '🔔 Alerts ON',
+                creator_alert_off: '🔕 Alerts OFF',
+                creator_work_short: 'Work+',
+                creator_work_followed_short: 'Work✓',
                 creator_btn_following: '✓ Following',
                 btn_vote_this_candidate: 'Vote for Candidate 🗳️',
                 btn_vote_disabled: 'Voting Disabled',
@@ -4216,7 +4238,7 @@ body.landing-mode .landing-info-card b {
                 modal_sub_title: '📌 My Subscription Activity',
                 sub_following_header: '✨ Following Authors ({count})',
                 sub_voted_header: '🗳️ Active Voted Stories ({count})',
-                sub_series_header: '📚 Subscribed Original Series ({count})',
+                sub_series_header: '📚 Followed Original Works ({count})',
                 sub_archive_header: '🏛️ Owned Archive Books ({count})',
                 modal_alarm_title: '🔔 Real-time Notifications',
                 alarm_clear_all: "🗑️ Clear All",
@@ -4631,6 +4653,14 @@ body.landing-mode .landing-info-card b {
                 creator_author_label: '作者 : {author}',
                 creator_author_colon: '作者: {author}',
                 creator_btn_follow: '+ 关注',
+                creator_btn_follow_author: '+ 关注作家',
+                creator_btn_followed_author: '✓ 已关注作家',
+                creator_btn_follow_work: '+ 关注作品',
+                creator_btn_followed_work: '✓ 已关注作品',
+                creator_alert_on: '🔔 通知开启',
+                creator_alert_off: '🔕 通知关闭',
+                creator_work_short: '作品+',
+                creator_work_followed_short: '作品✓',
                 creator_btn_following: '✓ 已关注',
                 btn_vote_this_candidate: '投此候选作 🗳️',
                 btn_vote_disabled: '投票已禁用',
@@ -4757,7 +4787,7 @@ body.landing-mode .landing-info-card b {
                 modal_sub_title: '📌 我的订阅动态 (Subscription Activity)',
                 sub_following_header: '✨ 关注的作家 ({count}位)',
                 sub_voted_header: '🗳️ 参与投票的作品 ({count}篇)',
-                sub_series_header: '📚 订阅的原创系列 ({count}部)',
+                sub_series_header: '📚 关注的原创作品 ({count}部)',
                 sub_archive_header: '🏛️ 收藏的档案馆图书 ({count}本)',
                 modal_alarm_title: '🔔 实时通知动态 (Notifications)',
                 alarm_clear_all: "🗑️ 清空全部",
@@ -5172,6 +5202,14 @@ body.landing-mode .landing-info-card b {
                 creator_author_label: 'Penulis : {author}',
                 creator_author_colon: 'Penulis: {author}',
                 creator_btn_follow: '+ Ikuti',
+                creator_btn_follow_author: '+ Ikuti Penulis',
+                creator_btn_followed_author: '✓ Mengikuti Penulis',
+                creator_btn_follow_work: '+ Ikuti Karya',
+                creator_btn_followed_work: '✓ Mengikuti Karya',
+                creator_alert_on: '🔔 Notifikasi ON',
+                creator_alert_off: '🔕 Notifikasi OFF',
+                creator_work_short: 'Karya+',
+                creator_work_followed_short: 'Karya✓',
                 creator_btn_following: '✓ Mengikuti',
                 btn_vote_this_candidate: 'Pilih Kandidat Ini 🗳️',
                 btn_vote_disabled: 'Voting Dinonaktifkan',
@@ -5298,7 +5336,7 @@ body.landing-mode .landing-info-card b {
                 modal_sub_title: '📌 Aktivitas Langganan Saya',
                 sub_following_header: '✨ Penulis Diikuti ({count})',
                 sub_voted_header: '🗳️ Cerita yang Dipilih ({count})',
-                sub_series_header: '📚 Seri Orisinal Berlangganan ({count})',
+                sub_series_header: '📚 Karya Orisinal Diikuti ({count})',
                 sub_archive_header: '🏛️ Buku Arsip Dimiliki ({count})',
                 modal_alarm_title: '🔔 Notifikasi Real-time',
                 alarm_clear_all: "🗑️ Hapus Semua",
@@ -5713,6 +5751,14 @@ body.landing-mode .landing-info-card b {
                 creator_author_label: 'Autor : {author}',
                 creator_author_colon: 'Autor: {author}',
                 creator_btn_follow: '+ Seguir',
+                creator_btn_follow_author: '+ Seguir autor',
+                creator_btn_followed_author: '✓ Siguiendo autor',
+                creator_btn_follow_work: '+ Seguir obra',
+                creator_btn_followed_work: '✓ Siguiendo obra',
+                creator_alert_on: '🔔 Alertas ON',
+                creator_alert_off: '🔕 Alertas OFF',
+                creator_work_short: 'Obra+',
+                creator_work_followed_short: 'Obra✓',
                 creator_btn_following: '✓ Siguiendo',
                 btn_vote_this_candidate: 'Votar por Candidato 🗳️',
                 btn_vote_disabled: 'Votación Deshabilitada',
@@ -5839,7 +5885,7 @@ body.landing-mode .landing-info-card b {
                 modal_sub_title: '📌 Mi actividad de suscripción',
                 sub_following_header: '✨ Autores seguidos ({count})',
                 sub_voted_header: '🗳️ Historias votadas ({count})',
-                sub_series_header: '📚 Series originales suscritas ({count})',
+                sub_series_header: '📚 Obras originales seguidas ({count})',
                 sub_archive_header: '📚 Libros de archivo adquiridos ({count})',
                 modal_alarm_title: '🔔 Notificaciones en tiempo real',
                 alarm_clear_all: "🗑️ Borrar todo",
@@ -6254,6 +6300,14 @@ body.landing-mode .landing-info-card b {
                 creator_author_label: 'Tác giả : {author}',
                 creator_author_colon: 'Tác giả: {author}',
                 creator_btn_follow: '+ Theo dõi',
+                creator_btn_follow_author: '+ Theo dõi tác giả',
+                creator_btn_followed_author: '✓ Đang theo dõi tác giả',
+                creator_btn_follow_work: '+ Theo dõi tác phẩm',
+                creator_btn_followed_work: '✓ Đang theo dõi tác phẩm',
+                creator_alert_on: '🔔 Bật thông báo',
+                creator_alert_off: '🔕 Tắt thông báo',
+                creator_work_short: 'Tác phẩm+',
+                creator_work_followed_short: 'Tác phẩm✓',
                 creator_btn_following: '✓ Đang theo dõi',
                 btn_vote_this_candidate: 'Bình chọn Ứng viên 🗳️',
                 btn_vote_disabled: 'Đã tắt bình chọn',
@@ -6380,7 +6434,7 @@ body.landing-mode .landing-info-card b {
                 modal_sub_title: '📌 Hoạt động theo dõi của tôi',
                 sub_following_header: '✨ Tác giả đang theo dõi ({count})',
                 sub_voted_header: '🗳️ Truyện đang bình chọn ({count})',
-                sub_series_header: '📚 Series nguyên tác đã đăng ký ({count})',
+                sub_series_header: '📚 Tác phẩm nguyên tác đang theo dõi ({count})',
                 sub_archive_header: '🏛️ Sách lưu trữ đã sở hữu ({count})',
                 modal_alarm_title: '🔔 Thông báo thời gian thực',
                 alarm_clear_all: "🗑️ Xóa tất cả",
@@ -9557,6 +9611,7 @@ async function clearAllAlarms() {
                         if (seriesTitle && !subscribedCreators.includes(seriesTitle)) {
                             subscribedCreators.push(seriesTitle);
                         }
+                        if (seriesTitle) creatorAlertSettings[seriesTitle] = meta.alertEnabled !== false;
                     } else {
                         const archiveId = String(meta.archiveId || itemId).trim();
                         if (archiveId && !ownedArchives.some(a => a.id === archiveId || (title && a.title === title))) {
@@ -9608,6 +9663,7 @@ async function clearAllAlarms() {
             } else if (category === 'creator') {
                 const removedCreator = subscribedCreators.splice(idx, 1)[0];
                 if (removedCreator) {
+                    delete creatorAlertSettings[removedCreator];
                     const itemId = `creator:${removedCreator}`;
                     addHiddenSubscriptionKeys([itemId, `creator:${removedCreator}`, removedCreator]);
                     syncSubscriptionDeleteToServer({ itemId, title: removedCreator });
@@ -9680,7 +9736,8 @@ async function clearAllAlarms() {
                     ? `<div class="modal-sub-item"><span>${t("js_series_empty")}</span></div>`
                     : subscribedCreators.map((c, idx) => {
                         const safeC = String(c || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
-                        return `<div class="modal-sub-item" onclick="navigateToActivity('creator', '${safeC}')"><span style="flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">• ${c} (알림 수신중)</span>${buildSubActivityDeleteBtn('creator', idx)}</div>`;
+                        const alertOn = creatorAlertSettings[c] !== false;
+                        return `<div class="modal-sub-item" style="gap:6px;"><span onclick="navigateToActivity('creator', '${safeC}')" style="flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; cursor:pointer;">• ${c}</span><button type="button" class="creator-alert-toggle" onclick="toggleCreatorAlert('${safeC}', event)">${alertOn ? t('creator_alert_on') : t('creator_alert_off')}</button>${buildSubActivityDeleteBtn('creator', idx)}</div>`;
                     }).join('');
             }
 
@@ -9714,6 +9771,49 @@ async function clearAllAlarms() {
             }
         }
 
+        function toggleCreatorWorkFollow(title, creatorId = '') {
+            const cleanTitle = String(title || '').trim();
+            if (!cleanTitle) return;
+            if (!currentUserId) { alert(t('alert_login_required')); return; }
+            const idx = subscribedCreators.indexOf(cleanTitle);
+            if (idx >= 0) {
+                subscribedCreators.splice(idx, 1);
+                delete creatorAlertSettings[cleanTitle];
+                const itemId = `creator:${cleanTitle}`;
+                addHiddenSubscriptionKeys([itemId, cleanTitle, `creator:${cleanTitle}`]);
+                syncSubscriptionDeleteToServer({ itemId, title: cleanTitle });
+            } else {
+                subscribedCreators.push(cleanTitle);
+                creatorAlertSettings[cleanTitle] = true;
+                removeHiddenSubscriptionKeys([`creator:${cleanTitle}`, cleanTitle]);
+                syncSubscriptionUpsertToServer({
+                    itemId: `creator:${cleanTitle}`,
+                    title: cleanTitle,
+                    meta: { category: 'creator', creatorId: String(creatorId || ''), alertEnabled: true },
+                    forceUnhide: true
+                });
+                alert(t('creator_btn_follow_work') + ': ' + cleanTitle);
+            }
+            renderAllSubscriptionActivities();
+            if (typeof renderCreatorListViewContent === 'function') renderCreatorListViewContent();
+        }
+
+        function toggleCreatorAlert(title, event) {
+            if (event) event.stopPropagation();
+            const cleanTitle = String(title || '').trim();
+            if (!cleanTitle || !subscribedCreators.includes(cleanTitle)) return;
+            const next = creatorAlertSettings[cleanTitle] === false;
+            creatorAlertSettings[cleanTitle] = next;
+            const item = (creatorMockList || []).find(v => String(v.title || '') === cleanTitle);
+            syncSubscriptionUpsertToServer({
+                itemId: `creator:${cleanTitle}`,
+                title: cleanTitle,
+                meta: { category: 'creator', creatorId: String(item?.creatorId || item?.id || ''), alertEnabled: next },
+                forceUnhide: true
+            });
+            renderAllSubscriptionActivities();
+        }
+
         function toggleFollow(authorName) {
             if (!followingWriters.includes(authorName)) {
                 followingWriters.push(authorName);
@@ -9730,6 +9830,7 @@ async function clearAllAlarms() {
                 alert(t('alert_already_following'));
             }
             renderAllSubscriptionActivities();
+            if (typeof renderCreatorListViewContent === 'function') renderCreatorListViewContent();
         }
 
         // 📌 [나의 구독 활동] 모달 안의 팔로잉 작가 목록을 동적으로 렌더링하는 함수
@@ -10718,8 +10819,12 @@ function renderCreatorListViewContent() {
                 `;
             }
 
-            const followBtnHtml = isMyCreatorWork ? '' : `
-                <button type="button" class="board-mini-btn" style="${Array.isArray(followingWriters) && followingWriters.includes(item.author) ? 'border-color: var(--text-sub); color: var(--text-sub); background: rgba(255,255,255,0.06);' : 'border-color: var(--success-green); color: var(--success-green); background: rgba(74,222,128,0.12);'}" onclick="event.stopPropagation(); toggleFollow('${item.author}')">${Array.isArray(followingWriters) && followingWriters.includes(item.author) ? t('creator_btn_following') : t('creator_btn_follow')}</button>
+            const authorFollowBtnHtml = isMyCreatorWork ? '' : `
+                <button type="button" class="creator-inline-follow" title="${followingWriters.includes(item.author) ? t('creator_btn_followed_author') : t('creator_btn_follow_author')}" onclick="event.stopPropagation(); toggleFollow('${String(item.author || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'")}')">${followingWriters.includes(item.author) ? t('creator_btn_followed_author') : t('creator_btn_follow_author')}</button>
+            `;
+            const isWorkFollowed = subscribedCreators.includes(item.title);
+            const workFollowBtnHtml = isMyCreatorWork ? '' : `
+                <button type="button" class="creator-work-follow" title="${isWorkFollowed ? t('creator_btn_followed_work') : t('creator_btn_follow_work')}" onclick="event.stopPropagation(); toggleCreatorWorkFollow('${String(item.title || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'")}', '${String(item.creatorId || item.id || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'")}')">${isWorkFollowed ? t('creator_work_followed_short') : t('creator_work_short')}</button>
             `;
 
             html += `
@@ -10728,7 +10833,7 @@ function renderCreatorListViewContent() {
                         <div class="creator-list-line1">
                             <span class="list-item-num-top">#${filteredList.length - filteredList.indexOf(item)}</span>
                             <span class="relay-list-nation">${normalizeNationCode(item.nation)}</span>
-                            <span class="relay-list-title">${item.isCompleted ? `[${t('creator_state_short_completed')}] ` : ''}${item.title}</span>
+                            <span class="relay-list-title">${item.isCompleted ? `[${t('creator_state_short_completed')}] ` : ''}${item.title}</span>${workFollowBtnHtml}
                         </div>
                         <div class="creator-list-line2">
                             <span style="color: var(--primary-cyan); font-weight: 700;">${lengthLabel === '장편' ? t('length_long') : t('length_short')}</span>
@@ -10739,20 +10844,20 @@ function renderCreatorListViewContent() {
                             <span>·</span>
                             <span style="color: var(--success-green); font-weight: 700;">${stateText}</span>
                             <span>·</span>
-                            ${listAuthorHtml}
+                            ${listAuthorHtml}${authorFollowBtnHtml}
                         </div>
                         ${listCountdownHtml}
                     </div>
                     <span class="board-col-action" style="display: flex; flex-direction: column; gap: 4px; align-items: stretch; flex-shrink: 0;">
                         <button type="button" class="board-mini-btn" onclick="event.stopPropagation(); openCreatorReadModal('${item.title}', ${item.currentCh}, '${item.author}')">${t('creator_btn_view')}</button>
-                        ${followBtnHtml}
                     </span>
                 </div>
             `;
         } else {
             const cardFollowBtnHtml = isMyCreatorWork ? '' : `
-                <button class="page-btn" style="padding:4px 10px; font-size:0.75rem; border-color:var(--success-green); color:var(--success-green);" onclick="event.stopPropagation(); toggleFollow('${item.author}')">${t('creator_btn_follow')}</button>
+                <button class="page-btn" style="padding:4px 8px; font-size:0.68rem; border-color:var(--success-green); color:var(--success-green);" onclick="event.stopPropagation(); toggleFollow('${String(item.author || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'")}')">${followingWriters.includes(item.author) ? t('creator_btn_followed_author') : t('creator_btn_follow_author')}</button>
             `;
+            const cardWorkFollowBtnHtml = isMyCreatorWork ? '' : `<button class="page-btn" style="padding:3px 7px; font-size:0.68rem; border-color:var(--primary-cyan); color:var(--primary-cyan);" onclick="event.stopPropagation(); toggleCreatorWorkFollow('${String(item.title || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'")}', '${String(item.creatorId || item.id || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'")}')">${subscribedCreators.includes(item.title) ? t('creator_btn_followed_work') : t('creator_btn_follow_work')}</button>`;
             html += `
                 <div class="card" onclick="openCreatorReadModal('${item.title}', ${item.currentCh}, '${item.author}')">
                     <div class="tag-group" style="justify-content: space-between; align-items: center;">
@@ -10763,7 +10868,7 @@ function renderCreatorListViewContent() {
                             <span class="tag tag-vote">${genreLabel}</span>
                         </div>
                     </div>
-                    <div class="title-with-flag"><span class="flag-badge">${normalizeNationCode(item.nation)}</span><h3>${item.title}</h3></div>
+                    <div class="title-with-flag"><span class="flag-badge">${normalizeNationCode(item.nation)}</span><h3>${item.title}</h3>${cardWorkFollowBtnHtml}</div>
                     <div style="font-size: 0.82rem; color: var(--success-green); font-weight: 700; margin-bottom: 8px; display:flex; justify-content:space-between; align-items:center;">
                         ${cardAuthorHtml}
                         ${cardFollowBtnHtml}
@@ -13427,17 +13532,8 @@ async function executeActualWriterSubmission(relayId, subtitle, content) {
             const targetCreator = creatorMockList.find(item => item.title === title);
             const isCompleted = targetCreator ? targetCreator.isCompleted : false;
 
-            if (!isMyWork && !subscribedCreators.includes(title) && !isSubscriptionHiddenLocal([`creator:${title}`, title])) {
-                subscribedCreators.push(title);
-                syncSubscriptionUpsertToServer({
-                    itemId: `creator:${title}`,
-                    title,
-                    meta: { category: 'creator', creatorId: targetCreator?.creatorId || '' },
-                    forceUnhide: false
-                });
-                renderAllSubscriptionActivities();
-            }
-            
+            // 작품 열람만으로 자동 팔로우하지 않습니다. 작품 팔로우 버튼을 통해 명시적으로 등록합니다.
+
             let chapters = (targetCreator && targetCreator.chapters && targetCreator.chapters.length > 0) 
                 ? targetCreator.chapters 
                 : [{ ch: 1, title: '제 1화', author: author, content: targetCreator ? targetCreator.desc : '' }];
