@@ -3557,12 +3557,12 @@ body.landing-mode .landing-info-card b {
                 creator_btn_follow: '+ 팔로우',
                 creator_btn_follow_author: '+ 작가 팔로우',
                 creator_btn_followed_author: '✓ 작가 팔로잉',
-                creator_btn_follow_work: '+ 연재 구독',
-                creator_btn_followed_work: '✓ 구독 중인 연재',
+                creator_btn_follow_work: '+ 구독',
+                creator_btn_followed_work: '✓ 구독 중',
                 creator_alert_on: '🔔 알림 ON',
                 creator_alert_off: '🔕 알림 OFF',
-                creator_work_short: '연재+',
-                creator_work_followed_short: '연재✓',
+                creator_work_short: '구독+',
+                creator_work_followed_short: '구독✓',
                 creator_btn_following: '✓ 팔로잉',
                 btn_vote_this_candidate: '이 후보에 투표하기 🗳️',
                 btn_vote_disabled: '투표하기 비활성화',
@@ -4106,12 +4106,12 @@ body.landing-mode .landing-info-card b {
                 creator_btn_follow: '+ Follow',
                 creator_btn_follow_author: '+ Follow Author',
                 creator_btn_followed_author: '✓ Following Author',
-                creator_btn_follow_work: '+ Subscribe to Series',
+                creator_btn_follow_work: '+ Subscribe',
                 creator_btn_followed_work: '✓ Subscribed',
                 creator_alert_on: '🔔 Alerts ON',
                 creator_alert_off: '🔕 Alerts OFF',
-                creator_work_short: 'Series+',
-                creator_work_followed_short: 'Series✓',
+                creator_work_short: 'Subscribe+',
+                creator_work_followed_short: 'Subscribed✓',
                 creator_btn_following: '✓ Following',
                 btn_vote_this_candidate: 'Vote for Candidate 🗳️',
                 btn_vote_disabled: 'Voting Disabled',
@@ -4655,12 +4655,12 @@ body.landing-mode .landing-info-card b {
                 creator_btn_follow: '+ 关注',
                 creator_btn_follow_author: '+ 关注作家',
                 creator_btn_followed_author: '✓ 已关注作家',
-                creator_btn_follow_work: '+ 订阅连载',
+                creator_btn_follow_work: '+ 订阅',
                 creator_btn_followed_work: '✓ 已订阅',
                 creator_alert_on: '🔔 通知开启',
                 creator_alert_off: '🔕 通知关闭',
-                creator_work_short: '连载+',
-                creator_work_followed_short: '连载✓',
+                creator_work_short: '订阅+',
+                creator_work_followed_short: '已订阅✓',
                 creator_btn_following: '✓ 已关注',
                 btn_vote_this_candidate: '投此候选作 🗳️',
                 btn_vote_disabled: '投票已禁用',
@@ -5204,12 +5204,12 @@ body.landing-mode .landing-info-card b {
                 creator_btn_follow: '+ Ikuti',
                 creator_btn_follow_author: '+ Ikuti Penulis',
                 creator_btn_followed_author: '✓ Mengikuti Penulis',
-                creator_btn_follow_work: '+ Berlangganan Serial',
-                creator_btn_followed_work: '✓ Berlangganan',
+                creator_btn_follow_work: '+ Berlangganan',
+                creator_btn_followed_work: '✓ Sudah berlangganan',
                 creator_alert_on: '🔔 Notifikasi ON',
                 creator_alert_off: '🔕 Notifikasi OFF',
-                creator_work_short: 'Serial+',
-                creator_work_followed_short: 'Serial✓',
+                creator_work_short: 'Langganan+',
+                creator_work_followed_short: 'Berlangganan✓',
                 creator_btn_following: '✓ Mengikuti',
                 btn_vote_this_candidate: 'Pilih Kandidat Ini 🗳️',
                 btn_vote_disabled: 'Voting Dinonaktifkan',
@@ -5753,12 +5753,12 @@ body.landing-mode .landing-info-card b {
                 creator_btn_follow: '+ Seguir',
                 creator_btn_follow_author: '+ Seguir autor',
                 creator_btn_followed_author: '✓ Siguiendo autor',
-                creator_btn_follow_work: '+ Suscribirse a la serie',
+                creator_btn_follow_work: '+ Suscribirse',
                 creator_btn_followed_work: '✓ Suscrito',
                 creator_alert_on: '🔔 Alertas ON',
                 creator_alert_off: '🔕 Alertas OFF',
-                creator_work_short: 'Serie+',
-                creator_work_followed_short: 'Serie✓',
+                creator_work_short: 'Suscribir+',
+                creator_work_followed_short: 'Suscrito✓',
                 creator_btn_following: '✓ Siguiendo',
                 btn_vote_this_candidate: 'Votar por Candidato 🗳️',
                 btn_vote_disabled: 'Votación Deshabilitada',
@@ -6302,12 +6302,12 @@ body.landing-mode .landing-info-card b {
                 creator_btn_follow: '+ Theo dõi',
                 creator_btn_follow_author: '+ Theo dõi tác giả',
                 creator_btn_followed_author: '✓ Đang theo dõi tác giả',
-                creator_btn_follow_work: '+ Đăng ký theo dõi bộ truyện',
+                creator_btn_follow_work: '+ Đăng ký',
                 creator_btn_followed_work: '✓ Đã đăng ký',
                 creator_alert_on: '🔔 Bật thông báo',
                 creator_alert_off: '🔕 Tắt thông báo',
-                creator_work_short: 'Truyện+',
-                creator_work_followed_short: 'Truyện✓',
+                creator_work_short: 'Đăng ký+',
+                creator_work_followed_short: 'Đã đăng ký✓',
                 creator_btn_following: '✓ Đang theo dõi',
                 btn_vote_this_candidate: 'Bình chọn Ứng viên 🗳️',
                 btn_vote_disabled: 'Đã tắt bình chọn',
@@ -10833,7 +10833,7 @@ function renderCreatorListViewContent() {
                         <div class="creator-list-line1">
                             <span class="list-item-num-top">#${filteredList.length - filteredList.indexOf(item)}</span>
                             <span class="relay-list-nation">${normalizeNationCode(item.nation)}</span>
-                            <span class="relay-list-title">${item.isCompleted ? `[${t('creator_state_short_completed')}] ` : ''}${item.title}</span>${workFollowBtnHtml}
+                            <span class="relay-list-title">${item.isCompleted ? `[${t('creator_state_short_completed')}] ` : ''}${item.title}</span>
                         </div>
                         <div class="creator-list-line2">
                             <span style="color: var(--primary-cyan); font-weight: 700;">${lengthLabel === '장편' ? t('length_long') : t('length_short')}</span>
@@ -10850,6 +10850,7 @@ function renderCreatorListViewContent() {
                     </div>
                     <span class="board-col-action" style="display: flex; flex-direction: column; gap: 4px; align-items: stretch; flex-shrink: 0;">
                         <button type="button" class="board-mini-btn" onclick="event.stopPropagation(); openCreatorReadModal('${item.title}', ${item.currentCh}, '${item.author}')">${t('creator_btn_view')}</button>
+                        ${workFollowBtnHtml}
                     </span>
                 </div>
             `;
