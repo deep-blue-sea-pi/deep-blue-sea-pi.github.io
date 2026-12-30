@@ -7724,6 +7724,9 @@ function getNationCode(selectElementId) {
             });
 
             applyStaticDomTranslations();
+            if (typeof syncRelayNotificationLanguage === 'function') {
+                syncRelayNotificationLanguage();
+            }
 
             if (typeof updateRelayHubBadges === 'function') updateRelayHubBadges();
             if (typeof updateCreatorHubBadges === 'function') updateCreatorHubBadges();
@@ -9071,6 +9074,9 @@ function parseArchiveMeta(item) {
         piAccessToken = auth.accessToken;
         currentUserId = auth.user.username;
         currentPiUid = String(auth?.user?.uid || '').trim();
+        if (typeof syncRelayNotificationLanguage === 'function') {
+            syncRelayNotificationLanguage();
+        }
         if (currentPiUid) {
             localStorage.setItem('deep_blue_pi_uid', currentPiUid);
         }
@@ -12607,6 +12613,23 @@ function renderAdminContentList() {
                 : t('relay_detail_notify_hint_off');
         }
 
+        async function syncRelayNotificationLanguage() {
+            if (!piAccessToken) return;
+            try {
+                const response = await fetch(`${BACKEND_URL}/api/relay/notifications/language`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${piAccessToken}` },
+                    body: JSON.stringify({ language: selectedUserLang || 'ko' })
+                });
+                const result = await response.json().catch(() => ({}));
+                if (!response.ok || !result.success) {
+                    throw new Error(result.message || '알림 언어 동기화 실패');
+                }
+            } catch (error) {
+                console.warn('릴레이 알림 언어 동기화 실패:', error);
+            }
+        }
+
         async function getRelayNotificationStatus(relayId) {
             await ensureRelayNotificationAuth();
             const response = await fetch(`${BACKEND_URL}/api/relay/notifications/status?relayId=${encodeURIComponent(relayId)}`, {
@@ -12664,7 +12687,7 @@ function renderAdminContentList() {
                 const response = await fetch(`${BACKEND_URL}/api/relay/notifications/subscribe`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${piAccessToken}` },
-                    body: JSON.stringify({ relayId, active: requestedActive, role })
+                    body: JSON.stringify({ relayId, active: requestedActive, role, language: selectedUserLang || 'ko' })
                 });
                 const result = await response.json().catch(() => ({}));
                 if (!response.ok || !result.success) throw new Error(result.message || '알림 설정을 저장하지 못했습니다.');
@@ -12688,7 +12711,7 @@ function renderAdminContentList() {
             const response = await fetch(`${BACKEND_URL}/api/relay/notifications/subscribe`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${piAccessToken}` },
-                body: JSON.stringify({ relayId, role })
+                body: JSON.stringify({ relayId, role, language: selectedUserLang || 'ko' })
             });
             const result = await response.json().catch(() => ({}));
             if (!response.ok || !result.success) throw new Error(result.message || '알림 신청을 저장하지 못했습니다.');
