@@ -2286,7 +2286,7 @@ body.landing-mode .landing-info-card b {
 
 </head>
 
-<body class="landing-mode">  
+<body class="">  
 <div class="ios-fixed-landing-bg" id="iosFixedLandingBg" aria-hidden="true"></div>
     <div class="drawer-overlay" id="drawerOverlay" onclick="closeDrawer()"></div>
     <div class="side-drawer" id="sideDrawer">
@@ -2344,15 +2344,15 @@ body.landing-mode .landing-info-card b {
     </header>
 
     <div class="nav-tabs" id="mainNavTabs">
-        <button class="tab-btn active" id="tabHomeBtn" onclick="switchTab('home')">홈</button>
-        <button class="tab-btn" id="tabRelayBtn" onclick="switchTab('relay')">스토리 릴레이</button>
+        <button class="tab-btn" id="tabHomeBtn" onclick="switchTab('home')">홈</button>
+        <button class="tab-btn active" id="tabRelayBtn" onclick="switchTab('relay')">스토리 릴레이</button>
         <button class="tab-btn" id="tabCreatorBtn" onclick="switchTab('creator')">오리지널 시리즈</button>
         <button class="tab-btn" id="tabArchiveBtn" onclick="switchTab('archive')">블루 아카이브</button>
     </div>
 
     <div class="container">
         <!-- 홈 메인 섹션 -->
-        <div id="home-section" class="landing-container">
+        <div id="home-section" class="landing-container" style="display: none;">
             <div class="landing-header-box">
                 <img src="logo.png" alt="Deep Blue Sea Logo" class="landing-logo-large">
                 <div class="landing-title-large notranslate">DEEP BLUE SEA</div>
@@ -2395,8 +2395,8 @@ body.landing-mode .landing-info-card b {
         </div>
 
         <!-- 스토리 릴레이 허브 & 목록 섹션 -->
-        <div id="relay-section" style="display: none;">
-            <div id="relayHubView" class="hub-container">
+        <div id="relay-section" style="display: block;">
+            <div id="relayHubView" class="hub-container" style="display: none;">
                 <div class="hub-guide-card">
                     <div style="font-size: 1.15rem; font-weight: 800; color: var(--primary-cyan); margin-bottom: 10px;">✍️ 스토리 릴레이 참여 가이드</div>
                     <div style="font-size: 0.88rem; color: var(--text-bright); line-height: 1.7;">
@@ -2434,7 +2434,7 @@ body.landing-mode .landing-info-card b {
                 </div>
             </div>
 
-            <div id="relayListViewContainer" style="display: none;">
+            <div id="relayListViewContainer" style="display: block;">
                 <div class="section-header">
                     <div class="section-title-group" style="width: 100%; justify-content: space-between;">
                         <div class="section-title" id="relayListHeaderTitle">이어쓰기 참여 가능한 글 목록</div>
@@ -2463,7 +2463,7 @@ body.landing-mode .landing-info-card b {
 
         <!--  허브 & 목록 섹션 -->
         <div id="creator-section" style="display: none;">
-            <div id="creatorHubView" class="hub-container">
+            <div id="creatorHubView" class="hub-container" style="display: flex;">
                 <div class="hub-guide-card">
                     <div style="font-size: 1.15rem; font-weight: 800; color: var(--success-green); margin-bottom: 10px;">🎨 오리지널 시리즈 연재 가이드</div>
                     <div style="font-size: 0.88rem; color: var(--text-bright); line-height: 1.7;">
@@ -2517,7 +2517,7 @@ body.landing-mode .landing-info-card b {
                     </select>
                 </div>
 
-                <div id="creator-card-container" class="board-list-container"><p style="text-align:center; color:var(--text-sub); padding:30px;">해당하는 오리지널 시리즈가 없습니다.</p></div>
+                <div id="creator-card-container" class="board-list-container"></div>
             </div>
         </div>
 
@@ -2795,7 +2795,7 @@ body.landing-mode .landing-info-card b {
             <div class="reader-body theme-dark notranslate" id="candidateReaderBody" style="min-height: 200px; max-height: 350px; overflow-y: auto;"></div>
             
             <label id="relayVoterNotifyOptin" style="display:none; align-items:center; gap:8px; margin:8px 2px 4px; font-size:0.82rem; color:var(--text-sub);">
-                <input type="checkbox" id="relayVoterNotifyCheck" style="width:17px;height:17px;">
+                <input type="checkbox" id="relayVoterNotifyCheck" style="width:17px;height:17px;" onchange="toggleRelayNotificationFromStage(this, 'voter')">
                 <span id="relayVoterNotifyLabel">🔔 이 릴레이의 진행 알림 받기</span>
             </label>
             <div class="button-group" style="margin-top: 10px;">
@@ -3195,7 +3195,7 @@ body.landing-mode .landing-info-card b {
             <!-- 3. 하단 액션 버튼 영역 (무료 이어쓰기 참가 / 투표 버튼 동적 생성) -->
             <div class="button-group" style="flex-direction: column;" id="integratedButtonContainer"></div>
             <label id="relayWriterNotifyOptin" style="display:none; align-items:center; gap:8px; margin:8px 2px 4px; font-size:0.82rem; color:var(--text-sub);">
-                <input type="checkbox" id="relayWriterNotifyCheck" style="width:17px;height:17px;">
+                <input type="checkbox" id="relayWriterNotifyCheck" style="width:17px;height:17px;" onchange="toggleRelayNotificationFromStage(this, 'writer')">
                 <span id="relayWriterNotifyLabel">🔔 알림 받기 · 투표 시작부터 릴레이 완결까지</span>
             </label>
 
@@ -7795,7 +7795,6 @@ function getNationCode(selectElementId) {
                 ? (candidate._id || candidate.id || '')
                 : '';
 
-            const wantsRelayNotifications = Boolean(document.getElementById('relayVoterNotifyCheck')?.checked);
             fetch(`${BACKEND_URL}/api/relay/vote`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -7812,10 +7811,6 @@ function getNationCode(selectElementId) {
     .then(data => {
         if (data && data.success && data.data && candidate && typeof data.votes === 'number') {
             candidate.votes = data.votes;
-            if (wantsRelayNotifications) {
-                registerRelayNotificationOptin(relayId, 'voter').catch(notifyError => { console.warn('Relay notification opt-in failed:', notifyError); alert(notifyError.message); });
-            }
-
             if (typeof renderVoteCandidateList === 'function') {
                 renderVoteCandidateList(targetRelay);
             }
@@ -8715,6 +8710,14 @@ async function fetchCreatorList() {
             }
         }
         savedToServer = true;
+        // 릴레이 최초 개설자는 별도 체크 없이 해당 릴레이 알림을 자동 구독합니다.
+        if (newRelayId && typeof registerRelayNotificationOptin === 'function') {
+            try {
+                await registerRelayNotificationOptin(newRelayId, 'writer');
+            } catch (notifyError) {
+                console.warn('릴레이 개설자 알림 자동 신청 실패:', notifyError);
+            }
+        }
     } catch (error) {
         console.warn('⚠️ 백엔드 서버 통신 실패:', error);
         alert(t('alert_db_save_fail', { err: error?.message || error }));
@@ -12538,67 +12541,98 @@ function renderAdminContentList() {
             }
         }
 
-        async function refreshRelayDetailNotificationControl(relayId) {
-            const box = document.getElementById('relayDetailNotificationControl');
-            const check = document.getElementById('relayDetailNotifyCheck');
+        function setRelayNotificationCheckboxes(relayId, active, busy = false) {
+            const controls = [
+                document.getElementById('relayDetailNotifyCheck'),
+                document.getElementById('relayWriterNotifyCheck'),
+                document.getElementById('relayVoterNotifyCheck')
+            ];
+            controls.forEach(check => {
+                if (!check) return;
+                check.checked = Boolean(active);
+                check.disabled = Boolean(busy);
+                check.dataset.relayId = relayId;
+            });
+
             const text = document.getElementById('relayDetailNotifyText');
             const hint = document.getElementById('relayDetailNotifyHint');
-            if (!box || !check) return;
-            box.dataset.relayId = relayId;
-            box.style.display = 'block';
-            check.disabled = true;
+            const detailCheck = document.getElementById('relayDetailNotifyCheck');
+            if (text && detailCheck) text.textContent = detailCheck.checked ? t('relay_detail_notify_on') : t('relay_detail_notify_off');
+            if (hint && detailCheck) hint.textContent = detailCheck.checked
+                ? t('relay_detail_notify_hint_on')
+                : t('relay_detail_notify_hint_off');
+        }
+
+        async function getRelayNotificationStatus(relayId) {
+            await ensureRelayNotificationAuth();
+            const response = await fetch(`${BACKEND_URL}/api/relay/notifications/status?relayId=${encodeURIComponent(relayId)}`, {
+                headers: { 'Authorization': `Bearer ${piAccessToken}` }
+            });
+            const result = await response.json().catch(() => ({}));
+            if (!response.ok || !result.success) throw new Error(result.message || '알림 상태를 불러오지 못했습니다.');
+            return Boolean(result.active);
+        }
+
+        async function refreshRelayDetailNotificationControl(relayId) {
+            const box = document.getElementById('relayDetailNotificationControl');
+            if (box) {
+                box.dataset.relayId = relayId;
+                box.style.display = 'block';
+            }
             if (!piAccessToken) {
-                check.checked = false;
+                setRelayNotificationCheckboxes(relayId, false, true);
+                const text = document.getElementById('relayDetailNotifyText');
+                const hint = document.getElementById('relayDetailNotifyHint');
                 if (text) text.textContent = t('relay_detail_notify_login');
                 if (hint) hint.textContent = t('relay_detail_notify_login_hint');
                 return;
             }
+            setRelayNotificationCheckboxes(relayId, false, true);
             try {
-                const response = await fetch(`${BACKEND_URL}/api/relay/notifications/status?relayId=${encodeURIComponent(relayId)}`, {
-                    headers: { 'Authorization': `Bearer ${piAccessToken}` }
-                });
-                const result = await response.json().catch(() => ({}));
-                if (!response.ok || !result.success) throw new Error(result.message || '알림 상태를 불러오지 못했습니다.');
-                check.checked = Boolean(result.active);
-                check.disabled = false;
-                if (text) text.textContent = check.checked ? t('relay_detail_notify_on') : t('relay_detail_notify_off');
-                if (hint) hint.textContent = check.checked
-                    ? t('relay_detail_notify_hint_on')
-                    : t('relay_detail_notify_hint_off');
+                const active = await getRelayNotificationStatus(relayId);
+                setRelayNotificationCheckboxes(relayId, active, false);
             } catch (error) {
-                check.checked = false;
-                check.disabled = true;
+                setRelayNotificationCheckboxes(relayId, false, true);
+                const text = document.getElementById('relayDetailNotifyText');
+                const hint = document.getElementById('relayDetailNotifyHint');
                 if (text) text.textContent = t('relay_detail_notify_error');
                 if (hint) hint.textContent = error.message || 'Pi 로그인 후 다시 시도해주세요.';
             }
         }
 
+        async function toggleRelayNotificationFromStage(check, role) {
+            const relayId = String(check?.dataset?.relayId || document.getElementById('relayDetailNotificationControl')?.dataset.relayId || '').trim();
+            if (!relayId || !check) return;
+            await updateRelayNotificationSubscription(check, relayId, role);
+        }
+
         async function toggleRelayNotificationFromDetail(check) {
             const relayId = String(document.getElementById('relayDetailNotificationControl')?.dataset.relayId || '').trim();
             if (!relayId || !check) return;
+            await updateRelayNotificationSubscription(check, relayId, 'both');
+        }
+
+        async function updateRelayNotificationSubscription(check, relayId, role) {
             const requestedActive = Boolean(check.checked);
-            check.disabled = true;
+            setRelayNotificationCheckboxes(relayId, requestedActive, true);
             try {
                 await ensureRelayNotificationAuth();
                 const response = await fetch(`${BACKEND_URL}/api/relay/notifications/subscribe`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${piAccessToken}` },
-                    body: JSON.stringify({ relayId, active: requestedActive, role: 'both' })
+                    body: JSON.stringify({ relayId, active: requestedActive, role })
                 });
                 const result = await response.json().catch(() => ({}));
                 if (!response.ok || !result.success) throw new Error(result.message || '알림 설정을 저장하지 못했습니다.');
-                check.checked = Boolean(result.active);
-                const text = document.getElementById('relayDetailNotifyText');
-                const hint = document.getElementById('relayDetailNotifyHint');
-                if (text) text.textContent = check.checked ? t('relay_detail_notify_on') : t('relay_detail_notify_off');
-                if (hint) hint.textContent = check.checked
-                    ? t('relay_detail_notify_hint_on')
-                    : t('relay_detail_notify_unsubscribed');
+                setRelayNotificationCheckboxes(relayId, Boolean(result.active), false);
             } catch (error) {
-                check.checked = !requestedActive;
+                try {
+                    const active = await getRelayNotificationStatus(relayId);
+                    setRelayNotificationCheckboxes(relayId, active, false);
+                } catch (_) {
+                    setRelayNotificationCheckboxes(relayId, !requestedActive, false);
+                }
                 alert(error.message || '알림 설정을 저장하지 못했습니다.');
-            } finally {
-                check.disabled = false;
             }
         }
 
@@ -12653,7 +12687,6 @@ function renderAdminContentList() {
                 return;
             }
 
-            const wantsRelayNotifications = Boolean(document.getElementById('relayWriterNotifyCheck')?.checked);
             try {
                 const joinRes = await fetch(`${BACKEND_URL}/api/relay/join`, {
                     method: 'POST',
@@ -12671,10 +12704,6 @@ function renderAdminContentList() {
                 }
 
                 const serverRelayData = joinJson.data;
-                if (wantsRelayNotifications) {
-                    try { await registerRelayNotificationOptin(relayId, 'writer'); }
-                    catch (notifyError) { console.warn('Relay notification opt-in failed:', notifyError); alert(notifyError.message); }
-                }
                 if (Array.isArray(serverRelayData.slots)) targetRelay.slots = serverRelayData.slots;
                 if (serverRelayData.phase) targetRelay.phase = serverRelayData.phase;
                 if (serverRelayData.progress) targetRelay.progress = serverRelayData.progress;
@@ -13019,6 +13048,8 @@ function renderAdminContentList() {
     // 모달을 다시 열 때 이전 표시 상태가 남지 않도록 먼저 숨긴다.
     const writerNotifyControl = document.getElementById('relayWriterNotifyOptin');
     if (writerNotifyControl) writerNotifyControl.style.display = 'none';
+    const writerNotifyCheck = document.getElementById('relayWriterNotifyCheck');
+    if (writerNotifyCheck) writerNotifyCheck.dataset.relayId = targetRelay.id;
     const alreadySubmittedByMe = candidates.some(c => matchesRelayViewer(c));
     const slotSecuredByMe = hasReservedRelaySlot(targetRelay, targetWritingCh);
     const inlineEditor = document.getElementById('integratedInlineEditor');
@@ -13138,7 +13169,12 @@ function renderAdminContentList() {
     }
 
     const voterNotifyOptin = document.getElementById('relayVoterNotifyOptin');
+    const voterNotifyCheck = document.getElementById('relayVoterNotifyCheck');
+    if (voterNotifyCheck) voterNotifyCheck.dataset.relayId = relayId;
     if (voterNotifyOptin) voterNotifyOptin.style.display = ((targetRelay.phase === 'vote') && !isCandidateBlinded(cand) && currentUserId && piAccessToken) ? 'flex' : 'none';
+    if ((targetRelay.phase === 'vote') && currentUserId && piAccessToken) {
+        refreshRelayDetailNotificationControl(relayId);
+    }
     if (voteBtn) {
         const isVotePhase = (targetRelay.phase === 'vote') && !isCandidateBlinded(cand);
         voteBtn.style.display = isVotePhase ? 'block' : 'none';
