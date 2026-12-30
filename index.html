@@ -2286,7 +2286,7 @@ body.landing-mode .landing-info-card b {
 
 </head>
 
-<body class="">  
+<body class="landing-mode">  
 <div class="ios-fixed-landing-bg" id="iosFixedLandingBg" aria-hidden="true"></div>
     <div class="drawer-overlay" id="drawerOverlay" onclick="closeDrawer()"></div>
     <div class="side-drawer" id="sideDrawer">
@@ -2344,15 +2344,15 @@ body.landing-mode .landing-info-card b {
     </header>
 
     <div class="nav-tabs" id="mainNavTabs">
-        <button class="tab-btn" id="tabHomeBtn" onclick="switchTab('home')">홈</button>
-        <button class="tab-btn active" id="tabRelayBtn" onclick="switchTab('relay')">스토리 릴레이</button>
+        <button class="tab-btn active" id="tabHomeBtn" onclick="switchTab('home')">홈</button>
+        <button class="tab-btn" id="tabRelayBtn" onclick="switchTab('relay')">스토리 릴레이</button>
         <button class="tab-btn" id="tabCreatorBtn" onclick="switchTab('creator')">오리지널 시리즈</button>
         <button class="tab-btn" id="tabArchiveBtn" onclick="switchTab('archive')">블루 아카이브</button>
     </div>
 
     <div class="container">
         <!-- 홈 메인 섹션 -->
-        <div id="home-section" class="landing-container" style="display: none;">
+        <div id="home-section" class="landing-container">
             <div class="landing-header-box">
                 <img src="logo.png" alt="Deep Blue Sea Logo" class="landing-logo-large">
                 <div class="landing-title-large notranslate">DEEP BLUE SEA</div>
@@ -2395,8 +2395,8 @@ body.landing-mode .landing-info-card b {
         </div>
 
         <!-- 스토리 릴레이 허브 & 목록 섹션 -->
-        <div id="relay-section" style="display: block;">
-            <div id="relayHubView" class="hub-container" style="display: none;">
+        <div id="relay-section" style="display: none;">
+            <div id="relayHubView" class="hub-container">
                 <div class="hub-guide-card">
                     <div style="font-size: 1.15rem; font-weight: 800; color: var(--primary-cyan); margin-bottom: 10px;">✍️ 스토리 릴레이 참여 가이드</div>
                     <div style="font-size: 0.88rem; color: var(--text-bright); line-height: 1.7;">
@@ -2434,7 +2434,7 @@ body.landing-mode .landing-info-card b {
                 </div>
             </div>
 
-            <div id="relayListViewContainer" style="display: block;">
+            <div id="relayListViewContainer" style="display: none;">
                 <div class="section-header">
                     <div class="section-title-group" style="width: 100%; justify-content: space-between;">
                         <div class="section-title" id="relayListHeaderTitle">이어쓰기 참여 가능한 글 목록</div>
@@ -2463,7 +2463,7 @@ body.landing-mode .landing-info-card b {
 
         <!--  허브 & 목록 섹션 -->
         <div id="creator-section" style="display: none;">
-            <div id="creatorHubView" class="hub-container" style="display: flex;">
+            <div id="creatorHubView" class="hub-container">
                 <div class="hub-guide-card">
                     <div style="font-size: 1.15rem; font-weight: 800; color: var(--success-green); margin-bottom: 10px;">🎨 오리지널 시리즈 연재 가이드</div>
                     <div style="font-size: 0.88rem; color: var(--text-bright); line-height: 1.7;">
@@ -2517,7 +2517,7 @@ body.landing-mode .landing-info-card b {
                     </select>
                 </div>
 
-                <div id="creator-card-container" class="board-list-container"></div>
+                <div id="creator-card-container" class="board-list-container"><p style="text-align:center; color:var(--text-sub); padding:30px;">해당하는 오리지널 시리즈가 없습니다.</p></div>
             </div>
         </div>
 
@@ -3727,6 +3727,10 @@ body.landing-mode .landing-info-card b {
                 alarm_relay_win_desc: "축하합니다! 작성하신 {chapter}화 후보작이 다음 회차의 공식 스토리로 선정되었습니다.",
                 alarm_relay_result_title: "✨ 투표 마감 · {title} · {chapter}화",
                 alarm_relay_result_desc: "{chapter}화 투표가 종료되어 '{author}'님의 글이 공식 스토리로 선정되었습니다.",
+                alarm_relay_started_title: "🔔 스토리 릴레이 · 투표 시작 · {title}",
+                alarm_relay_started_desc: "'{title}'의 새 후보작 투표가 시작되었습니다.",
+                alarm_relay_completed_title: "🏁 스토리 릴레이 완결 · {title}",
+                alarm_relay_completed_desc: "'{title}' 릴레이가 완결되었습니다. 함께해 주셔서 감사합니다.",
                 alarm_blind_title: "🚫 콘텐츠 블라인드 · {title}",
                 alarm_blind_desc: "작성하신 콘텐츠가 누적 신고 20회에 도달하여 자동으로 블라인드 처리되었습니다.",
                 alarm_follow_new_work_title: "✨ 팔로우 작가 새 작품 · {title}",
@@ -4288,6 +4292,10 @@ body.landing-mode .landing-info-card b {
                 alarm_relay_win_desc: "Congratulations! Your Chapter {chapter} entry was selected as the official story for the next chapter.",
                 alarm_relay_result_title: "✨ Voting Closed · {title} · Chapter {chapter}",
                 alarm_relay_result_desc: "Voting for Chapter {chapter} has ended. '{author}'’s entry was selected as the official story.",
+                alarm_relay_started_title: "🔔 STORY RELAY · Voting Started · {title}",
+                alarm_relay_started_desc: "Voting for the new candidate in '{title}' has started.",
+                alarm_relay_completed_title: "🏁 STORY RELAY · Relay Completed · {title}",
+                alarm_relay_completed_desc: "The '{title}' relay has been completed. Thank you for participating.",
                 alarm_blind_title: "🚫 Content Hidden · {title}",
                 alarm_blind_desc: "Your content was automatically hidden after reaching 20 reports.",
                 alarm_follow_new_work_title: "✨ New work from followed author · {title}",
@@ -4849,6 +4857,10 @@ body.landing-mode .landing-info-card b {
                 alarm_relay_win_desc: "恭喜！您提交的第{chapter}章候选作品已被选为下一章的正式故事。",
                 alarm_relay_result_title: "✨ 投票结束 · {title} · 第{chapter}章",
                 alarm_relay_result_desc: "第{chapter}章投票已结束，'{author}'的作品已被选为正式故事。",
+                alarm_relay_started_title: "🔔 故事接力 · 开始投票 · {title}",
+                alarm_relay_started_desc: "《{title}》的新候选章节投票已开始。",
+                alarm_relay_completed_title: "🏁 故事接力 · 完结 · {title}",
+                alarm_relay_completed_desc: "《{title}》接力故事已完结。感谢您的参与。",
                 alarm_blind_title: "🚫 内容已屏蔽 · {title}",
                 alarm_blind_desc: "您的内容因累计举报达到20次，已被系统自动屏蔽。",
                 alarm_follow_new_work_title: "✨ 关注的作家发布新作品 · {title}",
@@ -5410,6 +5422,10 @@ body.landing-mode .landing-info-card b {
                 alarm_relay_win_desc: "Selamat! Kiriman Bab {chapter} Anda dipilih sebagai cerita resmi untuk bab berikutnya.",
                 alarm_relay_result_title: "✨ Voting Berakhir · {title} · Bab {chapter}",
                 alarm_relay_result_desc: "Voting Bab {chapter} telah berakhir. Karya '{author}' terpilih sebagai cerita resmi.",
+                alarm_relay_started_title: "🔔 STORY RELAY · Voting Dimulai · {title}",
+                alarm_relay_started_desc: "Pemungutan suara kandidat baru untuk '{title}' telah dimulai.",
+                alarm_relay_completed_title: "🏁 STORY RELAY · Relay Selesai · {title}",
+                alarm_relay_completed_desc: "Relay '{title}' telah selesai. Terima kasih telah berpartisipasi.",
                 alarm_blind_title: "🚫 Konten Disembunyikan · {title}",
                 alarm_blind_desc: "Konten Anda otomatis disembunyikan setelah mencapai 20 laporan.",
                 alarm_follow_new_work_title: "✨ Karya baru dari penulis yang diikuti · {title}",
@@ -5971,6 +5987,10 @@ body.landing-mode .landing-info-card b {
                 alarm_relay_win_desc: "¡Felicidades! Tu propuesta del capítulo {chapter} fue seleccionada como la historia oficial del siguiente capítulo.",
                 alarm_relay_result_title: "✨ Votación finalizada · {title} · Capítulo {chapter}",
                 alarm_relay_result_desc: "La votación del capítulo {chapter} terminó. La propuesta de '{author}' fue seleccionada como historia oficial.",
+                alarm_relay_started_title: "🔔 STORY RELAY · Votación iniciada · {title}",
+                alarm_relay_started_desc: "Ha comenzado la votación del nuevo candidato de '{title}'.",
+                alarm_relay_completed_title: "🏁 STORY RELAY · Relato completado · {title}",
+                alarm_relay_completed_desc: "El relay '{title}' ha finalizado. Gracias por participar.",
                 alarm_blind_title: "🚫 Contenido oculto · {title}",
                 alarm_blind_desc: "Tu contenido se ocultó automáticamente al alcanzar 20 denuncias.",
                 alarm_follow_new_work_title: "✨ Nueva obra de un autor que sigues · {title}",
@@ -6532,6 +6552,10 @@ body.landing-mode .landing-info-card b {
                 alarm_relay_win_desc: "Chúc mừng! Bài viết chương {chapter} của bạn đã được chọn làm nội dung chính thức cho chương tiếp theo.",
                 alarm_relay_result_title: "✨ Đã kết thúc bình chọn · {title} · Chương {chapter}",
                 alarm_relay_result_desc: "Bình chọn chương {chapter} đã kết thúc. Bài viết của '{author}' đã được chọn làm truyện chính thức.",
+                alarm_relay_started_title: "🔔 STORY RELAY · Bắt đầu bình chọn · {title}",
+                alarm_relay_started_desc: "Cuộc bình chọn ứng viên mới của '{title}' đã bắt đầu.",
+                alarm_relay_completed_title: "🏁 STORY RELAY · Hoàn thành · {title}",
+                alarm_relay_completed_desc: "Relay '{title}' đã hoàn thành. Cảm ơn bạn đã tham gia.",
                 alarm_blind_title: "🚫 Nội dung bị ẩn · {title}",
                 alarm_blind_desc: "Nội dung của bạn đã tự động bị ẩn sau khi đạt 20 lượt báo cáo.",
                 alarm_follow_new_work_title: "✨ Tác giả bạn theo dõi có tác phẩm mới · {title}",
@@ -8173,8 +8197,10 @@ function getLocalizedAlarmContent(alarm) {
     const chapter = Number(alarm.chapter) || 0;
     let storyTitle = String(alarm.storyTitle || '').trim();
     if (!storyTitle) {
-        const match = rawTitle.match(/'([^']+)'/);
-        storyTitle = match ? match[1] : rawTitle.replace(/^\[[^\]]+\]\s*/, '').trim();
+        const titleMatch = rawTitle.match(/'([^']+)'/);
+        const descMatch = rawDesc.match(/['‘“]([^'’”]+)['’”](?=의|\s*(?:candidate|relay|story))/i);
+        storyTitle = titleMatch ? titleMatch[1]
+            : (descMatch ? descMatch[1] : rawTitle.replace(/^\[[^\]]+\]\s*/, '').trim());
     }
     let author = String(alarm.winnerName || '').trim();
     if (!author) {
@@ -8188,6 +8214,24 @@ function getLocalizedAlarmContent(alarm) {
         return {
             title: t('alarm_relay_win_title', { title: safeTitle, chapter }),
             desc: t('alarm_relay_win_desc', { chapter })
+        };
+    }
+    // Relay lifecycle notices are localized at display time, using the currently selected app language.
+    const normalizedType = type.toLowerCase();
+    const isRelayStarted = /relay.*(voting.*start|vote.*start|started)|(?:voting|vote).*started/.test(normalizedType)
+        || /투표가 시작|투표 시작/.test(`${rawTitle} ${rawDesc}`);
+    const isRelayCompleted = /relay.*(complete|completed|finished)|(?:relay|story).*finished/.test(normalizedType)
+        || /릴레이.*완결|릴레이.*완료/.test(`${rawTitle} ${rawDesc}`);
+    if (isRelayStarted) {
+        return {
+            title: t('alarm_relay_started_title', { title: safeTitle }),
+            desc: t('alarm_relay_started_desc', { title: safeTitle })
+        };
+    }
+    if (isRelayCompleted) {
+        return {
+            title: t('alarm_relay_completed_title', { title: safeTitle }),
+            desc: t('alarm_relay_completed_desc', { title: safeTitle })
         };
     }
     if (type === 'relay_result') {
