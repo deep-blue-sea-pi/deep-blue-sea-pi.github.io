@@ -105,6 +105,8 @@
         .language-accordion > summary::-webkit-details-marker { display: none; }
         .language-accordion[open] > summary { border-color: var(--primary-cyan); box-shadow: 0 0 10px rgba(56,189,248,.2); }
         .language-accordion-panel { position: absolute; top: calc(100% + 9px); right: 0; z-index: 500; width: 220px; padding: 12px; border: 1px solid var(--border-glow); border-radius: 14px; background: rgba(5,18,40,.98); box-shadow: 0 14px 36px rgba(0,0,0,.55); display: flex; flex-direction: column; gap: 10px; }
+        /* Keep the language panel hidden until the user opens the accordion. */
+        .language-accordion:not([open]) > .language-accordion-panel { display: none; }
         .language-accordion-panel .lang-select { width: 100%; max-width: none; padding: 10px; font-size: .86rem; }
         .language-accordion-panel .lang-save-btn { width: 100%; padding: 11px 12px; font-size: .82rem; }
         .language-accordion-hint { color: var(--text-sub); font-size: .7rem; line-height: 1.4; }
@@ -2347,7 +2349,7 @@ body.landing-mode .landing-info-card b {
             </div>
         </div>
             <div class="header-right-group">
-                <details class="language-accordion" id="languageAccordion" open="">
+                <details class="language-accordion" id="languageAccordion">
                     <summary aria-label="Language settings"><span id="userLangCurrentLabel">🇰🇷 한국어</span><span aria-hidden="true">▾</span></summary>
                     <div class="language-accordion-panel">
                         <select class="lang-select" id="userLangSelect" onchange="stageUserLanguage(this.value)" aria-label="Select app language">
@@ -7945,6 +7947,12 @@ function getNationCode(selectElementId) {
                     if (langSel) langSel.value = savedLang;
                 }
             } catch (e) {}
+            const currentLabel = document.getElementById('userLangCurrentLabel');
+            if (currentLabel) currentLabel.textContent = getUserLanguageLabel(selectedUserLang);
+            const saveBtn = document.getElementById('userLangSaveBtn');
+            if (saveBtn) saveBtn.disabled = true;
+            const accordion = document.getElementById('languageAccordion');
+            if (accordion) accordion.open = false;
             applyStaticDomTranslations();
         }
 
@@ -9201,6 +9209,12 @@ function parseArchiveMeta(item) {
                     if (langSel) langSel.value = savedLang;
                 }
             } catch (e) {}
+            const currentLabel = document.getElementById('userLangCurrentLabel');
+            if (currentLabel) currentLabel.textContent = getUserLanguageLabel(selectedUserLang);
+            const saveBtn = document.getElementById('userLangSaveBtn');
+            if (saveBtn) saveBtn.disabled = true;
+            const accordion = document.getElementById('languageAccordion');
+            if (accordion) accordion.open = false;
             applyStaticDomTranslations();
 
             loadDraftsFromStorage();
