@@ -8207,8 +8207,9 @@ function getLocalizedAlarmContent(alarm) {
     }
     let author = String(alarm.winnerName || '').trim();
     if (!author) {
-        const match = rawDesc.match(/'([^']+)'(?:님의 글이 채택되었습니다|’s entry was selected)/);
-        author = match ? match[1] : '—';
+        const match = rawDesc.match(/'([^']+)'(?:님의 글이 채택되었습니다|’s entry was selected)/)
+            || rawDesc.match(/(?:확정되었습니다|已确定|has been selected)\s*[:：]\s*([^。.!\n]+)/i);
+        author = match ? (match[2] || match[1] || '').trim() : '—';
     }
     const safeTitle = storyTitle || 'Deep Blue Sea';
 
@@ -8222,9 +8223,18 @@ function getLocalizedAlarmContent(alarm) {
     // Relay lifecycle notices are localized at display time, using the currently selected app language.
     const normalizedType = type.toLowerCase();
     const isRelayStarted = /relay.*(voting.*start|vote.*start|started)|(?:voting|vote).*started/.test(normalizedType)
-        || /투표가 시작|투표 시작/.test(`${rawTitle} ${rawDesc}`);
+        || /투표가 시작|투표 시작|投票开始|开始投票|votación iniciada|votação iniciada|voting dimulai|bắt đầu bình chọn/i.test(`${rawTitle} ${rawDesc}`);
+    const isRelayVoteEnded = normalizedType === 'relay_vote_end' || normalizedType === 'relay_result'
+        || /relay.*(voting.*end|vote.*end)|(?:voting|vote).*ended/.test(normalizedType)
+        || /투표 종료|투표가 종료|투표 마감|投票结束|votación finalizada|voting berakhir|kết thúc bình chọn/i.test(`${rawTitle} ${rawDesc}`);
     const isRelayCompleted = /relay.*(complete|completed|finished)|(?:relay|story).*finished/.test(normalizedType)
-        || /릴레이.*완결|릴레이.*완료/.test(`${rawTitle} ${rawDesc}`);
+        || /릴레이.*완결|릴레이.*완료|故事完结|rel(?:ay).*selesai|truyện.*hoàn thành/i.test(`${rawTitle} ${rawDesc}`);
+    if (isRelayVoteEnded) {
+        return {
+            title: t('alarm_relay_result_title', { title: safeTitle, chapter }),
+            desc: t('alarm_relay_result_desc', { chapter, author })
+        };
+    }
     if (isRelayStarted) {
         return {
             title: t('alarm_relay_started_title', { title: safeTitle }),
@@ -8235,12 +8245,6 @@ function getLocalizedAlarmContent(alarm) {
         return {
             title: t('alarm_relay_completed_title', { title: safeTitle }),
             desc: t('alarm_relay_completed_desc', { title: safeTitle })
-        };
-    }
-    if (type === 'relay_result') {
-        return {
-            title: t('alarm_relay_result_title', { title: safeTitle, chapter }),
-            desc: t('alarm_relay_result_desc', { chapter, author })
         };
     }
     if (type === 'content_blind') {
