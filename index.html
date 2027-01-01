@@ -3201,6 +3201,29 @@ body.landing-mode .landing-info-card b {
         </div>
     </div>
 
+    <style>
+        .writer-previous-story-toggle {
+            width: 100%; display: flex; align-items: center; justify-content: space-between;
+            gap: 12px; padding: 10px 2px; margin: 8px 0 2px; border: 0;
+            background: transparent; color: var(--text-main); font: inherit;
+            font-size: 0.9rem; font-weight: 700; text-align: left; cursor: pointer;
+        }
+        .writer-previous-story-chevron {
+            display: inline-block; flex: 0 0 auto; color: var(--accent-cyan, #38bdf8);
+            font-size: 1.35rem; line-height: 1; transition: transform 260ms ease;
+        }
+        .writer-previous-story-toggle[aria-expanded="false"] .writer-previous-story-chevron { transform: rotate(180deg); }
+        .writer-previous-story-panel {
+            max-height: 0; overflow: hidden; opacity: 0;
+            transition: max-height 320ms ease, opacity 220ms ease;
+        }
+        .writer-previous-story-panel.is-open { max-height: 390px; opacity: 1; }
+        .writer-previous-story-panel #writerBody { max-height: 350px; overflow-y: auto; margin: 0 0 12px; }
+        @media (prefers-reduced-motion: reduce) {
+            .writer-previous-story-panel, .writer-previous-story-chevron { transition: none; }
+        }
+    </style>
+
     <!-- 모달: 이어쓰기 작업실 -->
 <div class="modal-overlay" id="writerModal">
     <div class="modal-content">
@@ -3212,7 +3235,13 @@ body.landing-mode .landing-info-card b {
             <button class="close-btn" onclick="closeModal('writerModal')">×</button>
         </div>
         <input type="hidden" id="activeRelayId" value="">
-        <div class="reader-body theme-dark notranslate" id="writerBody"></div>
+        <button type="button" id="writerPreviousStoryToggle" class="writer-previous-story-toggle" aria-expanded="true" onclick="toggleWriterPreviousStory()">
+            <span id="writerPreviousStoryToggleLabel">이전까지 스토리</span>
+            <span class="writer-previous-story-chevron" id="writerPreviousStoryChevron" aria-hidden="true">⌃</span>
+        </button>
+        <div id="writerPreviousStoryPanel" class="writer-previous-story-panel is-open" aria-hidden="false">
+            <div class="reader-body theme-dark notranslate" id="writerBody"></div>
+        </div>
         <div class="form-group" style="margin-top: 12px;">
             <label class="form-label">Chapter Subtitle (이번 회차 소제목 · 최대 150자)</label>
             <input type="text" class="form-control" id="writerSubtitleInput" maxlength="150" oninput="updateCharCounterUI(this, 'writer-sub-count', 0, 150)" placeholder="회차 소제목을 입력하세요 (최대 150자)...">
@@ -13544,6 +13573,17 @@ function renderAdminContentList() {
             console.log("Checking draft for relay:", relayId);
             // 만약 임시저장 데이터 연동 로직이 필요하다면 이 안에서 처리하면 됩니다.
         }
+        // 이전까지 채택된 스토리 영역을 부드럽게 접고 펼칩니다.
+        function toggleWriterPreviousStory() {
+            const panel = document.getElementById('writerPreviousStoryPanel');
+            const button = document.getElementById('writerPreviousStoryToggle');
+            if (!panel || !button) return;
+            const willOpen = !panel.classList.contains('is-open');
+            panel.classList.toggle('is-open', willOpen);
+            panel.setAttribute('aria-hidden', String(!willOpen));
+            button.setAttribute('aria-expanded', String(willOpen));
+        }
+
         // 2. 작업실 모달 오픈 함수 (작성할 챕터 번호 일치화)
         function openWriterModal(relayId) {
     closeModal('integratedRelayModal');
@@ -13585,6 +13625,14 @@ function renderAdminContentList() {
     document.getElementById('activeRelayId').value = targetRelay.id;
     document.getElementById('writerFlag').innerText = normalizeNationCode(targetRelay.nation);
     document.getElementById('writerTitle').innerText = t('js_writer_modal_fmt', { title: targetRelay.title, ch: targetWritingCh });
+
+    const previousPanel = document.getElementById('writerPreviousStoryPanel');
+    const previousToggle = document.getElementById('writerPreviousStoryToggle');
+    if (previousPanel) {
+        previousPanel.classList.add('is-open');
+        previousPanel.setAttribute('aria-hidden', 'false');
+    }
+    if (previousToggle) previousToggle.setAttribute('aria-expanded', 'true');
 
     const bodyEl = document.getElementById('writerBody');
     if (bodyEl) {
