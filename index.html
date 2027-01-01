@@ -1997,8 +1997,8 @@ body.landing-mode .landing-info-card b {
         #piAuthLoadingOverlay.is-visible { display: flex; opacity: 1; }
         #piAuthLoadingOverlay.is-hiding { display: flex; opacity: 0; }
         #piAuthLoadingOverlay .auth-logo {
-            width: 76px;
-            height: 76px;
+            width: 152px;
+            height: 152px;
             object-fit: contain;
             border-radius: 50%;
             animation: authLogoFloat 2.8s ease-in-out infinite;
@@ -2358,7 +2358,7 @@ body.landing-mode .landing-info-card b {
 </head>
 
 <body class="landing-mode">
-    <div id="piAuthLoadingOverlay" aria-live="polite" aria-label="Connecting to Pi Network" class="">
+    <div id="piAuthLoadingOverlay" aria-live="polite" aria-label="Connecting to Pi Network" class="is-visible">
         <img class="auth-logo" src="logo.png" alt="Deep Blue Sea">
         <div class="auth-spinner" aria-hidden="true"></div>
         <div class="auth-title">DEEP BLUE SEA</div>
@@ -3129,7 +3129,7 @@ body.landing-mode .landing-info-card b {
                 <label class="form-label">Length (분량 구분)</label>
                 <select class="form-control" id="selectLength" onchange="updateLengthGuideText()">
                     <option value="단편 (5-10 Chs)">단편 (5~10 Chapters)</option>
-                    <option value="장편 (10+ Chs)">장편 (10+ Chapters)</option>
+                    <option value="장편 (11+ Chs)">장편 (11+ Chapters)</option>
                 </select>
                 <div id="createLengthGuideNotice" style="font-size: 0.76rem; color: var(--primary-cyan); background: rgba(56, 189, 248, 0.08); border: 1px solid rgba(56, 189, 248, 0.25); border-radius: 8px; padding: 7px 10px; margin-top: 6px; line-height: 1.45;">ⓘ 단편글은 6~10화 사이에 완결시켜야 합니다. (10화 도달 시 자동 종결)</div>
             </div>
@@ -3185,7 +3185,7 @@ body.landing-mode .landing-info-card b {
                 <label class="form-label">Length (연재 목표 분량)</label>
                 <select class="form-control" id="selectCreatorLength" onchange="updateCreatorLengthGuideText()">
                     <option value="단편 (5-10 Chs)">단편 (5~10 Chapters)</option>
-                    <option value="장편 (10+ Chs)" selected="">장편 (10+ Chapters)</option>
+                    <option value="장편 (11+ Chs)" selected="">장편 (11+ Chapters)</option>
                 </select>
                 <div id="creatorCreateLengthGuideNotice" style="font-size: 0.76rem; color: var(--primary-cyan); background: rgba(56, 189, 248, 0.08); border: 1px solid rgba(56, 189, 248, 0.25); border-radius: 8px; padding: 7px 10px; margin-top: 6px; line-height: 1.45;">ⓘ 장편글은 11화부터 완결 가능하며, 완결 상한 회차는 없습니다.</div>
             </div>
@@ -3269,7 +3269,7 @@ body.landing-mode .landing-info-card b {
             <div id="integratedCandidatePreviewContainer" style="margin-bottom: 14px;"></div>
             
             <!-- 릴레이 전체 알림 설정: 참여/투표 여부와 무관하게 상세 화면에서 관리 -->
-            <div id="relayDetailNotificationControl" style="display:none; margin:10px 0 12px; padding:11px 12px; border:1px solid rgba(56,189,248,0.28); border-radius:12px; background:rgba(56,189,248,0.07);">
+            <div id="relayDetailNotificationControl" style="display:none !important; margin:10px 0 12px; padding:11px 12px; border:1px solid rgba(56,189,248,0.28); border-radius:12px; background:rgba(56,189,248,0.07);">
                 <label style="display:flex; align-items:center; gap:9px; cursor:pointer; font-size:0.84rem; color:var(--text-main);">
                     <input type="checkbox" id="relayDetailNotifyCheck" style="width:18px;height:18px; accent-color:var(--primary-cyan);" onchange="toggleRelayNotificationFromDetail(this)">
                     <span id="relayDetailNotifyText">🔔 릴레이 진행 알림 받기</span>
@@ -3758,7 +3758,7 @@ body.landing-mode .landing-info-card b {
                 min_chars_label: '최소 {min}자',
                 range_chars_label: '{min}~{max}자',
                 len_short_opt: '단편 (5~10 Chapters)',
-                len_long_opt: '장편 (10+ Chapters)',
+                len_long_opt: '장편 (11+ Chapters)',
                 btn_close: '닫기',
                 btn_save_draft: '임시저장',
                 btn_save_draft_icon: '💾 임시저장',
@@ -4332,7 +4332,7 @@ body.landing-mode .landing-info-card b {
                 min_chars_label: 'Min {min} chars',
                 range_chars_label: '{min}–{max} chars',
                 len_short_opt: 'Short (5~10 Chapters)',
-                len_long_opt: 'Long (10+ Chapters)',
+                len_long_opt: 'Long (11+ Chapters)',
                 btn_close: 'Close',
                 btn_save_draft: 'Save Draft',
                 btn_save_draft_icon: '💾 Save Draft',
@@ -4906,7 +4906,7 @@ body.landing-mode .landing-info-card b {
                 min_chars_label: '最少 {min} 字',
                 range_chars_label: '{min}~{max}字',
                 len_short_opt: '短篇 (5~10章)',
-                len_long_opt: '长篇 (10+章)',
+                len_long_opt: '长篇 (11+章)',
                 btn_close: '关闭',
                 btn_save_draft: '保存草稿',
                 btn_save_draft_icon: '💾 保存草稿',
@@ -5480,7 +5480,7 @@ body.landing-mode .landing-info-card b {
                 min_chars_label: 'Min {min} karakter',
                 range_chars_label: '{min}–{max} karakter',
                 len_short_opt: 'Pendek (5~10 Bab)',
-                len_long_opt: 'Panjang (10+ Bab)',
+                len_long_opt: 'Panjang (11+ Bab)',
                 btn_close: 'Tutup',
                 btn_save_draft: 'Simpan Draf',
                 btn_save_draft_icon: '💾 Simpan Draf',
@@ -6054,7 +6054,7 @@ body.landing-mode .landing-info-card b {
                 min_chars_label: 'Mín. {min} caracteres',
                 range_chars_label: '{min}–{max} caracteres',
                 len_short_opt: 'Corto (5~10 Capítulos)',
-                len_long_opt: 'Largo (10+ Capítulos)',
+                len_long_opt: 'Largo (11+ Capítulos)',
                 btn_close: 'Cerrar',
                 btn_save_draft: 'Guardar borrador',
                 btn_save_draft_icon: '💾 Guardar borrador',
@@ -6628,7 +6628,7 @@ body.landing-mode .landing-info-card b {
                 min_chars_label: 'Tối thiểu {min} ký tự',
                 range_chars_label: '{min}~{max} ký tự',
                 len_short_opt: 'Ngắn (5~10 Chương)',
-                len_long_opt: 'Dài (10+ Chương)',
+                len_long_opt: 'Dài (11+ Chương)',
                 btn_close: 'Đóng',
                 btn_save_draft: 'Lưu nháp',
                 btn_save_draft_icon: '💾 Lưu nháp',
@@ -7668,7 +7668,7 @@ body.landing-mode .landing-info-card b {
                 const sel = document.getElementById(id);
                 if (sel) Array.from(sel.options).forEach(o => { if (genreMap[o.value]) o.text = t(genreMap[o.value]); });
             });
-            const lenMap = { '단편 (5-10 Chs)': 'len_short_opt', '장편 (10+ Chs)': 'len_long_opt' };
+            const lenMap = { '단편 (5-10 Chs)': 'len_short_opt', '장편 (10+ Chs)': 'len_long_opt', '장편 (11+ Chs)': 'len_long_opt' };
             ['selectLength', 'selectCreatorLength'].forEach(id => {
                 const sel = document.getElementById(id);
                 if (sel) Array.from(sel.options).forEach(o => { if (lenMap[o.value]) o.text = t(lenMap[o.value]); });
@@ -8074,7 +8074,7 @@ function getNationCode(selectElementId) {
     const guideBox = document.getElementById('createLengthGuideNotice');
     if (!lengthSelect || !guideBox) return;
 
-    const isLong = lengthSelect.value.includes('장편') || lengthSelect.value.includes('10+');
+    const isLong = lengthSelect.value.includes('장편') || lengthSelect.value.includes('10+') || lengthSelect.value.includes('11+');
     guideBox.innerText = isLong
         ? t('guide_long_rule')
         : t('guide_short_rule_auto');
@@ -8361,7 +8361,7 @@ function processRelayLifecycle(item, now = Date.now()) {
                 winner.isWinner = true;
 
                 const formatStr = `${item.format || ''} ${item.length || ''}`;
-                const isLongFormat = formatStr.includes('장편') || formatStr.includes('10+');
+                const isLongFormat = formatStr.includes('장편') || formatStr.includes('10+') || formatStr.includes('11+');
                 const isFinalProposed = Boolean(winner.isFinalProposal);
                 const isShortLimitReached = (!isLongFormat && currentTargetCh >= 10);
 
@@ -8726,7 +8726,7 @@ async function fetchCreatorList() {
                     subtitle: item.subtitle || '제 1화',
                     format: item.format || '소설',
                     genre: item.genre || '판타지',
-                    length: item.length || '장편 (10+ Chs)',
+                    length: item.length || '장편 (11+ Chs)',
                     nation: normalizeNationCode(item.nation),
                     currentCh: Number(item.currentCh) || 1,
                     author: item.author || 'wnalsdud88',
@@ -8797,7 +8797,7 @@ async function fetchCreatorList() {
 
     const format = formatSelect ? formatSelect.value : '소설';
     const genre = genreSelect ? genreSelect.value : '판타지';
-    const lengthType = lengthSelect ? lengthSelect.value : '장편 (10+ Chs)';
+    const lengthType = lengthSelect ? lengthSelect.value : '장편 (11+ Chs)';
     const nationCode = getNationCode('userLangSelect');
     if (!currentUserId) {
         alert(t("alert_login_required"));
@@ -9124,7 +9124,7 @@ async function fetchArchiveListFromServer() {
                     type: b.type || 'relay',
                     format: b.format || '소설',
                     genre: b.genre || '공상 과학',
-                    length: b.length || (chLen >= 11 ? '장편 (10+ Chs)' : '단편 (5-10 Chs)'),
+                    length: b.length || (chLen >= 11 ? '장편 (11+ Chs)' : '단편 (5-10 Chs)'),
                     flag: b.flag || (b.nation === 'US' ? '🇺🇸' : '🇰🇷'),
                     nation: normalizeNationCode(b.nation),
                     totalCh: chLen,
@@ -9182,7 +9182,7 @@ function parseArchiveMeta(item) {
     if (!formatLabel) formatLabel = '소설';
 
     let lengthLabel = '단편';
-    if (combined.includes('장편') || combined.includes('10+') || Boolean(item.isLong) || totalCh >= 11) {
+    if (combined.includes('장편') || combined.includes('10+') || combined.includes('11+') || Boolean(item.isLong) || totalCh >= 11) {
         lengthLabel = '장편';
     } else if (combined.includes('단편')) {
         lengthLabel = '단편';
@@ -10892,7 +10892,7 @@ async function forceSettleRelayNow(relayId) {
                 winner.isWinner = true;
 
                 const formatStr = `${item.format || ''} ${item.length || ''}`;
-                const isLongFormat = formatStr.includes('장편') || formatStr.includes('10+');
+                const isLongFormat = formatStr.includes('장편') || formatStr.includes('10+') || formatStr.includes('11+');
                 const isFinalProposed = Boolean(winner.isFinalProposal);
                 const isShortLimitReached = (!isLongFormat && targetCh >= 10);
 
@@ -11109,7 +11109,7 @@ function parseCreatorMeta(item) {
     let lengthLabel = '장편';
     if (combined.includes('단편')) {
         lengthLabel = '단편';
-    } else if (combined.includes('장편') || combined.includes('10+')) {
+    } else if (combined.includes('장편') || combined.includes('10+') || combined.includes('11+')) {
         lengthLabel = '장편';
     }
 
@@ -11141,7 +11141,7 @@ function renderCreatorListViewContent() {
                         type: 'creator',
                         format: formatLabel,
                         genre: genreLabel,
-                        length: item.length || (totalChCount >= 11 ? '장편 (10+ Chs)' : '단편 (5-10 Chs)'),
+                        length: item.length || (totalChCount >= 11 ? '장편 (11+ Chs)' : '단편 (5-10 Chs)'),
                         flag: item.nation || '🇰🇷',
                         nation: normalizeNationCode(item.nation),
                         totalCh: totalChCount,
@@ -13639,7 +13639,7 @@ function renderAdminContentList() {
 
     // 3. 단편/장편 회차별 완결 제안/종결 및 안내 문구 세팅
     const formatStr = `${targetRelay.format || ''} ${targetRelay.length || ''}`;
-    const isLongFormat = formatStr.includes('장편') || formatStr.includes('10+');
+    const isLongFormat = formatStr.includes('장편') || formatStr.includes('10+') || formatStr.includes('11+');
     const wrapper = document.getElementById('writerFinalCheckboxWrapper');
     const checkRow = document.getElementById('writerFinalCheckboxRow');
     const mandatoryRow = document.getElementById('writerFinalMandatoryRow');
@@ -13784,7 +13784,7 @@ function renderAdminContentList() {
     const guideBox = document.getElementById('creatorCreateLengthGuideNotice');
     if (!lengthSelect || !guideBox) return;
 
-    const isLong = lengthSelect.value.includes('장편') || lengthSelect.value.includes('10+');
+    const isLong = lengthSelect.value.includes('장편') || lengthSelect.value.includes('10+') || lengthSelect.value.includes('11+');
     guideBox.innerText = isLong
         ? t('guide_long_rule')
         : t('guide_short_rule_auto');
@@ -13792,7 +13792,7 @@ function renderAdminContentList() {
 
 function setupCreatorContinueFinalRules(seriesItem, nextCh) {
     const formatStr = `${seriesItem?.format || ''} ${seriesItem?.length || ''}`;
-    const isLongFormat = formatStr.includes('장편') || formatStr.includes('10+');
+    const isLongFormat = formatStr.includes('장편') || formatStr.includes('10+') || formatStr.includes('11+');
 
     const wrapper = document.getElementById('creatorFinalCheckboxWrapper');
     const checkRow = document.getElementById('creatorFinalCheckboxRow');
@@ -14002,7 +14002,7 @@ async function executeActualWriterSubmission(relayId, subtitle, content) {
     }
 
     const formatStr = `${targetRelay.format || ''} ${targetRelay.length || ''}`;
-    const isLongFormat = formatStr.includes('장편') || formatStr.includes('10+');
+    const isLongFormat = formatStr.includes('장편') || formatStr.includes('10+') || formatStr.includes('11+');
     const finalFlag = (!isLongFormat && targetWritingCh === 10) ? true : Boolean(isFinal);
 
     let savedToServer = false;
