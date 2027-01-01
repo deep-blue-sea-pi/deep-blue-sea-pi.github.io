@@ -3203,14 +3203,38 @@ body.landing-mode .landing-info-card b {
 
     <style>
         .writer-previous-story-toggle {
-            width: 100%; display: flex; align-items: center; justify-content: space-between;
-            gap: 12px; padding: 10px 2px; margin: 8px 0 2px; border: 0;
-            background: transparent; color: var(--text-main); font: inherit;
-            font-size: 0.9rem; font-weight: 700; text-align: left; cursor: pointer;
+            width: 100% !important;
+            min-height: 44px !important;
+            display: flex !important;
+            visibility: visible !important;
+            opacity: 1 !important;
+            align-items: center !important;
+            justify-content: space-between !important;
+            gap: 12px !important;
+            padding: 10px 14px !important;
+            margin: 8px 0 8px !important;
+            border: 1px solid rgba(56, 189, 248, 0.42) !important;
+            border-radius: 10px !important;
+            background: rgba(56, 189, 248, 0.09) !important;
+            color: #a5f3fc !important;
+            font-family: inherit !important;
+            font-size: 0.9rem !important;
+            font-weight: 700 !important;
+            line-height: 1.35 !important;
+            text-align: left !important;
+            cursor: pointer !important;
+            position: relative !important;
+            z-index: 10551 !important;
         }
         .writer-previous-story-chevron {
-            display: inline-block; flex: 0 0 auto; color: var(--accent-cyan, #38bdf8);
-            font-size: 1.35rem; line-height: 1; transition: transform 260ms ease;
+            display: inline-block !important;
+            visibility: visible !important;
+            opacity: 1 !important;
+            flex: 0 0 auto !important;
+            color: #38bdf8 !important;
+            font-size: 1.35rem !important;
+            line-height: 1 !important;
+            transition: transform 260ms ease;
         }
         .writer-previous-story-toggle[aria-expanded="false"] .writer-previous-story-chevron { transform: rotate(180deg); }
         .writer-previous-story-panel {
@@ -3236,7 +3260,7 @@ body.landing-mode .landing-info-card b {
         </div>
         <input type="hidden" id="activeRelayId" value="">
         <button type="button" id="writerPreviousStoryToggle" class="writer-previous-story-toggle" aria-expanded="true" onclick="toggleWriterPreviousStory()">
-            <span id="writerPreviousStoryToggleLabel">이전까지 스토리</span>
+            <span id="writerPreviousStoryToggleLabel" style="display:inline-block !important; visibility:visible !important; color:#a5f3fc !important;">이전까지 스토리</span>
             <span class="writer-previous-story-chevron" id="writerPreviousStoryChevron" aria-hidden="true">⌃</span>
         </button>
         <div id="writerPreviousStoryPanel" class="writer-previous-story-panel is-open" aria-hidden="false">
