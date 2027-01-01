@@ -2358,7 +2358,7 @@ body.landing-mode .landing-info-card b {
 </head>
 
 <body class="landing-mode">
-    <div id="piAuthLoadingOverlay" aria-live="polite" aria-label="Connecting to Pi Network" class="is-visible">
+    <div id="piAuthLoadingOverlay" aria-live="polite" aria-label="Connecting to Pi Network" class="">
         <img class="auth-logo" src="logo.png" alt="Deep Blue Sea">
         <div class="auth-spinner" aria-hidden="true"></div>
         <div class="auth-title">DEEP BLUE SEA</div>
@@ -3268,14 +3268,6 @@ body.landing-mode .landing-info-card b {
             <!-- 2. 현재 경쟁 중인 참여자 글 목록 (소제목 + 작가명) 출력 영역 -->
             <div id="integratedCandidatePreviewContainer" style="margin-bottom: 14px;"></div>
             
-            <!-- 릴레이 전체 알림 설정: 참여/투표 여부와 무관하게 상세 화면에서 관리 -->
-            <div id="relayDetailNotificationControl" style="display:none !important; margin:10px 0 12px; padding:11px 12px; border:1px solid rgba(56,189,248,0.28); border-radius:12px; background:rgba(56,189,248,0.07);">
-                <label style="display:flex; align-items:center; gap:9px; cursor:pointer; font-size:0.84rem; color:var(--text-main);">
-                    <input type="checkbox" id="relayDetailNotifyCheck" style="width:18px;height:18px; accent-color:var(--primary-cyan);" onchange="toggleRelayNotificationFromDetail(this)">
-                    <span id="relayDetailNotifyText">🔔 릴레이 진행 알림 받기</span>
-                </label>
-                <div id="relayDetailNotifyHint" style="margin:5px 0 0 27px; font-size:0.72rem; color:var(--text-sub);">투표 시작, 공식 채택작 확정, 릴레이 완결 알림을 받습니다.</div>
-            </div>
             <!-- 3. 하단 액션 버튼 영역 (무료 이어쓰기 참가 / 투표 버튼 동적 생성) -->
             <div class="button-group" style="flex-direction: column;" id="integratedButtonContainer"></div>
             <label id="relayWriterNotifyOptin" style="display:none; align-items:center; gap:8px; margin:8px 2px 4px; font-size:0.82rem; color:var(--text-sub);">
@@ -12834,7 +12826,6 @@ function renderAdminContentList() {
 
         function setRelayNotificationCheckboxes(relayId, active, busy = false) {
             const controls = [
-                document.getElementById('relayDetailNotifyCheck'),
                 document.getElementById('relayWriterNotifyCheck'),
                 document.getElementById('relayVoterNotifyCheck')
             ];
@@ -12845,13 +12836,6 @@ function renderAdminContentList() {
                 check.dataset.relayId = relayId;
             });
 
-            const text = document.getElementById('relayDetailNotifyText');
-            const hint = document.getElementById('relayDetailNotifyHint');
-            const detailCheck = document.getElementById('relayDetailNotifyCheck');
-            if (text && detailCheck) text.textContent = detailCheck.checked ? t('relay_detail_notify_on') : t('relay_detail_notify_off');
-            if (hint && detailCheck) hint.textContent = detailCheck.checked
-                ? t('relay_detail_notify_hint_on')
-                : t('relay_detail_notify_hint_off');
         }
 
         async function loadUserLanguagePreference() {
@@ -12896,17 +12880,8 @@ function renderAdminContentList() {
         }
 
         async function refreshRelayDetailNotificationControl(relayId) {
-            const box = document.getElementById('relayDetailNotificationControl');
-            if (box) {
-                box.dataset.relayId = relayId;
-                box.style.display = 'block';
-            }
             if (!piAccessToken) {
                 setRelayNotificationCheckboxes(relayId, false, true);
-                const text = document.getElementById('relayDetailNotifyText');
-                const hint = document.getElementById('relayDetailNotifyHint');
-                if (text) text.textContent = t('relay_detail_notify_login');
-                if (hint) hint.textContent = t('relay_detail_notify_login_hint');
                 return;
             }
             setRelayNotificationCheckboxes(relayId, false, true);
@@ -12915,23 +12890,13 @@ function renderAdminContentList() {
                 setRelayNotificationCheckboxes(relayId, active, false);
             } catch (error) {
                 setRelayNotificationCheckboxes(relayId, false, true);
-                const text = document.getElementById('relayDetailNotifyText');
-                const hint = document.getElementById('relayDetailNotifyHint');
-                if (text) text.textContent = t('relay_detail_notify_error');
-                if (hint) hint.textContent = error.message || 'Pi 로그인 후 다시 시도해주세요.';
             }
         }
 
         async function toggleRelayNotificationFromStage(check, role) {
-            const relayId = String(check?.dataset?.relayId || document.getElementById('relayDetailNotificationControl')?.dataset.relayId || '').trim();
+            const relayId = String(check?.dataset?.relayId || '').trim();
             if (!relayId || !check) return;
             await updateRelayNotificationSubscription(check, relayId, role);
-        }
-
-        async function toggleRelayNotificationFromDetail(check) {
-            const relayId = String(document.getElementById('relayDetailNotificationControl')?.dataset.relayId || '').trim();
-            if (!relayId || !check) return;
-            await updateRelayNotificationSubscription(check, relayId, 'both');
         }
 
         async function updateRelayNotificationSubscription(check, relayId, role) {
