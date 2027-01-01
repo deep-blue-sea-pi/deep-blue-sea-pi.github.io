@@ -2360,7 +2360,7 @@ body.landing-mode .landing-info-card b {
                             <option value="es">🇪🇸 Español</option>
                             <option value="vi">🇻🇳 Tiếng Việt</option>
                         </select>
-                        <div class="language-accordion-hint" id="languageSelectHint" data-i18n="language_select_hint">언어를 선택하면 앱에 바로 적용됩니다. SAVE를 눌러 설정을 저장하세요.</div>
+                        <div class="language-accordion-hint" id="languageSelectHint" data-i18n="language_select_hint">언어를 선택한 다음 SAVE를 눌러 앱과 알림에 적용하세요.</div>
                         <button type="button" class="lang-save-btn" id="userLangSaveBtn" onclick="saveUserLanguage()" disabled="">SAVE</button>
                     </div>
                 </details>
@@ -2445,14 +2445,14 @@ body.landing-mode .landing-info-card b {
                 </div>
                 <div class="hub-action-btn-card" onclick="showRelayListView('write')">
                     <div>
-                        <div style="font-size: 0.98rem; font-weight: 800; color: var(--success-green); margin-bottom: 2px;">📖릴레이 참여 가능한 글목록 보기 <br>(<span id="relayWriteCountBadge">불러오는 중...</span>)</div>
+                        <div style="font-size: 0.98rem; font-weight: 800; color: var(--success-green); margin-bottom: 2px;">📖릴레이 참여 가능한 글목록 보기 <br>(<span id="relayWriteCountBadge">불러오기 실패</span>)</div>
                         <div style="font-size: 0.78rem; color: var(--text-sub);">집필 경쟁이 진행 중인 릴레이에 도전하세요.</div>
                     </div>
                     <div style="font-weight: 700; color: var(--success-green);">목록보기 ➔</div>
                 </div>
                 <div class="hub-action-btn-card" onclick="showRelayListView('vote')">
                     <div>
-                        <div style="font-size: 0.98rem; font-weight: 800; color: var(--warning-orange); margin-bottom: 2px;">🗳️릴레이 후보에 투표하기 <br>(<span id="relayVoteCountBadge">불러오는 중...</span>)</div>
+                        <div style="font-size: 0.98rem; font-weight: 800; color: var(--warning-orange); margin-bottom: 2px;">🗳️릴레이 후보에 투표하기 <br>(<span id="relayVoteCountBadge">불러오기 실패</span>)</div>
                         <div style="font-size: 0.78rem; color: var(--text-sub);">독자로 참여하여 마음에 드는 후보작에 투표하세요.</div>
                     </div>
                     <div style="font-weight: 700; color: var(--warning-orange);">투표소 ➔</div>
@@ -2482,27 +2482,7 @@ body.landing-mode .landing-info-card b {
                     </select>
                 </div>
 
-                <div id="relay-card-container" class="board-list-container">
-                <div class="relay-list-row-v2" onclick="handleListCardClick('card_1796748854216')">
-                    <div class="relay-list-left">
-                        <div class="relay-list-line1">
-                            <span class="list-item-num-top">#1</span>
-                            <span class="relay-list-nation">KR</span>
-                            <span class="relay-list-title">무제 테스트</span>
-                        </div>
-                        <div class="relay-list-line2">
-                            <span style="color: var(--primary-cyan); font-weight: 700;">3화</span>
-                            <span>·</span>
-                            <span style="color: var(--success-green); font-weight: 700;">0/10 참여중</span>
-                            <span>·</span>
-                            <span style="color: var(--warning-orange);">⏳ 00일 00:00:00</span>
-                        </div>
-                    </div>
-                    <button type="button" class="relay-list-action-box " onclick="event.stopPropagation(); handleListCardClick('card_1796748854216')">
-                        <span class="relay-list-action-main">이어쓰기</span>
-                    </button>
-                </div>
-            </div>
+                <div id="relay-card-container" class="board-list-container"><p style="text-align:center; color:var(--text-sub); padding:30px;">진행 중인 스토리 릴레이가 없습니다.</p></div>
             </div>
         </div>
 
@@ -2532,7 +2512,7 @@ body.landing-mode .landing-info-card b {
                 </div>
                 <div class="hub-action-btn-card" onclick="showCreatorListView()">
                     <div>
-                        <div style="font-size: 0.98rem; font-weight: 800; color: var(--primary-cyan); margin-bottom: 2px;">📚오리지널 작품 연재중 목록보기<br>(<span id="creatorListCountBadge">연재 목록을 불러오는 중...</span>)</div>
+                        <div style="font-size: 0.98rem; font-weight: 800; color: var(--primary-cyan); margin-bottom: 2px;">📚오리지널 작품 연재중 목록보기<br>(<span id="creatorListCountBadge">연재 목록을 불러오지 못했습니다.</span>)</div>
                         <div style="font-size: 0.78rem; color: var(--text-sub);">크리에이터들이 연재 중인 명작들을 탐색하세요.</div>
                     </div>
                     <div style="font-weight: 700; color: var(--primary-cyan);">목록보기 ➔</div>
@@ -2562,63 +2542,7 @@ body.landing-mode .landing-info-card b {
                     </select>
                 </div>
 
-                <div id="creator-card-container" class="board-list-container">
-                <div class="creator-list-row-v2" onclick="openCreatorReadModal('테스트 오리지널 (결제검증용)', 3, 'test_creator')">
-                    <div class="creator-list-left">
-                        <div class="creator-list-line1">
-                            <span class="list-item-num-top">#2</span>
-                            <span class="relay-list-nation">KR</span>
-                            <span class="relay-list-title">테스트 오리지널 (결제검증용)</span>
-                        </div>
-                        <div class="creator-list-line2">
-                            <span style="color: var(--primary-cyan); font-weight: 700;">단편</span>
-                            <span>·</span>
-                            <span>소설</span>
-                            <span>·</span>
-                            <span style="color: var(--warning-orange); font-weight: 700;">판타지</span>
-                            <span>·</span>
-                            <span style="color: var(--success-green); font-weight: 700;">3화 연재중</span>
-                            <span>·</span>
-                            <span>작가: test_creator</span>
-                        </div>
-                        
-                    </div>
-                    <span class="board-col-action" style="display: flex; flex-direction: column; gap: 4px; align-items: stretch; flex-shrink: 0;">
-                        <button type="button" class="board-mini-btn" onclick="event.stopPropagation(); openCreatorReadModal('테스트 오리지널 (결제검증용)', 3, 'test_creator')">작품 보기</button>
-                        <button type="button" class="creator-work-follow" title="구독" onclick="event.stopPropagation(); toggleCreatorWorkFollow('테스트 오리지널 (결제검증용)', '')">구독+</button>
-                        <button type="button" class="board-mini-btn" style="margin-top: 8px; border-color: var(--success-green); color: var(--success-green); background: rgba(74,222,128,0.12);" onclick="event.stopPropagation(); toggleFollow('test_creator')">+ 작가 팔로우</button>
-            
-                    </span>
-                </div>
-            
-                <div class="creator-list-row-v2" onclick="openCreatorReadModal('애국가', 2, 'wnalsdud88')">
-                    <div class="creator-list-left">
-                        <div class="creator-list-line1">
-                            <span class="list-item-num-top">#1</span>
-                            <span class="relay-list-nation">KR</span>
-                            <span class="relay-list-title">애국가</span>
-                        </div>
-                        <div class="creator-list-line2">
-                            <span style="color: var(--primary-cyan); font-weight: 700;">단편</span>
-                            <span>·</span>
-                            <span>시나리오</span>
-                            <span>·</span>
-                            <span style="color: var(--warning-orange); font-weight: 700;">역사</span>
-                            <span>·</span>
-                            <span style="color: var(--success-green); font-weight: 700;">2화 연재중</span>
-                            <span>·</span>
-                            <span>작가: wnalsdud88</span>
-                        </div>
-                        
-                    </div>
-                    <span class="board-col-action" style="display: flex; flex-direction: column; gap: 4px; align-items: stretch; flex-shrink: 0;">
-                        <button type="button" class="board-mini-btn" onclick="event.stopPropagation(); openCreatorReadModal('애국가', 2, 'wnalsdud88')">작품 보기</button>
-                        <button type="button" class="creator-work-follow" title="구독" onclick="event.stopPropagation(); toggleCreatorWorkFollow('애국가', '')">구독+</button>
-                        <button type="button" class="board-mini-btn" style="margin-top: 8px; border-color: var(--success-green); color: var(--success-green); background: rgba(74,222,128,0.12);" onclick="event.stopPropagation(); toggleFollow('wnalsdud88')">+ 작가 팔로우</button>
-            
-                    </span>
-                </div>
-            </div>
+                <div id="creator-card-container" class="board-list-container"><p style="text-align:center; color:var(--text-sub); padding:30px;">해당하는 오리지널 시리즈가 없습니다.</p></div>
             </div>
         </div>
 
@@ -2732,7 +2656,7 @@ body.landing-mode .landing-info-card b {
             </div>
             <div style="font-size: 0.88rem; color: var(--text-bright); line-height: 1.7; margin-bottom: 16px;">
                 <div style="background: rgba(56,189,248,0.1); border:1px dashed var(--primary-cyan); padding: 14px; border-radius: 12px; margin-bottom: 14px;">
-                    <div><span id="studioClaimableLabel">출금 가능 정산액 (Claimable):</span> <span style="color:var(--success-green); font-weight:800;" id="studioClaimableBalance">0.0 PI</span></div>
+                    <div><span id="studioClaimableLabel">출금 가능 정산액 (Claimable):</span> <span style="color:var(--success-green); font-weight:800;" id="studioClaimableBalance">0.0000 PI</span></div>
                     <div id="studioFeeNotice" style="font-size: 0.78rem; color: var(--text-sub); margin-top: 4px;">💡 출금 시 파이 전송 수수료 0.01 PI가 차감됩니다. (표시 금액은 총 수익금 기준)</div>
                     <button class="btn btn-primary" style="margin-top: 10px; padding: 8px;" onclick="claimCreatorEarnings()">지갑으로 수익 출금하기 (Claim)</button>
                 </div>
@@ -3834,7 +3758,7 @@ body.landing-mode .landing-info-card b {
                 alarm_relay_result_desc: "{chapter}화 투표가 종료되어 '{author}'님의 글이 공식 스토리로 선정되었습니다.",
                 alarm_relay_result_title_no_chapter: "✨ 투표 마감 · {title}",
                 alarm_relay_result_desc_no_chapter: "투표가 종료되어 '{author}'님의 글이 공식 스토리로 선정되었습니다.",
-                language_select_hint: '언어를 선택하면 앱에 바로 적용됩니다. SAVE를 눌러 설정을 저장하세요.',
+                language_select_hint: '언어를 선택한 다음 SAVE를 눌러 앱과 알림에 적용하세요.',
                 language_saved: '언어 설정이 저장되었습니다.',
                 language_save_failed: '언어 설정 저장에 실패했습니다. 이전 설정을 유지합니다.',
                 language_login_required: '언어 설정을 저장하려면 Pi 로그인이 필요합니다.',
@@ -4408,7 +4332,7 @@ body.landing-mode .landing-info-card b {
                 alarm_relay_result_desc: "Voting for Chapter {chapter} has ended. '{author}'’s entry was selected as the official story.",
                 alarm_relay_result_title_no_chapter: "✨ Voting Closed · {title}",
                 alarm_relay_result_desc_no_chapter: "Voting has ended. '{author}'’s entry was selected as the official story.",
-                language_select_hint: 'Your selected language is applied immediately. Press SAVE to store your preference.',
+                language_select_hint: 'Choose your language, then save to apply it to the app and notifications.',
                 language_saved: 'Language settings saved.',
                 language_save_failed: 'Could not save language settings. Your previous setting is unchanged.',
                 language_login_required: 'Please sign in with Pi to save your language setting.',
@@ -4982,7 +4906,7 @@ body.landing-mode .landing-info-card b {
                 alarm_relay_result_desc: "第{chapter}章投票已结束，'{author}'的作品已被选为正式故事。",
                 alarm_relay_result_title_no_chapter: "✨ 投票结束 · {title}",
                 alarm_relay_result_desc_no_chapter: "投票已结束，'{author}'的作品已被选为正式故事。",
-                language_select_hint: '选择语言后会立即应用到应用中。点击 SAVE 保存您的设置。',
+                language_select_hint: '选择语言，然后点击 SAVE，将其应用于应用程序和通知。',
                 language_saved: '语言设置已保存。',
                 language_save_failed: '语言设置保存失败，已保留之前的设置。',
                 language_login_required: '请先登录 Pi 以保存语言设置。',
@@ -5556,7 +5480,7 @@ body.landing-mode .landing-info-card b {
                 alarm_relay_result_desc: "Voting Bab {chapter} telah berakhir. Karya '{author}' terpilih sebagai cerita resmi.",
                 alarm_relay_result_title_no_chapter: "✨ Voting Berakhir · {title}",
                 alarm_relay_result_desc_no_chapter: "Voting telah berakhir. Karya '{author}' terpilih sebagai cerita resmi.",
-                language_select_hint: 'Bahasa yang dipilih langsung diterapkan. Tekan SAVE untuk menyimpan pengaturan.',
+                language_select_hint: 'Pilih bahasa Anda, lalu tekan SAVE untuk menerapkannya ke aplikasi dan notifikasi.',
                 language_saved: 'Pengaturan bahasa berhasil disimpan.',
                 language_save_failed: 'Gagal menyimpan bahasa. Pengaturan sebelumnya tetap digunakan.',
                 language_login_required: 'Silakan masuk dengan Pi untuk menyimpan bahasa.',
@@ -6130,7 +6054,7 @@ body.landing-mode .landing-info-card b {
                 alarm_relay_result_desc: "La votación del capítulo {chapter} terminó. La propuesta de '{author}' fue seleccionada como historia oficial.",
                 alarm_relay_result_title_no_chapter: "✨ Votación finalizada · {title}",
                 alarm_relay_result_desc_no_chapter: "La votación terminó. La propuesta de '{author}' fue seleccionada como historia oficial.",
-                language_select_hint: 'El idioma elegido se aplica de inmediato. Pulsa SAVE para guardar la configuración.',
+                language_select_hint: 'Elige tu idioma y pulsa SAVE para aplicarlo a la aplicación y a las notificaciones.',
                 language_saved: 'Configuración de idioma guardada.',
                 language_save_failed: 'No se pudo guardar el idioma. Se mantiene la configuración anterior.',
                 language_login_required: 'Inicia sesión con Pi para guardar el idioma.',
@@ -6704,7 +6628,7 @@ body.landing-mode .landing-info-card b {
                 alarm_relay_result_desc: "Bình chọn chương {chapter} đã kết thúc. Bài viết của '{author}' đã được chọn làm truyện chính thức.",
                 alarm_relay_result_title_no_chapter: "✨ Đã kết thúc bình chọn · {title}",
                 alarm_relay_result_desc_no_chapter: "Bình chọn đã kết thúc. Bài viết của '{author}' đã được chọn làm truyện chính thức.",
-                language_select_hint: 'Ngôn ngữ đã chọn được áp dụng ngay. Nhấn SAVE để lưu cài đặt.',
+                language_select_hint: 'Chọn ngôn ngữ của bạn, sau đó nhấn SAVE để áp dụng cho ứng dụng và thông báo.',
                 language_saved: 'Đã lưu cài đặt ngôn ngữ.',
                 language_save_failed: 'Không thể lưu ngôn ngữ. Cài đặt trước đó vẫn được giữ nguyên.',
                 language_login_required: 'Vui lòng đăng nhập Pi để lưu ngôn ngữ.',
