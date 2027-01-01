@@ -1977,6 +1977,59 @@ body.landing-mode .landing-info-card b {
         .creator-work-follow { margin-left: 5px; padding: 2px 7px; border: 1px solid var(--primary-cyan); border-radius: 7px; background: rgba(56,189,248,.09); color: var(--primary-cyan); font-size: .66rem; font-weight: 800; white-space: nowrap; cursor: pointer; flex-shrink: 0; }
         .creator-alert-toggle { flex-shrink: 0; padding: 3px 6px; border: 1px solid var(--primary-cyan); border-radius: 7px; background: rgba(56,189,248,.08); color: var(--primary-cyan); font-size: .65rem; font-weight: 800; cursor: pointer; }
 
+
+
+        /* Minimal Pi sign-in loading overlay */
+        #piAuthLoadingOverlay {
+            position: fixed;
+            inset: 0;
+            z-index: 20000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 14px;
+            background: rgba(2, 12, 24, 0.94);
+            color: #eafaff;
+            opacity: 0;
+            transition: opacity .28s ease;
+        }
+        #piAuthLoadingOverlay.is-visible { display: flex; opacity: 1; }
+        #piAuthLoadingOverlay.is-hiding { display: flex; opacity: 0; }
+        #piAuthLoadingOverlay .auth-logo {
+            width: 76px;
+            height: 76px;
+            object-fit: contain;
+            border-radius: 50%;
+            animation: authLogoFloat 2.8s ease-in-out infinite;
+        }
+        #piAuthLoadingOverlay .auth-spinner {
+            width: 25px;
+            height: 25px;
+            border: 2px solid rgba(119, 220, 235, .22);
+            border-top-color: #77dceb;
+            border-radius: 50%;
+            animation: authSpin .9s linear infinite;
+        }
+        #piAuthLoadingOverlay .auth-title {
+            font-size: 15px;
+            font-weight: 650;
+            letter-spacing: 1.5px;
+        }
+        #piAuthLoadingOverlay .auth-caption {
+            color: #9bb8c8;
+            font-size: 12px;
+            letter-spacing: .25px;
+        }
+        @keyframes authSpin { to { transform: rotate(360deg); } }
+        @keyframes authLogoFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            #piAuthLoadingOverlay .auth-logo,
+            #piAuthLoadingOverlay .auth-spinner { animation: none; }
+        }
 </style>
     <meta http-equiv="X-Content-Type-Options" content="nosniff">
     <meta name="referrer" content="strict-origin-when-cross-origin">
@@ -2304,7 +2357,13 @@ body.landing-mode .landing-info-card b {
 
 </head>
 
-<body class="landing-mode">  
+<body class="landing-mode">
+    <div id="piAuthLoadingOverlay" aria-live="polite" aria-label="Connecting to Pi Network" class="">
+        <img class="auth-logo" src="logo.png" alt="Deep Blue Sea">
+        <div class="auth-spinner" aria-hidden="true"></div>
+        <div class="auth-title">DEEP BLUE SEA</div>
+        <div class="auth-caption">Connecting to Pi Network...</div>
+    </div>  
 <div class="ios-fixed-landing-bg" id="iosFixedLandingBg" aria-hidden="true"></div>
     <div class="drawer-overlay" id="drawerOverlay" onclick="closeDrawer()"></div>
     <div class="side-drawer" id="sideDrawer">
@@ -9176,8 +9235,24 @@ function parseArchiveMeta(item) {
             // 앱 접속 시 Pi 인증은 백그라운드에서 시도합니다.
             // 인증이 지연되거나 실패해도 공개 작품 목록은 계속 표시됩니다.
             if (window.Pi && typeof window.Pi.authenticate === 'function' && typeof initPiAuth === 'function') {
-                initPiAuth({ silent: true }).catch(error => {
+                const authOverlay = document.getElementById('piAuthLoadingOverlay');
+                if (authOverlay) authOverlay.classList.add('is-visible');
+                let authFallbackTimer;
+                const authAttempt = initPiAuth({ silent: true }).catch(error => {
                     console.warn('Pi 자동 인증을 건너뜁니다. 공개 목록은 계속 로드됩니다.', error);
+                    return null;
+                });
+                // Keep the brief loading screen tied to authentication, but never block the app indefinitely.
+                const authFallback = new Promise(resolve => {
+                    authFallbackTimer = setTimeout(() => resolve('timeout'), 12000);
+                });
+                Promise.race([authAttempt, authFallback]).finally(() => {
+                    clearTimeout(authFallbackTimer);
+                    if (authOverlay) {
+                        authOverlay.classList.remove('is-visible');
+                        authOverlay.classList.add('is-hiding');
+                        setTimeout(() => authOverlay.classList.remove('is-hiding'), 320);
+                    }
                 });
             }
 
