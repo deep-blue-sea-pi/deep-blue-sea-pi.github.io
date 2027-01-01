@@ -2360,7 +2360,7 @@ body.landing-mode .landing-info-card b {
                             <option value="es">🇪🇸 Español</option>
                             <option value="vi">🇻🇳 Tiếng Việt</option>
                         </select>
-                        <div class="language-accordion-hint">Choose your language, then save to apply it to the app and notifications.</div>
+                        <div class="language-accordion-hint" id="languageSelectHint" data-i18n="language_select_hint">언어를 선택하면 앱에 바로 적용됩니다. SAVE를 눌러 설정을 저장하세요.</div>
                         <button type="button" class="lang-save-btn" id="userLangSaveBtn" onclick="saveUserLanguage()" disabled="">SAVE</button>
                     </div>
                 </details>
@@ -2445,14 +2445,14 @@ body.landing-mode .landing-info-card b {
                 </div>
                 <div class="hub-action-btn-card" onclick="showRelayListView('write')">
                     <div>
-                        <div style="font-size: 0.98rem; font-weight: 800; color: var(--success-green); margin-bottom: 2px;">📖릴레이 참여 가능한 글목록 보기 <br>(<span id="relayWriteCountBadge">불러오기 실패</span>)</div>
+                        <div style="font-size: 0.98rem; font-weight: 800; color: var(--success-green); margin-bottom: 2px;">📖릴레이 참여 가능한 글목록 보기 <br>(<span id="relayWriteCountBadge">불러오는 중...</span>)</div>
                         <div style="font-size: 0.78rem; color: var(--text-sub);">집필 경쟁이 진행 중인 릴레이에 도전하세요.</div>
                     </div>
                     <div style="font-weight: 700; color: var(--success-green);">목록보기 ➔</div>
                 </div>
                 <div class="hub-action-btn-card" onclick="showRelayListView('vote')">
                     <div>
-                        <div style="font-size: 0.98rem; font-weight: 800; color: var(--warning-orange); margin-bottom: 2px;">🗳️릴레이 후보에 투표하기 <br>(<span id="relayVoteCountBadge">불러오기 실패</span>)</div>
+                        <div style="font-size: 0.98rem; font-weight: 800; color: var(--warning-orange); margin-bottom: 2px;">🗳️릴레이 후보에 투표하기 <br>(<span id="relayVoteCountBadge">불러오는 중...</span>)</div>
                         <div style="font-size: 0.78rem; color: var(--text-sub);">독자로 참여하여 마음에 드는 후보작에 투표하세요.</div>
                     </div>
                     <div style="font-weight: 700; color: var(--warning-orange);">투표소 ➔</div>
@@ -2532,7 +2532,7 @@ body.landing-mode .landing-info-card b {
                 </div>
                 <div class="hub-action-btn-card" onclick="showCreatorListView()">
                     <div>
-                        <div style="font-size: 0.98rem; font-weight: 800; color: var(--primary-cyan); margin-bottom: 2px;">📚오리지널 작품 연재중 목록보기<br>(<span id="creatorListCountBadge">연재 목록을 불러오지 못했습니다.</span>)</div>
+                        <div style="font-size: 0.98rem; font-weight: 800; color: var(--primary-cyan); margin-bottom: 2px;">📚오리지널 작품 연재중 목록보기<br>(<span id="creatorListCountBadge">연재 목록을 불러오는 중...</span>)</div>
                         <div style="font-size: 0.78rem; color: var(--text-sub);">크리에이터들이 연재 중인 명작들을 탐색하세요.</div>
                     </div>
                     <div style="font-weight: 700; color: var(--primary-cyan);">목록보기 ➔</div>
@@ -2732,7 +2732,7 @@ body.landing-mode .landing-info-card b {
             </div>
             <div style="font-size: 0.88rem; color: var(--text-bright); line-height: 1.7; margin-bottom: 16px;">
                 <div style="background: rgba(56,189,248,0.1); border:1px dashed var(--primary-cyan); padding: 14px; border-radius: 12px; margin-bottom: 14px;">
-                    <div><span id="studioClaimableLabel">출금 가능 정산액 (Claimable):</span> <span style="color:var(--success-green); font-weight:800;" id="studioClaimableBalance">0.0000 PI</span></div>
+                    <div><span id="studioClaimableLabel">출금 가능 정산액 (Claimable):</span> <span style="color:var(--success-green); font-weight:800;" id="studioClaimableBalance">0.0 PI</span></div>
                     <div id="studioFeeNotice" style="font-size: 0.78rem; color: var(--text-sub); margin-top: 4px;">💡 출금 시 파이 전송 수수료 0.01 PI가 차감됩니다. (표시 금액은 총 수익금 기준)</div>
                     <button class="btn btn-primary" style="margin-top: 10px; padding: 8px;" onclick="claimCreatorEarnings()">지갑으로 수익 출금하기 (Claim)</button>
                 </div>
@@ -3544,8 +3544,9 @@ body.landing-mode .landing-info-card b {
         let userSpentPi = 0.0;
         let currentBalance = 0.0;
 
-        let selectedUserLang = 'ko';
+        let selectedUserLang = 'ko'; // 현재 화면에 미리 적용된 언어
         let pendingUserLang = 'ko';
+        let savedUserLang = 'ko'; // DB/기기 저장이 완료된 언어
         let currentSelectedArchiveId = null;
         let currentReaderFontSize = 1.02;
         let activeCreatorTitle = '';
@@ -3833,6 +3834,7 @@ body.landing-mode .landing-info-card b {
                 alarm_relay_result_desc: "{chapter}화 투표가 종료되어 '{author}'님의 글이 공식 스토리로 선정되었습니다.",
                 alarm_relay_result_title_no_chapter: "✨ 투표 마감 · {title}",
                 alarm_relay_result_desc_no_chapter: "투표가 종료되어 '{author}'님의 글이 공식 스토리로 선정되었습니다.",
+                language_select_hint: '언어를 선택하면 앱에 바로 적용됩니다. SAVE를 눌러 설정을 저장하세요.',
                 language_saved: '언어 설정이 저장되었습니다.',
                 language_save_failed: '언어 설정 저장에 실패했습니다. 이전 설정을 유지합니다.',
                 language_login_required: '언어 설정을 저장하려면 Pi 로그인이 필요합니다.',
@@ -4406,6 +4408,7 @@ body.landing-mode .landing-info-card b {
                 alarm_relay_result_desc: "Voting for Chapter {chapter} has ended. '{author}'’s entry was selected as the official story.",
                 alarm_relay_result_title_no_chapter: "✨ Voting Closed · {title}",
                 alarm_relay_result_desc_no_chapter: "Voting has ended. '{author}'’s entry was selected as the official story.",
+                language_select_hint: 'Your selected language is applied immediately. Press SAVE to store your preference.',
                 language_saved: 'Language settings saved.',
                 language_save_failed: 'Could not save language settings. Your previous setting is unchanged.',
                 language_login_required: 'Please sign in with Pi to save your language setting.',
@@ -4979,6 +4982,7 @@ body.landing-mode .landing-info-card b {
                 alarm_relay_result_desc: "第{chapter}章投票已结束，'{author}'的作品已被选为正式故事。",
                 alarm_relay_result_title_no_chapter: "✨ 投票结束 · {title}",
                 alarm_relay_result_desc_no_chapter: "投票已结束，'{author}'的作品已被选为正式故事。",
+                language_select_hint: '选择语言后会立即应用到应用中。点击 SAVE 保存您的设置。',
                 language_saved: '语言设置已保存。',
                 language_save_failed: '语言设置保存失败，已保留之前的设置。',
                 language_login_required: '请先登录 Pi 以保存语言设置。',
@@ -5552,6 +5556,7 @@ body.landing-mode .landing-info-card b {
                 alarm_relay_result_desc: "Voting Bab {chapter} telah berakhir. Karya '{author}' terpilih sebagai cerita resmi.",
                 alarm_relay_result_title_no_chapter: "✨ Voting Berakhir · {title}",
                 alarm_relay_result_desc_no_chapter: "Voting telah berakhir. Karya '{author}' terpilih sebagai cerita resmi.",
+                language_select_hint: 'Bahasa yang dipilih langsung diterapkan. Tekan SAVE untuk menyimpan pengaturan.',
                 language_saved: 'Pengaturan bahasa berhasil disimpan.',
                 language_save_failed: 'Gagal menyimpan bahasa. Pengaturan sebelumnya tetap digunakan.',
                 language_login_required: 'Silakan masuk dengan Pi untuk menyimpan bahasa.',
@@ -6125,6 +6130,7 @@ body.landing-mode .landing-info-card b {
                 alarm_relay_result_desc: "La votación del capítulo {chapter} terminó. La propuesta de '{author}' fue seleccionada como historia oficial.",
                 alarm_relay_result_title_no_chapter: "✨ Votación finalizada · {title}",
                 alarm_relay_result_desc_no_chapter: "La votación terminó. La propuesta de '{author}' fue seleccionada como historia oficial.",
+                language_select_hint: 'El idioma elegido se aplica de inmediato. Pulsa SAVE para guardar la configuración.',
                 language_saved: 'Configuración de idioma guardada.',
                 language_save_failed: 'No se pudo guardar el idioma. Se mantiene la configuración anterior.',
                 language_login_required: 'Inicia sesión con Pi para guardar el idioma.',
@@ -6698,6 +6704,7 @@ body.landing-mode .landing-info-card b {
                 alarm_relay_result_desc: "Bình chọn chương {chapter} đã kết thúc. Bài viết của '{author}' đã được chọn làm truyện chính thức.",
                 alarm_relay_result_title_no_chapter: "✨ Đã kết thúc bình chọn · {title}",
                 alarm_relay_result_desc_no_chapter: "Bình chọn đã kết thúc. Bài viết của '{author}' đã được chọn làm truyện chính thức.",
+                language_select_hint: 'Ngôn ngữ đã chọn được áp dụng ngay. Nhấn SAVE để lưu cài đặt.',
                 language_saved: 'Đã lưu cài đặt ngôn ngữ.',
                 language_save_failed: 'Không thể lưu ngôn ngữ. Cài đặt trước đó vẫn được giữ nguyên.',
                 language_login_required: 'Vui lòng đăng nhập Pi để lưu ngôn ngữ.',
@@ -7392,6 +7399,7 @@ body.landing-mode .landing-info-card b {
                 const el = document.getElementById(id);
                 if (el) el.innerText = t(key, vars);
             };
+            setText('languageSelectHint', 'language_select_hint');
 
             // Top Tabs
             setText('tabHomeBtn', 'nav_home');
@@ -7867,7 +7875,7 @@ function getNationCode(selectElementId) {
     return normalizeNationCode(selectElem.value);
 }
         
-// 언어 선택은 임시 상태로 두고 SAVE를 눌렀을 때만 DB 저장 및 UI 적용합니다.
+// 언어 선택 즉시 화면에 미리 적용하고, SAVE를 눌렀을 때만 DB에 저장합니다.
         function getUserLanguageLabel(langCode) {
             const labels = { ko: '🇰🇷 한국어', en: '🇺🇸 English', 'zh-CN': '🇨🇳 中文', id: '🇮🇩 Bahasa Indonesia', es: '🇪🇸 Español', vi: '🇻🇳 Tiếng Việt' };
             return labels[langCode] || labels.ko;
@@ -7875,18 +7883,24 @@ function getNationCode(selectElementId) {
 
         function stageUserLanguage(langCode) {
             pendingUserLang = I18N[langCode] ? langCode : 'ko';
+            // 미리보기 적용: DB와 localStorage에는 아직 기록하지 않습니다.
+            applyUserLanguage(pendingUserLang, { persist: false });
             const saveBtn = document.getElementById('userLangSaveBtn');
-            if (saveBtn) saveBtn.disabled = pendingUserLang === selectedUserLang;
+            if (saveBtn) saveBtn.disabled = pendingUserLang === savedUserLang;
         }
 
-        function applyUserLanguage(langCode) {
+        function applyUserLanguage(langCode, options = {}) {
+            const persist = options.persist === true;
             selectedUserLang = I18N[langCode] ? langCode : 'ko';
             pendingUserLang = selectedUserLang;
-            try { localStorage.setItem('deep_blue_user_lang', selectedUserLang); } catch (e) {}
+            if (persist) {
+                savedUserLang = selectedUserLang;
+                try { localStorage.setItem('deep_blue_user_lang', selectedUserLang); } catch (e) {}
+            }
             const selectEl = document.getElementById('userLangSelect');
             if (selectEl) selectEl.value = selectedUserLang;
             const saveBtn = document.getElementById('userLangSaveBtn');
-            if (saveBtn) saveBtn.disabled = true;
+            if (saveBtn) saveBtn.disabled = selectedUserLang === savedUserLang;
             const currentLabel = document.getElementById('userLangCurrentLabel');
             if (currentLabel) currentLabel.textContent = getUserLanguageLabel(selectedUserLang);
             ['targetLangText', 'targetLangText2', 'targetLangTextCandidate'].forEach(id => {
@@ -7905,7 +7919,7 @@ function getNationCode(selectElementId) {
         async function saveUserLanguage() {
             const saveBtn = document.getElementById('userLangSaveBtn');
             const requestedLang = I18N[pendingUserLang] ? pendingUserLang : 'ko';
-            if (requestedLang === selectedUserLang) { if (saveBtn) saveBtn.disabled = true; return; }
+            if (requestedLang === savedUserLang) { if (saveBtn) saveBtn.disabled = true; return; }
             if (saveBtn) { saveBtn.disabled = true; saveBtn.textContent = 'SAVING...'; }
             try {
                 if (!piAccessToken) {
@@ -7920,15 +7934,15 @@ function getNationCode(selectElementId) {
                 });
                 const result = await response.json().catch(() => ({}));
                 if (!response.ok || !result.success) throw new Error(result.message || t('language_save_failed'));
-                applyUserLanguage(result.language || requestedLang);
+                applyUserLanguage(result.language || requestedLang, { persist: true });
                 if (typeof syncRelayNotificationLanguage === 'function') syncRelayNotificationLanguage();
                 const accordion = document.getElementById('languageAccordion');
                 if (accordion) accordion.open = false;
                 alert(t('language_saved'));
             } catch (error) {
-                pendingUserLang = selectedUserLang;
-                const selectEl = document.getElementById('userLangSelect');
-                if (selectEl) selectEl.value = selectedUserLang;
+                // DB 저장 실패 시 미리보기만 원래 저장 언어로 되돌립니다.
+                applyUserLanguage(savedUserLang, { persist: false });
+                pendingUserLang = savedUserLang;
                 if (saveBtn) saveBtn.disabled = true;
                 alert(error.message || t('language_save_failed'));
             } finally {
@@ -7943,6 +7957,7 @@ function getNationCode(selectElementId) {
                 if (savedLang && I18N[savedLang]) {
                     selectedUserLang = savedLang;
                     pendingUserLang = savedLang;
+                    savedUserLang = savedLang;
                     const langSel = document.getElementById('userLangSelect');
                     if (langSel) langSel.value = savedLang;
                 }
@@ -9205,6 +9220,7 @@ function parseArchiveMeta(item) {
                 if (savedLang && I18N[savedLang]) {
                     selectedUserLang = savedLang;
                     pendingUserLang = savedLang;
+                    savedUserLang = savedLang;
                     const langSel = document.getElementById('userLangSelect');
                     if (langSel) langSel.value = savedLang;
                 }
@@ -12847,7 +12863,7 @@ function renderAdminContentList() {
                 });
                 const result = await response.json().catch(() => ({}));
                 if (!response.ok || !result.success) throw new Error(result.message || '언어 설정 조회 실패');
-                if (result.language && I18N[result.language]) applyUserLanguage(result.language);
+                if (result.language && I18N[result.language]) applyUserLanguage(result.language, { persist: true });
                 return true;
             } catch (error) {
                 console.warn('계정 언어 설정 조회 실패. 현재 기기 설정을 유지합니다.', error);
