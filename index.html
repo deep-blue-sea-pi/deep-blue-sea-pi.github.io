@@ -2362,7 +2362,7 @@ body.landing-mode .landing-info-card b {
         <img class="auth-logo" src="logo.png" alt="Deep Blue Sea">
         <div class="auth-spinner" aria-hidden="true"></div>
         <div class="auth-title">DEEP BLUE SEA</div>
-        <div class="auth-caption">계정 및 작품 정보를 불러오는 중...</div>
+        <div class="auth-caption">Loading account and story information...</div>
     </div>  
 <div class="ios-fixed-landing-bg" id="iosFixedLandingBg" aria-hidden="true"></div>
     <div class="drawer-overlay" id="drawerOverlay" onclick="closeDrawer()"></div>
@@ -2504,14 +2504,14 @@ body.landing-mode .landing-info-card b {
                 </div>
                 <div class="hub-action-btn-card" onclick="showRelayListView('write')">
                     <div>
-                        <div style="font-size: 0.98rem; font-weight: 800; color: var(--success-green); margin-bottom: 2px;">📖릴레이 참여 가능한 글목록 보기 <br>(<span id="relayWriteCountBadge">불러오는 중...</span>)</div>
+                        <div style="font-size: 0.98rem; font-weight: 800; color: var(--success-green); margin-bottom: 2px;">📖릴레이 참여 가능한 글목록 보기 <br>(<span id="relayWriteCountBadge">불러오기 실패</span>)</div>
                         <div style="font-size: 0.78rem; color: var(--text-sub);">집필 경쟁이 진행 중인 릴레이에 도전하세요.</div>
                     </div>
                     <div style="font-weight: 700; color: var(--success-green);">목록보기 ➔</div>
                 </div>
                 <div class="hub-action-btn-card" onclick="showRelayListView('vote')">
                     <div>
-                        <div style="font-size: 0.98rem; font-weight: 800; color: var(--warning-orange); margin-bottom: 2px;">🗳️릴레이 후보에 투표하기 <br>(<span id="relayVoteCountBadge">불러오는 중...</span>)</div>
+                        <div style="font-size: 0.98rem; font-weight: 800; color: var(--warning-orange); margin-bottom: 2px;">🗳️릴레이 후보에 투표하기 <br>(<span id="relayVoteCountBadge">불러오기 실패</span>)</div>
                         <div style="font-size: 0.78rem; color: var(--text-sub);">독자로 참여하여 마음에 드는 후보작에 투표하세요.</div>
                     </div>
                     <div style="font-weight: 700; color: var(--warning-orange);">투표소 ➔</div>
@@ -2541,27 +2541,7 @@ body.landing-mode .landing-info-card b {
                     </select>
                 </div>
 
-                <div id="relay-card-container" class="board-list-container">
-                <div class="relay-list-row-v2" onclick="handleListCardClick('card_1796748854216')">
-                    <div class="relay-list-left">
-                        <div class="relay-list-line1">
-                            <span class="list-item-num-top">#1</span>
-                            <span class="relay-list-nation">KR</span>
-                            <span class="relay-list-title">무제 테스트</span>
-                        </div>
-                        <div class="relay-list-line2">
-                            <span style="color: var(--primary-cyan); font-weight: 700;">3화</span>
-                            <span>·</span>
-                            <span style="color: var(--success-green); font-weight: 700;">0/10 참여중</span>
-                            <span>·</span>
-                            <span style="color: var(--warning-orange);">⏳ 00일 00:00:00</span>
-                        </div>
-                    </div>
-                    <button type="button" class="relay-list-action-box " onclick="event.stopPropagation(); handleListCardClick('card_1796748854216')">
-                        <span class="relay-list-action-main">이어쓰기</span>
-                    </button>
-                </div>
-            </div>
+                <div id="relay-card-container" class="board-list-container"><p style="text-align:center; color:var(--text-sub); padding:30px;">진행 중인 스토리 릴레이가 없습니다.</p></div>
             </div>
         </div>
 
@@ -2591,7 +2571,7 @@ body.landing-mode .landing-info-card b {
                 </div>
                 <div class="hub-action-btn-card" onclick="showCreatorListView()">
                     <div>
-                        <div style="font-size: 0.98rem; font-weight: 800; color: var(--primary-cyan); margin-bottom: 2px;">📚오리지널 작품 연재중 목록보기<br>(<span id="creatorListCountBadge">연재 목록을 불러오는 중...</span>)</div>
+                        <div style="font-size: 0.98rem; font-weight: 800; color: var(--primary-cyan); margin-bottom: 2px;">📚오리지널 작품 연재중 목록보기<br>(<span id="creatorListCountBadge">연재 목록을 불러오지 못했습니다.</span>)</div>
                         <div style="font-size: 0.78rem; color: var(--text-sub);">크리에이터들이 연재 중인 명작들을 탐색하세요.</div>
                     </div>
                     <div style="font-weight: 700; color: var(--primary-cyan);">목록보기 ➔</div>
@@ -2621,63 +2601,7 @@ body.landing-mode .landing-info-card b {
                     </select>
                 </div>
 
-                <div id="creator-card-container" class="board-list-container">
-                <div class="creator-list-row-v2" onclick="openCreatorReadModal('테스트 오리지널 (결제검증용)', 3, 'test_creator')">
-                    <div class="creator-list-left">
-                        <div class="creator-list-line1">
-                            <span class="list-item-num-top">#2</span>
-                            <span class="relay-list-nation">KR</span>
-                            <span class="relay-list-title">테스트 오리지널 (결제검증용)</span>
-                        </div>
-                        <div class="creator-list-line2">
-                            <span style="color: var(--primary-cyan); font-weight: 700;">단편</span>
-                            <span>·</span>
-                            <span>소설</span>
-                            <span>·</span>
-                            <span style="color: var(--warning-orange); font-weight: 700;">판타지</span>
-                            <span>·</span>
-                            <span style="color: var(--success-green); font-weight: 700;">3화 연재중</span>
-                            <span>·</span>
-                            <span>작가: test_creator</span>
-                        </div>
-                        
-                    </div>
-                    <span class="board-col-action" style="display: flex; flex-direction: column; gap: 4px; align-items: stretch; flex-shrink: 0;">
-                        <button type="button" class="board-mini-btn" onclick="event.stopPropagation(); openCreatorReadModal('테스트 오리지널 (결제검증용)', 3, 'test_creator')">작품 보기</button>
-                        <button type="button" class="creator-work-follow" title="구독" onclick="event.stopPropagation(); toggleCreatorWorkFollow('테스트 오리지널 (결제검증용)', '')">구독+</button>
-                        <button type="button" class="board-mini-btn" style="margin-top: 8px; border-color: var(--success-green); color: var(--success-green); background: rgba(74,222,128,0.12);" onclick="event.stopPropagation(); toggleFollow('test_creator')">+ 작가 팔로우</button>
-            
-                    </span>
-                </div>
-            
-                <div class="creator-list-row-v2" onclick="openCreatorReadModal('애국가', 2, 'wnalsdud88')">
-                    <div class="creator-list-left">
-                        <div class="creator-list-line1">
-                            <span class="list-item-num-top">#1</span>
-                            <span class="relay-list-nation">KR</span>
-                            <span class="relay-list-title">애국가</span>
-                        </div>
-                        <div class="creator-list-line2">
-                            <span style="color: var(--primary-cyan); font-weight: 700;">단편</span>
-                            <span>·</span>
-                            <span>시나리오</span>
-                            <span>·</span>
-                            <span style="color: var(--warning-orange); font-weight: 700;">역사</span>
-                            <span>·</span>
-                            <span style="color: var(--success-green); font-weight: 700;">2화 연재중</span>
-                            <span>·</span>
-                            <span>작가: wnalsdud88</span>
-                        </div>
-                        
-                    </div>
-                    <span class="board-col-action" style="display: flex; flex-direction: column; gap: 4px; align-items: stretch; flex-shrink: 0;">
-                        <button type="button" class="board-mini-btn" onclick="event.stopPropagation(); openCreatorReadModal('애국가', 2, 'wnalsdud88')">작품 보기</button>
-                        <button type="button" class="creator-work-follow" title="구독" onclick="event.stopPropagation(); toggleCreatorWorkFollow('애국가', '')">구독+</button>
-                        <button type="button" class="board-mini-btn" style="margin-top: 8px; border-color: var(--success-green); color: var(--success-green); background: rgba(74,222,128,0.12);" onclick="event.stopPropagation(); toggleFollow('wnalsdud88')">+ 작가 팔로우</button>
-            
-                    </span>
-                </div>
-            </div>
+                <div id="creator-card-container" class="board-list-container"><p style="text-align:center; color:var(--text-sub); padding:30px;">해당하는 오리지널 시리즈가 없습니다.</p></div>
             </div>
         </div>
 
@@ -2721,7 +2645,7 @@ body.landing-mode .landing-info-card b {
                 <div class="sort-filter-bar">
                     <div style="display: flex; gap: 8px; flex-wrap: wrap;">
                         <select class="sort-select" id="archiveCountrySelect" onchange="renderArchiveList()">
-                            <option value="all">🌍 전체 국가 작품</option>
+                            <option value="all">🌍 전체 국가</option>
                             <option value="KR">🇰🇷 한국어</option>
                             <option value="US">🇺🇸 영어</option>
                             <option value="CN">🇨🇳 중국어</option>
@@ -2791,7 +2715,7 @@ body.landing-mode .landing-info-card b {
             </div>
             <div style="font-size: 0.88rem; color: var(--text-bright); line-height: 1.7; margin-bottom: 16px;">
                 <div style="background: rgba(56,189,248,0.1); border:1px dashed var(--primary-cyan); padding: 14px; border-radius: 12px; margin-bottom: 14px;">
-                    <div><span id="studioClaimableLabel">출금 가능 정산액 (Claimable):</span> <span style="color:var(--success-green); font-weight:800;" id="studioClaimableBalance">0.0 PI</span></div>
+                    <div><span id="studioClaimableLabel">출금 가능 정산액 (Claimable):</span> <span style="color:var(--success-green); font-weight:800;" id="studioClaimableBalance">0.0000 PI</span></div>
                     <div id="studioFeeNotice" style="font-size: 0.78rem; color: var(--text-sub); margin-top: 4px;">💡 출금 시 파이 전송 수수료 0.01 PI가 차감됩니다. (표시 금액은 총 수익금 기준)</div>
                     <button class="btn btn-primary" style="margin-top: 10px; padding: 8px;" onclick="claimCreatorEarnings()">지갑으로 수익 출금하기 (Claim)</button>
                 </div>
@@ -3310,7 +3234,8 @@ body.landing-mode .landing-info-card b {
     </div>
 
     <style>
-        /* Compact icon-only curtain control: sits inside the story panel, not on its own row. */
+        /* Previous-story curtain: keep the control on the right while the story panel collapses to zero height. */
+        .writer-previous-story-wrap { position: relative; margin: 0 0 12px; }
         .writer-previous-story-toggle {
             position: absolute !important; left: auto !important; right: 8px !important; top: 8px !important; bottom: auto !important;
             width: 32px !important; height: 28px !important; min-height: 28px !important;
@@ -3329,13 +3254,17 @@ body.landing-mode .landing-info-card b {
         }
         .writer-previous-story-toggle[aria-expanded="false"] .writer-previous-story-chevron { transform: rotate(180deg); }
         .writer-previous-story-panel {
-            position: relative; max-height: 0; overflow: hidden; opacity: 0;
-            transition: max-height 320ms ease, opacity 220ms ease;
+            position: relative; box-sizing: border-box; max-height: 390px; min-height: 0;
+            overflow: hidden; opacity: 1; padding: 0;
+            transition: max-height 320ms ease, opacity 220ms ease, padding 320ms ease, margin 320ms ease;
         }
-        .writer-previous-story-panel.is-open { max-height: 390px; opacity: 1; }
-        .writer-previous-story-panel:not(.is-open) { max-height: 34px !important; height: 34px !important; min-height: 0 !important; opacity: 1; }
-        .writer-previous-story-panel:not(.is-open) #writerBody { display: none !important; }
-        .writer-previous-story-panel #writerBody { max-height: 350px; overflow-y: auto; margin: 0 0 12px; }
+        .writer-previous-story-panel:not(.is-open) {
+            max-height: 0 !important; height: 0 !important; min-height: 0 !important;
+            padding: 0 !important; margin: 0 !important; border-width: 0 !important;
+            opacity: 0 !important; overflow: hidden !important;
+        }
+        .writer-previous-story-panel #writerBody { box-sizing: border-box; max-height: 350px; min-height: 0; overflow-y: auto; margin: 0 0 12px; }
+        .writer-previous-story-wrap.is-collapsed { margin-bottom: 8px; }
         @media (prefers-reduced-motion: reduce) {
             .writer-previous-story-panel, .writer-previous-story-chevron { transition: none; }
         }
@@ -3352,9 +3281,11 @@ body.landing-mode .landing-info-card b {
             <button class="close-btn" onclick="closeModal('writerModal')">×</button>
         </div>
         <input type="hidden" id="activeRelayId" value="">
-        <div id="writerPreviousStoryPanel" class="writer-previous-story-panel is-open" aria-hidden="false">
-            <div class="reader-body theme-dark notranslate" id="writerBody"></div>
-            <button type="button" id="writerPreviousStoryToggle" class="writer-previous-story-toggle" aria-label="이전까지 스토리 접기/펼치기" aria-expanded="true" onclick="toggleWriterPreviousStory()">
+        <div id="writerPreviousStoryWrap" class="writer-previous-story-wrap">
+            <div id="writerPreviousStoryPanel" class="writer-previous-story-panel is-open" aria-hidden="false">
+                <div class="reader-body theme-dark notranslate" id="writerBody"></div>
+            </div>
+            <button type="button" id="writerPreviousStoryToggle" class="writer-previous-story-toggle" aria-label="이전까지 스토리 접기/펼치기" aria-expanded="true" aria-controls="writerPreviousStoryPanel" onclick="toggleWriterPreviousStory()">
                 <span class="writer-previous-story-chevron" id="writerPreviousStoryChevron" aria-hidden="true">⌃</span>
             </button>
         </div>
@@ -3397,15 +3328,15 @@ body.landing-mode .landing-info-card b {
     </div>
 </div>
     <style>
-        .integrated-previous-story-wrap { position: relative; margin: 0 0 14px; }
+        .integrated-previous-story-wrap { position: relative; margin: 0 0 12px; }
         .integrated-previous-story-toggle {
-            position: absolute; left: auto !important; right: 8px !important; top: 8px; bottom: auto !important;
-            width: 32px; height: 28px; min-height: 28px;
-            display: flex; align-items: center; justify-content: center;
-            padding: 0; margin: 0; border: 1px solid rgba(56,189,248,.48);
-            border-radius: 8px; background: rgba(8,30,48,.94);
-            color: #38bdf8; cursor: pointer; z-index: 3;
-            touch-action: manipulation;
+            position: absolute !important; left: auto !important; right: 8px !important; top: 8px !important; bottom: auto !important;
+            width: 32px !important; height: 28px !important; min-height: 28px !important;
+            display: flex !important; align-items: center !important; justify-content: center !important;
+            padding: 0 !important; margin: 0 !important; border: 1px solid rgba(56,189,248,.48) !important;
+            border-radius: 8px !important; background: rgba(8,30,48,.94) !important;
+            color: #38bdf8 !important; cursor: pointer !important; z-index: 3 !important;
+            touch-action: manipulation !important;
         }
         .integrated-previous-story-chevron {
             display: inline-block; color: #38bdf8;
@@ -3414,14 +3345,15 @@ body.landing-mode .landing-info-card b {
         }
         .integrated-previous-story-toggle[aria-expanded="false"] .integrated-previous-story-chevron { transform: rotate(180deg); }
         .integrated-previous-story-panel {
-            max-height: 220px; opacity: 1; overflow: hidden;
+            box-sizing: border-box; max-height: 220px; min-height: 0; opacity: 1; overflow: hidden;
             transition: max-height 320ms ease, opacity 220ms ease, margin 320ms ease, padding 320ms ease;
         }
         .integrated-previous-story-panel.is-collapsed {
-            max-height: 34px !important; height: 34px !important; min-height: 0 !important; opacity: 0;
-            margin: 0 !important; padding: 0 !important;
+            max-height: 0 !important; height: 0 !important; min-height: 0 !important;
+            opacity: 0 !important; margin: 0 !important; padding: 0 !important;
             border-width: 0 !important; overflow: hidden !important;
         }
+        .integrated-previous-story-wrap.is-collapsed { margin-bottom: 8px; }
         @media (prefers-reduced-motion: reduce) {
             .integrated-previous-story-panel, .integrated-previous-story-chevron { transition: none; }
         }
@@ -3906,7 +3838,7 @@ body.landing-mode .landing-info-card b {
                 // --- Stage 2 Full UI, Modals, Country Dropdowns & Alerts ---
                 country_all: '🌍 전체 국가 (All Nations)',
                 country_all_works: '🌍 전체 국가 작품 (All Nations)',
-                country_all_short: '🌍 전체 국가 작품',
+                country_all_short: '🌍 전체 국가',
                 country_kr: '🇰🇷 한국어 (Korean)',
                 country_kr_short: '🇰🇷 한국어',
                 country_us: '🇺🇸 영어 (English)',
@@ -4492,7 +4424,7 @@ body.landing-mode .landing-info-card b {
                 // --- Stage 2 Full UI, Modals, Country Dropdowns & Alerts ---
                 country_all: '🌍 All Nations',
                 country_all_works: '🌍 All Nations Works',
-                country_all_short: '🌍 All Nations Works',
+                country_all_short: '🌍 All Nations',
                 country_kr: '🇰🇷 Korean',
                 country_kr_short: '🇰🇷 Korean',
                 country_us: '🇺🇸 English',
@@ -5078,7 +5010,7 @@ body.landing-mode .landing-info-card b {
                 // --- Stage 2 Full UI, Modals, Country Dropdowns & Alerts ---
                 country_all: '🌍 全部国家 (All Nations)',
                 country_all_works: '🌍 全部国家作品 (All Nations)',
-                country_all_short: '🌍 全部国家作品',
+                country_all_short: '🌍 全部国家',
                 country_kr: '🇰🇷 韩语 (Korean)',
                 country_kr_short: '🇰🇷 韩语',
                 country_us: '🇺🇸 英语 (English)',
@@ -5664,7 +5596,7 @@ body.landing-mode .landing-info-card b {
                 // --- Stage 2 Full UI, Modals, Country Dropdowns & Alerts ---
                 country_all: '🌍 Semua Negara (All Nations)',
                 country_all_works: '🌍 Karya Semua Negara (All Nations)',
-                country_all_short: '🌍 Karya Semua Negara',
+                country_all_short: '🌍 Semua Negara',
                 country_kr: '🇰🇷 Bahasa Korea (Korean)',
                 country_kr_short: '🇰🇷 Bahasa Korea',
                 country_us: '🇺🇸 Bahasa Inggris (English)',
@@ -6250,7 +6182,7 @@ body.landing-mode .landing-info-card b {
                 // --- Stage 2 Full UI, Modals, Country Dropdowns & Alerts ---
                 country_all: '🌍 Todos los países (All Nations)',
                 country_all_works: '🌍 Obras de todos los países',
-                country_all_short: '🌍 Todas las obras',
+                country_all_short: '🌍 Todas las naciones',
                 country_kr: '🇰🇷 Coreano (Korean)',
                 country_kr_short: '🇰🇷 Coreano',
                 country_us: '🇺🇸 Inglés (English)',
@@ -6836,7 +6768,7 @@ body.landing-mode .landing-info-card b {
                 // --- Stage 2 Full UI, Modals, Country Dropdowns & Alerts ---
                 country_all: '🌍 Tất cả quốc gia (All Nations)',
                 country_all_works: '🌍 Tác phẩm tất cả quốc gia',
-                country_all_short: '🌍 Tất cả tác phẩm',
+                country_all_short: '🌍 Tất cả quốc gia',
                 country_kr: '🇰🇷 Tiếng Hàn (Korean)',
                 country_kr_short: '🇰🇷 Tiếng Hàn',
                 country_us: '🇺🇸 Tiếng Anh (English)',
@@ -9493,7 +9425,7 @@ function parseArchiveMeta(item) {
             if (authOverlay) {
                 authOverlay.classList.add('is-visible');
                 const caption = authOverlay.querySelector('.auth-caption');
-                if (caption) caption.textContent = '계정 및 작품 정보를 불러오는 중...';
+                if (caption) caption.textContent = 'Loading account and story information...';
             }
 
             const publicListLoads = Promise.allSettled([
@@ -13650,6 +13582,8 @@ function renderAdminContentList() {
         storyBodyContainer.setAttribute('aria-hidden', 'false');
         storyBodyContainer.innerText = getRelayConfirmedStoryText(targetRelay);
     }
+    const integratedStoryWrap = document.querySelector('#integratedStoryBody')?.closest('.integrated-previous-story-wrap');
+    if (integratedStoryWrap) integratedStoryWrap.classList.remove('is-collapsed');
     if (previousStoryToggle) previousStoryToggle.setAttribute('aria-expanded', 'true');
     const candidatePreviewContainer = document.getElementById('integratedCandidatePreviewContainer');
     if (candidatePreviewContainer) {
@@ -13936,10 +13870,12 @@ function renderAdminContentList() {
         // 이전까지 채택된 스토리 영역을 부드럽게 접고 펼칩니다.
         function toggleWriterPreviousStory() {
             const panel = document.getElementById('writerPreviousStoryPanel');
+            const wrap = document.getElementById('writerPreviousStoryWrap');
             const button = document.getElementById('writerPreviousStoryToggle');
             if (!panel || !button) return;
             const willOpen = !panel.classList.contains('is-open');
             panel.classList.toggle('is-open', willOpen);
+            if (wrap) wrap.classList.toggle('is-collapsed', !willOpen);
             panel.setAttribute('aria-hidden', String(!willOpen));
             button.setAttribute('aria-expanded', String(willOpen));
         }
@@ -13947,10 +13883,12 @@ function renderAdminContentList() {
         // 실제 릴레이 상세정보 모달의 이전 스토리 커튼 토글
         function toggleIntegratedPreviousStory() {
             const panel = document.getElementById('integratedStoryBody');
+            const wrap = panel ? panel.closest('.integrated-previous-story-wrap') : null;
             const button = document.getElementById('integratedPreviousStoryToggle');
             if (!panel || !button) return;
             const willOpen = panel.classList.contains('is-collapsed');
             panel.classList.toggle('is-collapsed', !willOpen);
+            if (wrap) wrap.classList.toggle('is-collapsed', !willOpen);
             panel.setAttribute('aria-hidden', String(!willOpen));
             button.setAttribute('aria-expanded', String(willOpen));
         }
@@ -14003,6 +13941,8 @@ function renderAdminContentList() {
         previousPanel.classList.add('is-open');
         previousPanel.setAttribute('aria-hidden', 'false');
     }
+    const writerStoryWrap = document.getElementById('writerPreviousStoryWrap');
+    if (writerStoryWrap) writerStoryWrap.classList.remove('is-collapsed');
     if (previousToggle) previousToggle.setAttribute('aria-expanded', 'true');
 
     const bodyEl = document.getElementById('writerBody');
