@@ -11871,24 +11871,47 @@ function renderArchiveList(page) {
             }
         }
 
-        function renderArchiveChapterOnePreview(item) {
+        function renderArchiveChapterOnePreview(item, previewData = null) {
             const panel = document.getElementById('archivePreviewChapterOne');
             const subtitleEl = document.getElementById('archivePreviewChapterOneSubtitle');
             const excerptEl = document.getElementById('archivePreviewChapterOneExcerpt');
             if (!panel || !subtitleEl || !excerptEl) return;
 
-            const chapters = Array.isArray(item?.chapters) ? item.chapters : [];
-            const chapterOne = chapters.find(ch => Number(ch?.ch ?? ch?.chapter ?? 0) === 1) || chapters[0] || {};
-            const subtitle = String(
-                chapterOne.subtitle || chapterOne.title || item?.chapterOneSubtitle || item?.subtitle || 'Chapter 1'
+            subtitleEl.textContent = String(
+                previewData?.subtitle || item?.chapterOneSubtitle || item?.subtitle || 'Chapter 1'
             ).trim();
-            const content = String(
-                chapterOne.content || chapterOne.body || chapterOne.text || item?.chapterOnePreview || item?.desc || ''
-            ).replace(/\\r\\n?/g, '\\n').trim();
-
-            subtitleEl.textContent = subtitle;
-            excerptEl.textContent = content || 'A preview of the opening chapter will appear here.';
+            excerptEl.textContent = previewData?.previewText
+                ? String(previewData.previewText)
+                : '1화 미리보기를 불러오는 중입니다...';
             panel.style.display = 'block';
+        }
+
+        async function loadArchiveChapterOnePreview(item) {
+            renderArchiveChapterOnePreview(item);
+            const archiveId = String(item?.archiveId || item?.id || '').trim();
+            const subtitleEl = document.getElementById('archivePreviewChapterOneSubtitle');
+            const excerptEl = document.getElementById('archivePreviewChapterOneExcerpt');
+            if (!archiveId || !excerptEl) {
+                if (excerptEl) excerptEl.textContent = '미리보기 정보를 찾을 수 없습니다.';
+                return;
+            }
+
+            try {
+                const baseUrl = String(BACKEND_URL || 'https://deep-blue-server.onrender.com').replace(/\/+$/, '');
+                const response = await fetch(
+                    `${baseUrl}/api/archive/${encodeURIComponent(archiveId)}/preview`,
+                    { cache: 'no-store' }
+                );
+                const result = await response.json().catch(() => ({}));
+                if (!response.ok || !result.success) {
+                    throw new Error(result.message || '미리보기를 불러오지 못했습니다.');
+                }
+                if (subtitleEl) subtitleEl.textContent = String(result.subtitle || 'Chapter 1');
+                excerptEl.textContent = String(result.previewText || '아직 공개할 수 있는 1화 본문이 없습니다.');
+            } catch (error) {
+                console.error('Archive Chapter 1 preview load error:', error);
+                excerptEl.textContent = '1화 미리보기를 불러오지 못했습니다. 잠시 후 다시 시도해주세요.';
+            }
         }
 
         async function openArchivePreview(item) {
@@ -11908,6 +11931,7 @@ function renderArchiveList(page) {
             if (credit) { credit.style.display = 'none'; credit.textContent = ''; }
             if (purchase) purchase.textContent = `${t('archive_preview_purchase')} · ${getArchiveBookPrice(item).toFixed(1)} PI`;
             openModal('archivePreviewModal');
+            loadArchiveChapterOnePreview(item);
             await loadArchivePreviewReviews(item);
             // 로그인 토큰이 이미 있을 때만 선결제 크레딧을 미리 계산합니다.
             if (item.type === 'creator' && piAccessToken && credit) {
