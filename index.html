@@ -2358,11 +2358,11 @@ body.landing-mode .landing-info-card b {
 </head>
 
 <body class="landing-mode">
-    <div id="piAuthLoadingOverlay" aria-live="polite" aria-label="Connecting to Pi Network" class="">
+    <div id="piAuthLoadingOverlay" aria-live="polite" aria-label="Loading account and story data" class="is-visible">
         <img class="auth-logo" src="logo.png" alt="Deep Blue Sea">
         <div class="auth-spinner" aria-hidden="true"></div>
         <div class="auth-title">DEEP BLUE SEA</div>
-        <div class="auth-caption">Connecting to Pi Network...</div>
+        <div class="auth-caption">계정 및 작품 정보를 불러오는 중...</div>
     </div>  
 <div class="ios-fixed-landing-bg" id="iosFixedLandingBg" aria-hidden="true"></div>
     <div class="drawer-overlay" id="drawerOverlay" onclick="closeDrawer()"></div>
@@ -2504,14 +2504,14 @@ body.landing-mode .landing-info-card b {
                 </div>
                 <div class="hub-action-btn-card" onclick="showRelayListView('write')">
                     <div>
-                        <div style="font-size: 0.98rem; font-weight: 800; color: var(--success-green); margin-bottom: 2px;">📖릴레이 참여 가능한 글목록 보기 <br>(<span id="relayWriteCountBadge">불러오기 실패</span>)</div>
+                        <div style="font-size: 0.98rem; font-weight: 800; color: var(--success-green); margin-bottom: 2px;">📖릴레이 참여 가능한 글목록 보기 <br>(<span id="relayWriteCountBadge">불러오는 중...</span>)</div>
                         <div style="font-size: 0.78rem; color: var(--text-sub);">집필 경쟁이 진행 중인 릴레이에 도전하세요.</div>
                     </div>
                     <div style="font-weight: 700; color: var(--success-green);">목록보기 ➔</div>
                 </div>
                 <div class="hub-action-btn-card" onclick="showRelayListView('vote')">
                     <div>
-                        <div style="font-size: 0.98rem; font-weight: 800; color: var(--warning-orange); margin-bottom: 2px;">🗳️릴레이 후보에 투표하기 <br>(<span id="relayVoteCountBadge">불러오기 실패</span>)</div>
+                        <div style="font-size: 0.98rem; font-weight: 800; color: var(--warning-orange); margin-bottom: 2px;">🗳️릴레이 후보에 투표하기 <br>(<span id="relayVoteCountBadge">불러오는 중...</span>)</div>
                         <div style="font-size: 0.78rem; color: var(--text-sub);">독자로 참여하여 마음에 드는 후보작에 투표하세요.</div>
                     </div>
                     <div style="font-weight: 700; color: var(--warning-orange);">투표소 ➔</div>
@@ -2541,7 +2541,27 @@ body.landing-mode .landing-info-card b {
                     </select>
                 </div>
 
-                <div id="relay-card-container" class="board-list-container"><p style="text-align:center; color:var(--text-sub); padding:30px;">진행 중인 스토리 릴레이가 없습니다.</p></div>
+                <div id="relay-card-container" class="board-list-container">
+                <div class="relay-list-row-v2" onclick="handleListCardClick('card_1796748854216')">
+                    <div class="relay-list-left">
+                        <div class="relay-list-line1">
+                            <span class="list-item-num-top">#1</span>
+                            <span class="relay-list-nation">KR</span>
+                            <span class="relay-list-title">무제 테스트</span>
+                        </div>
+                        <div class="relay-list-line2">
+                            <span style="color: var(--primary-cyan); font-weight: 700;">3화</span>
+                            <span>·</span>
+                            <span style="color: var(--success-green); font-weight: 700;">0/10 참여중</span>
+                            <span>·</span>
+                            <span style="color: var(--warning-orange);">⏳ 00일 00:00:00</span>
+                        </div>
+                    </div>
+                    <button type="button" class="relay-list-action-box " onclick="event.stopPropagation(); handleListCardClick('card_1796748854216')">
+                        <span class="relay-list-action-main">이어쓰기</span>
+                    </button>
+                </div>
+            </div>
             </div>
         </div>
 
@@ -2571,7 +2591,7 @@ body.landing-mode .landing-info-card b {
                 </div>
                 <div class="hub-action-btn-card" onclick="showCreatorListView()">
                     <div>
-                        <div style="font-size: 0.98rem; font-weight: 800; color: var(--primary-cyan); margin-bottom: 2px;">📚오리지널 작품 연재중 목록보기<br>(<span id="creatorListCountBadge">연재 목록을 불러오지 못했습니다.</span>)</div>
+                        <div style="font-size: 0.98rem; font-weight: 800; color: var(--primary-cyan); margin-bottom: 2px;">📚오리지널 작품 연재중 목록보기<br>(<span id="creatorListCountBadge">연재 목록을 불러오는 중...</span>)</div>
                         <div style="font-size: 0.78rem; color: var(--text-sub);">크리에이터들이 연재 중인 명작들을 탐색하세요.</div>
                     </div>
                     <div style="font-weight: 700; color: var(--primary-cyan);">목록보기 ➔</div>
@@ -2601,7 +2621,63 @@ body.landing-mode .landing-info-card b {
                     </select>
                 </div>
 
-                <div id="creator-card-container" class="board-list-container"><p style="text-align:center; color:var(--text-sub); padding:30px;">해당하는 오리지널 시리즈가 없습니다.</p></div>
+                <div id="creator-card-container" class="board-list-container">
+                <div class="creator-list-row-v2" onclick="openCreatorReadModal('테스트 오리지널 (결제검증용)', 3, 'test_creator')">
+                    <div class="creator-list-left">
+                        <div class="creator-list-line1">
+                            <span class="list-item-num-top">#2</span>
+                            <span class="relay-list-nation">KR</span>
+                            <span class="relay-list-title">테스트 오리지널 (결제검증용)</span>
+                        </div>
+                        <div class="creator-list-line2">
+                            <span style="color: var(--primary-cyan); font-weight: 700;">단편</span>
+                            <span>·</span>
+                            <span>소설</span>
+                            <span>·</span>
+                            <span style="color: var(--warning-orange); font-weight: 700;">판타지</span>
+                            <span>·</span>
+                            <span style="color: var(--success-green); font-weight: 700;">3화 연재중</span>
+                            <span>·</span>
+                            <span>작가: test_creator</span>
+                        </div>
+                        
+                    </div>
+                    <span class="board-col-action" style="display: flex; flex-direction: column; gap: 4px; align-items: stretch; flex-shrink: 0;">
+                        <button type="button" class="board-mini-btn" onclick="event.stopPropagation(); openCreatorReadModal('테스트 오리지널 (결제검증용)', 3, 'test_creator')">작품 보기</button>
+                        <button type="button" class="creator-work-follow" title="구독" onclick="event.stopPropagation(); toggleCreatorWorkFollow('테스트 오리지널 (결제검증용)', '')">구독+</button>
+                        <button type="button" class="board-mini-btn" style="margin-top: 8px; border-color: var(--success-green); color: var(--success-green); background: rgba(74,222,128,0.12);" onclick="event.stopPropagation(); toggleFollow('test_creator')">+ 작가 팔로우</button>
+            
+                    </span>
+                </div>
+            
+                <div class="creator-list-row-v2" onclick="openCreatorReadModal('애국가', 2, 'wnalsdud88')">
+                    <div class="creator-list-left">
+                        <div class="creator-list-line1">
+                            <span class="list-item-num-top">#1</span>
+                            <span class="relay-list-nation">KR</span>
+                            <span class="relay-list-title">애국가</span>
+                        </div>
+                        <div class="creator-list-line2">
+                            <span style="color: var(--primary-cyan); font-weight: 700;">단편</span>
+                            <span>·</span>
+                            <span>시나리오</span>
+                            <span>·</span>
+                            <span style="color: var(--warning-orange); font-weight: 700;">역사</span>
+                            <span>·</span>
+                            <span style="color: var(--success-green); font-weight: 700;">2화 연재중</span>
+                            <span>·</span>
+                            <span>작가: wnalsdud88</span>
+                        </div>
+                        
+                    </div>
+                    <span class="board-col-action" style="display: flex; flex-direction: column; gap: 4px; align-items: stretch; flex-shrink: 0;">
+                        <button type="button" class="board-mini-btn" onclick="event.stopPropagation(); openCreatorReadModal('애국가', 2, 'wnalsdud88')">작품 보기</button>
+                        <button type="button" class="creator-work-follow" title="구독" onclick="event.stopPropagation(); toggleCreatorWorkFollow('애국가', '')">구독+</button>
+                        <button type="button" class="board-mini-btn" style="margin-top: 8px; border-color: var(--success-green); color: var(--success-green); background: rgba(74,222,128,0.12);" onclick="event.stopPropagation(); toggleFollow('wnalsdud88')">+ 작가 팔로우</button>
+            
+                    </span>
+                </div>
+            </div>
             </div>
         </div>
 
@@ -2715,7 +2791,7 @@ body.landing-mode .landing-info-card b {
             </div>
             <div style="font-size: 0.88rem; color: var(--text-bright); line-height: 1.7; margin-bottom: 16px;">
                 <div style="background: rgba(56,189,248,0.1); border:1px dashed var(--primary-cyan); padding: 14px; border-radius: 12px; margin-bottom: 14px;">
-                    <div><span id="studioClaimableLabel">출금 가능 정산액 (Claimable):</span> <span style="color:var(--success-green); font-weight:800;" id="studioClaimableBalance">0.0000 PI</span></div>
+                    <div><span id="studioClaimableLabel">출금 가능 정산액 (Claimable):</span> <span style="color:var(--success-green); font-weight:800;" id="studioClaimableBalance">0.0 PI</span></div>
                     <div id="studioFeeNotice" style="font-size: 0.78rem; color: var(--text-sub); margin-top: 4px;">💡 출금 시 파이 전송 수수료 0.01 PI가 차감됩니다. (표시 금액은 총 수익금 기준)</div>
                     <button class="btn btn-primary" style="margin-top: 10px; padding: 8px;" onclick="claimCreatorEarnings()">지갑으로 수익 출금하기 (Claim)</button>
                 </div>
@@ -3083,6 +3159,38 @@ body.landing-mode .landing-info-card b {
         </div>
     </div>
 
+    <!-- 블루 아카이브 미리보기: 소장 전 별점/리뷰/댓글 확인 및 구매 -->
+    <div class="modal-overlay" id="archivePreviewModal">
+        <div class="modal-content" style="max-width: 680px;">
+            <div class="modal-header">
+                <div class="modal-title" id="archivePreviewTitle">리뷰 보기</div>
+                <button class="close-btn" onclick="closeModal('archivePreviewModal')">×</button>
+            </div>
+            <div id="archivePreviewMeta" style="color:var(--text-sub); font-size:0.82rem; margin-bottom:10px;"></div>
+            <div style="border:1px solid rgba(56,189,248,.28); border-radius:12px; padding:12px; background:rgba(8,30,48,.55); margin-bottom:12px;">
+                <div id="archivePreviewRatingSummary" style="font-weight:800; color:var(--gold-star); text-align:center; margin-bottom:10px;">⭐ 아직 등록된 별점이 없습니다.</div>
+                <div class="archive-preview-review-heading" style="font-size:.82rem; font-weight:700; margin-bottom:6px;">⭐ 별점과 한줄 후기 남기기</div>
+                <div style="display:flex; justify-content:center; gap:5px; flex-wrap:wrap; margin-bottom:8px;" id="archivePreviewRatingButtons">
+                    <button type="button" class="page-btn" onclick="selectArchivePreviewRating(1)">⭐ 1</button>
+                    <button type="button" class="page-btn" onclick="selectArchivePreviewRating(2)">⭐ 2</button>
+                    <button type="button" class="page-btn" onclick="selectArchivePreviewRating(3)">⭐ 3</button>
+                    <button type="button" class="page-btn" onclick="selectArchivePreviewRating(4)">⭐ 4</button>
+                    <button type="button" class="page-btn" onclick="selectArchivePreviewRating(5)">⭐ 5</button>
+                </div>
+                <textarea id="archivePreviewReviewText" maxlength="500" placeholder="작품에 대한 짧은 감상을 남겨주세요. (최대 500자)" style="width:100%; min-height:76px; resize:vertical;"></textarea>
+                <button type="button" class="btn btn-outline archive-preview-review-submit" style="width:100%; margin-top:8px; border-color:var(--gold-star); color:var(--gold-star);" onclick="submitArchivePreviewRating()">별점 및 후기 등록</button>
+                <div id="archivePreviewReviewStatus" style="font-size:.76rem; color:var(--text-sub); margin-top:6px; text-align:center;"></div>
+            </div>
+            <div class="archive-preview-reviews-heading" style="font-weight:800; color:var(--primary-cyan); margin:10px 0 8px;">💬 독자 리뷰</div>
+            <div id="archivePreviewReviewList" style="max-height:220px; overflow-y:auto; border:1px solid rgba(56,189,248,.2); border-radius:10px; padding:8px; margin-bottom:10px;">
+                <div style="text-align:center; color:var(--text-sub); padding:12px;">리뷰를 불러오는 중입니다...</div>
+            </div>
+            <button type="button" class="btn btn-outline archive-preview-comments-button" style="width:100%; border-color:var(--success-green); color:var(--success-green);" onclick="openArchivePreviewCommentRoom()">💬 댓글 소통방 보기</button>
+            <div id="archivePreviewCreditNotice" style="display:none; margin-top:10px; padding:10px; border:1px solid rgba(74,222,128,.35); border-radius:10px; color:var(--success-green); font-size:.82rem;"></div>
+            <button type="button" class="btn btn-primary" id="archivePreviewPurchaseButton" style="width:100%; margin-top:12px;" onclick="purchaseArchivePreviewBook()">소장하기</button>
+        </div>
+    </div>
+
     <div class="bottom-banner-ad" id="mainBannerAd">
         <div class="banner-placeholder">
             📢 <span>ADVERTISEMENT BANNER (DEEP BLUE SEA)</span>
@@ -3204,7 +3312,7 @@ body.landing-mode .landing-info-card b {
     <style>
         /* Compact icon-only curtain control: sits inside the story panel, not on its own row. */
         .writer-previous-story-toggle {
-            position: absolute !important; right: 8px !important; bottom: 8px !important;
+            position: absolute !important; left: auto !important; right: 8px !important; top: 8px !important; bottom: auto !important;
             width: 32px !important; height: 28px !important; min-height: 28px !important;
             display: flex !important; align-items: center !important; justify-content: center !important;
             padding: 0 !important; margin: 0 !important;
@@ -3225,7 +3333,8 @@ body.landing-mode .landing-info-card b {
             transition: max-height 320ms ease, opacity 220ms ease;
         }
         .writer-previous-story-panel.is-open { max-height: 390px; opacity: 1; }
-        .writer-previous-story-panel:not(.is-open) { max-height: 34px !important; height: 34px; opacity: 1; }
+        .writer-previous-story-panel:not(.is-open) { max-height: 34px !important; height: 34px !important; min-height: 0 !important; opacity: 1; }
+        .writer-previous-story-panel:not(.is-open) #writerBody { display: none !important; }
         .writer-previous-story-panel #writerBody { max-height: 350px; overflow-y: auto; margin: 0 0 12px; }
         @media (prefers-reduced-motion: reduce) {
             .writer-previous-story-panel, .writer-previous-story-chevron { transition: none; }
@@ -3290,7 +3399,7 @@ body.landing-mode .landing-info-card b {
     <style>
         .integrated-previous-story-wrap { position: relative; margin: 0 0 14px; }
         .integrated-previous-story-toggle {
-            position: absolute; right: 8px; bottom: 8px;
+            position: absolute; left: auto !important; right: 8px !important; top: 8px; bottom: auto !important;
             width: 32px; height: 28px; min-height: 28px;
             display: flex; align-items: center; justify-content: center;
             padding: 0; margin: 0; border: 1px solid rgba(56,189,248,.48);
@@ -3309,7 +3418,7 @@ body.landing-mode .landing-info-card b {
             transition: max-height 320ms ease, opacity 220ms ease, margin 320ms ease, padding 320ms ease;
         }
         .integrated-previous-story-panel.is-collapsed {
-            max-height: 34px !important; height: 34px !important; opacity: 0;
+            max-height: 34px !important; height: 34px !important; min-height: 0 !important; opacity: 0;
             margin: 0 !important; padding: 0 !important;
             border-width: 0 !important; overflow: hidden !important;
         }
@@ -3774,6 +3883,18 @@ body.landing-mode .landing-info-card b {
                 empty_archive_creator: '등록된 오리지널 시리즈 완결작이 없습니다.',
                 empty_archive_search: '"{query}"에 대한 검색 결과가 없습니다.',
                 archive_btn_read: '도서 읽기',
+                archive_btn_review: '리뷰 보기',
+                archive_preview_rating_prompt: '⭐ 아직 등록된 별점이 없습니다.',
+                archive_preview_review_heading: '⭐ 별점과 한줄 후기 남기기',
+                archive_preview_review_placeholder: '작품에 대한 짧은 감상을 남겨주세요. (최대 500자)',
+                archive_preview_review_submit: '별점 및 후기 등록',
+                archive_preview_reviews_heading: '💬 독자 리뷰',
+                archive_preview_comments_button: '💬 댓글 소통방 보기',
+                archive_preview_purchase: '소장하기',
+                archive_preview_loading: '리뷰를 불러오는 중입니다...',
+                archive_preview_no_reviews: '아직 등록된 한줄 후기가 없습니다.',
+                archive_preview_no_ratings: '⭐ 아직 등록된 별점이 없습니다.',
+                archive_preview_rating_summary: '⭐ {avg} / 5 · {count}개 평가',
                 archive_btn_read_price: '📖 도서 읽기 ({price} PI)',
                 archive_owners: '소장 {count}명',
                 archive_total_ch: '총 {ch}화',
@@ -4348,6 +4469,18 @@ body.landing-mode .landing-info-card b {
                 empty_archive_creator: 'No completed original series in the archive yet.',
                 empty_archive_search: 'No results found for "{query}".',
                 archive_btn_read: 'Read Book',
+                archive_btn_review: 'View Reviews',
+                archive_preview_rating_prompt: '⭐ No ratings yet.',
+                archive_preview_review_heading: '⭐ Leave a rating and short review',
+                archive_preview_review_placeholder: 'Share a short thought about this work (max 500 characters).',
+                archive_preview_review_submit: 'Submit rating and review',
+                archive_preview_reviews_heading: '💬 Reader Reviews',
+                archive_preview_comments_button: '💬 View discussion room',
+                archive_preview_purchase: 'Collect this book',
+                archive_preview_loading: 'Loading reviews...',
+                archive_preview_no_reviews: 'No short reviews yet.',
+                archive_preview_no_ratings: '⭐ No ratings yet.',
+                archive_preview_rating_summary: '⭐ {avg} / 5 · {count} ratings',
                 archive_btn_read_price: '📖 Read Book ({price} PI)',
                 archive_owners: '{count} owners',
                 archive_total_ch: '{ch} Chs',
@@ -4922,6 +5055,18 @@ body.landing-mode .landing-info-card b {
                 empty_archive_creator: '暂无已入库的原创连载完结作。',
                 empty_archive_search: '未找到与“{query}”相关的结果。',
                 archive_btn_read: '阅读图书',
+                archive_btn_review: '查看评价',
+                archive_preview_rating_prompt: '⭐ 暂无评分。',
+                archive_preview_review_heading: '⭐ 评分并留下简短评价',
+                archive_preview_review_placeholder: '分享你对作品的简短感想（最多500字）。',
+                archive_preview_review_submit: '提交评分和评价',
+                archive_preview_reviews_heading: '💬 读者评价',
+                archive_preview_comments_button: '💬 查看评论交流区',
+                archive_preview_purchase: '收藏作品',
+                archive_preview_loading: '正在加载评价...',
+                archive_preview_no_reviews: '暂无简短评价。',
+                archive_preview_no_ratings: '⭐ 暂无评分。',
+                archive_preview_rating_summary: '⭐ {avg} / 5 · {count} 条评分',
                 archive_btn_read_price: '📖 阅读图书 ({price} PI)',
                 archive_owners: '收藏 {count}人',
                 archive_total_ch: '共 {ch} 章',
@@ -5496,6 +5641,18 @@ body.landing-mode .landing-info-card b {
                 empty_archive_creator: 'Belum ada karya tamat seri orisinal di arsip.',
                 empty_archive_search: 'Tidak ada hasil pencarian untuk "{query}".',
                 archive_btn_read: 'Baca Buku',
+                archive_btn_review: 'Lihat Ulasan',
+                archive_preview_rating_prompt: '⭐ Belum ada penilaian.',
+                archive_preview_review_heading: '⭐ Beri nilai dan ulasan singkat',
+                archive_preview_review_placeholder: 'Bagikan kesan singkat tentang karya ini (maks. 500 karakter).',
+                archive_preview_review_submit: 'Kirim nilai dan ulasan',
+                archive_preview_reviews_heading: '💬 Ulasan Pembaca',
+                archive_preview_comments_button: '💬 Lihat ruang diskusi',
+                archive_preview_purchase: 'Koleksi buku ini',
+                archive_preview_loading: 'Memuat ulasan...',
+                archive_preview_no_reviews: 'Belum ada ulasan singkat.',
+                archive_preview_no_ratings: '⭐ Belum ada penilaian.',
+                archive_preview_rating_summary: '⭐ {avg} / 5 · {count} penilaian',
                 archive_btn_read_price: '📖 Baca Buku ({price} PI)',
                 archive_owners: '{count} pemilik',
                 archive_total_ch: 'Total {ch} Bab',
@@ -6070,6 +6227,18 @@ body.landing-mode .landing-info-card b {
                 empty_archive_creator: 'Aún no hay series originales completadas.',
                 empty_archive_search: 'No hay resultados para "{query}".',
                 archive_btn_read: 'Leer Libro',
+                archive_btn_review: 'Ver reseñas',
+                archive_preview_rating_prompt: '⭐ Aún no hay valoraciones.',
+                archive_preview_review_heading: '⭐ Deja una valoración y una reseña breve',
+                archive_preview_review_placeholder: 'Comparte una breve opinión sobre esta obra (máx. 500 caracteres).',
+                archive_preview_review_submit: 'Enviar valoración y reseña',
+                archive_preview_reviews_heading: '💬 Reseñas de lectores',
+                archive_preview_comments_button: '💬 Ver sala de comentarios',
+                archive_preview_purchase: 'Adquirir esta obra',
+                archive_preview_loading: 'Cargando reseñas...',
+                archive_preview_no_reviews: 'Aún no hay reseñas breves.',
+                archive_preview_no_ratings: '⭐ Aún no hay valoraciones.',
+                archive_preview_rating_summary: '⭐ {avg} / 5 · {count} valoraciones',
                 archive_btn_read_price: '📖 Leer Libro ({price} PI)',
                 archive_owners: '{count} propietarios',
                 archive_total_ch: 'Total {ch} caps.',
@@ -6644,6 +6813,18 @@ body.landing-mode .landing-info-card b {
                 empty_archive_creator: 'Chưa có series nguyên tác hoàn thành nào trong thư viện.',
                 empty_archive_search: 'Không tìm thấy kết quả cho "{query}".',
                 archive_btn_read: 'Đọc sách',
+                archive_btn_review: 'Xem đánh giá',
+                archive_preview_rating_prompt: '⭐ Chưa có đánh giá.',
+                archive_preview_review_heading: '⭐ Chấm điểm và để lại nhận xét ngắn',
+                archive_preview_review_placeholder: 'Chia sẻ cảm nhận ngắn về tác phẩm (tối đa 500 ký tự).',
+                archive_preview_review_submit: 'Gửi điểm và nhận xét',
+                archive_preview_reviews_heading: '💬 Đánh giá của độc giả',
+                archive_preview_comments_button: '💬 Xem phòng thảo luận',
+                archive_preview_purchase: 'Sưu tầm tác phẩm',
+                archive_preview_loading: 'Đang tải đánh giá...',
+                archive_preview_no_reviews: 'Chưa có nhận xét ngắn.',
+                archive_preview_no_ratings: '⭐ Chưa có đánh giá.',
+                archive_preview_rating_summary: '⭐ {avg} / 5 · {count} lượt đánh giá',
                 archive_btn_read_price: '📖 Đọc sách ({price} PI)',
                 archive_owners: '{count} người sở hữu',
                 archive_total_ch: 'Tổng {ch} chương',
@@ -7837,6 +8018,15 @@ body.landing-mode .landing-info-card b {
             setTxt('button[onclick="rateArchiveBook(4)"]', 'reader_rate_4');
             setTxt('button[onclick="rateArchiveBook(5)"]', 'reader_rate_5');
             setTxt('#archiveReaderCommentButton', 'btn_enter_comment_short');
+            setTxt('#archivePreviewTitle', 'archive_btn_review');
+            setTxt('#archivePreviewRatingSummary', 'archive_preview_rating_prompt');
+            setTxt('#archivePreviewPurchaseButton', 'archive_preview_purchase');
+            setTxt('#archivePreviewModal .archive-preview-review-heading', 'archive_preview_review_heading');
+            setTxt('#archivePreviewModal .archive-preview-review-submit', 'archive_preview_review_submit');
+            setTxt('#archivePreviewModal .archive-preview-reviews-heading', 'archive_preview_reviews_heading');
+            setTxt('#archivePreviewModal .archive-preview-comments-button', 'archive_preview_comments_button');
+            const previewReviewInput = document.getElementById('archivePreviewReviewText');
+            if (previewReviewInput) previewReviewInput.placeholder = t('archive_preview_review_placeholder');
             setTxt('#archiveReaderBottomNav button', 'reader_other_works');
 
             setTxt('#createModal .modal-title', 'modal_create_relay_title');
@@ -8631,15 +8821,31 @@ function startRelayCountdown(elementId, deadlineAt, onExpire) {
         // 🔄 백엔드 API 연동 함수군
         // ==========================================
 
+        // Render 콜드 스타트/일시적인 네트워크 지연을 고려한 공개 목록 요청 헬퍼.
+        // 요청을 무한 대기시키지 않고, 30초 제한으로 최대 2회 시도합니다.
+        async function fetchPublicListWithRetry(url, options = {}, timeoutMs = 30000, retries = 1) {
+            let lastError = null;
+            for (let attempt = 0; attempt <= retries; attempt++) {
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+                try {
+                    const response = await fetch(url, { ...options, signal: controller.signal, cache: 'no-store' });
+                    if (response.ok || response.status < 500 || attempt === retries) return response;
+                    lastError = new Error(`HTTP ${response.status}`);
+                } catch (error) {
+                    lastError = error;
+                    if (attempt === retries) throw error;
+                } finally {
+                    clearTimeout(timeoutId);
+                }
+                await new Promise(resolve => setTimeout(resolve, 900));
+            }
+            throw lastError || new Error('Public list request failed');
+        }
+
         async function fetchRelayList() {
     try {
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 12000);
-
-        const response = await fetch(`${BACKEND_URL}/api/relay/list`, {
-            signal: controller.signal
-        });
-        clearTimeout(timeoutId);
+        const response = await fetchPublicListWithRetry(`${BACKEND_URL}/api/relay/list`, {}, 30000, 1);
         if (!response.ok) throw new Error(`Relay list HTTP ${response.status}`);
         const result = await response.json();
         if (!result.success || !Array.isArray(result.data)) throw new Error('Relay list response is invalid');
@@ -8762,14 +8968,11 @@ function startRelayCountdown(elementId, deadlineAt, onExpire) {
 }
 async function fetchCreatorList() {
     try {
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 12000);
         const baseUrl = (typeof BACKEND_URL !== 'undefined' && BACKEND_URL)
             ? BACKEND_URL
             : 'https://deep-blue-server.onrender.com';
 
-        const response = await fetch(`${baseUrl}/api/creator/list`, { signal: controller.signal });
-        clearTimeout(timeoutId);
+        const response = await fetchPublicListWithRetry(`${baseUrl}/api/creator/list`, {}, 30000, 1);
         if (!response.ok) throw new Error(`Creator list HTTP ${response.status}`);
         const result = await response.json();
         if (!result.success || !Array.isArray(result.data)) throw new Error('Creator list response is invalid');
@@ -9170,13 +9373,10 @@ async function fetchCreatorList() {
         
 async function fetchArchiveListFromServer() {
     try {
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 5000);
         const baseUrl = (typeof BACKEND_URL !== 'undefined' && BACKEND_URL)
             ? BACKEND_URL
             : 'https://deep-blue-server.onrender.com';
-        const res = await fetch(`${baseUrl}/api/archive/list`, { signal: controller.signal });
-        clearTimeout(timeoutId);
+        const res = await fetchPublicListWithRetry(`${baseUrl}/api/archive/list`, {}, 30000, 1);
         const result = await res.json().catch(() => ({}));
         if (res.ok && result.success && Array.isArray(result.data)) {
             const serverBooks = result.data.map(b => {
@@ -9284,11 +9484,17 @@ function parseArchiveMeta(item) {
             updateRelayHubBadges();
             updateCreatorHubBadges();
 
-            // 공개 목록은 Pi 로그인 여부와 관계없이 먼저 불러옵니다.
-            // 외부 Safari에서는 Pi.authenticate가 대기하거나 응답하지 않을 수 있으므로
-            // 공개 목록 로딩이 인증 절차에 종속되지 않도록 분리합니다.
+            // 공개 목록과 Pi 인증을 병렬로 시작하되, 첫 화면 로딩은 공개 목록 응답까지 기다립니다.
+            // Render 콜드 스타트로 인한 지연을 고려해 최대 65초까지만 대기합니다.
             renderAllSubscriptionActivities();
             renderAlarmList();
+
+            const authOverlay = document.getElementById('piAuthLoadingOverlay');
+            if (authOverlay) {
+                authOverlay.classList.add('is-visible');
+                const caption = authOverlay.querySelector('.auth-caption');
+                if (caption) caption.textContent = '계정 및 작품 정보를 불러오는 중...';
+            }
 
             const publicListLoads = Promise.allSettled([
                 fetchRelayList(),
@@ -9296,34 +9502,32 @@ function parseArchiveMeta(item) {
                 typeof fetchArchiveListFromServer === 'function' ? fetchArchiveListFromServer() : Promise.resolve()
             ]);
 
-            // 앱 접속 시 Pi 인증은 백그라운드에서 시도합니다.
-            // 인증이 지연되거나 실패해도 공개 작품 목록은 계속 표시됩니다.
-            if (window.Pi && typeof window.Pi.authenticate === 'function' && typeof initPiAuth === 'function') {
-                const authOverlay = document.getElementById('piAuthLoadingOverlay');
-                if (authOverlay) authOverlay.classList.add('is-visible');
-                let authFallbackTimer;
-                const authAttempt = initPiAuth({ silent: true }).catch(error => {
-                    console.warn('Pi 자동 인증을 건너뜁니다. 공개 목록은 계속 로드됩니다.', error);
+            let authFallbackTimer;
+            const authAttempt = (window.Pi && typeof window.Pi.authenticate === 'function' && typeof initPiAuth === 'function')
+                ? initPiAuth({ silent: true }).catch(error => {
+                    console.warn('Pi 자동 인증을 건너뜁니다. 공개 목록은 계속 표시됩니다.', error);
                     return null;
-                });
-                // Keep the brief loading screen tied to authentication, but never block the app indefinitely.
-                const authFallback = new Promise(resolve => {
-                    authFallbackTimer = setTimeout(() => resolve('timeout'), 12000);
-                });
-                Promise.race([authAttempt, authFallback]).finally(() => {
-                    clearTimeout(authFallbackTimer);
-                    if (authOverlay) {
-                        authOverlay.classList.remove('is-visible');
-                        authOverlay.classList.add('is-hiding');
-                        setTimeout(() => authOverlay.classList.remove('is-hiding'), 320);
-                    }
-                });
-            }
+                })
+                : Promise.resolve(null);
+            const authBounded = Promise.race([
+                authAttempt,
+                new Promise(resolve => { authFallbackTimer = setTimeout(() => resolve('timeout'), 30000); })
+            ]);
+            const startupBounded = Promise.race([
+                Promise.all([publicListLoads, authBounded]),
+                new Promise(resolve => setTimeout(() => resolve('startup-timeout'), 65000))
+            ]);
 
             if (typeof fetchSubscriptionsFromServer === 'function') {
                 fetchSubscriptionsFromServer();
             }
-            await publicListLoads;
+            await startupBounded;
+            clearTimeout(authFallbackTimer);
+            if (authOverlay) {
+                authOverlay.classList.remove('is-visible');
+                authOverlay.classList.add('is-hiding');
+                setTimeout(() => authOverlay.classList.remove('is-hiding'), 320);
+            }
             updateRelayHubBadges();
             updateCreatorHubBadges();
             renderStudioHistoryList();
@@ -11467,8 +11671,11 @@ function renderArchiveList(page) {
 
         let listSubBadgeHtml = `<span class="read-btn-price">(${bookPrice.toFixed(1)} PI)</span>`;
         let listBtnInlineStyle = '';
-        let cardReadBtnText = t('archive_btn_read_price', { price: bookPrice.toFixed(1) });
+        let cardReadBtnText = t('archive_btn_review');
         let cardBtnInlineStyle = '';
+        const ratingCount = Number(item.ratingCount) || 0;
+        const ratingAverage = ratingCount ? (Number(item.ratingSum || 0) / ratingCount).toFixed(1) : '—';
+        const ratingSummaryHtml = `<span style="color:var(--gold-star);font-weight:700;">⭐ ${ratingAverage} (${ratingCount})</span>`;
 
         if (isMyArchive) {
             listSubBadgeHtml = `<span class="read-btn-price" style="color: var(--warning-orange); font-weight: 800;">${t('archive_creator_free_badge')}</span>`;
@@ -11501,10 +11708,12 @@ function renderArchiveList(page) {
                             <span style="color: var(--success-green); font-weight: 700;">${t('archive_owners', { count: ownerCount })}</span>
                             <span>·</span>
                             <span style="color: ${isMyArchive && isCreatorType ? 'var(--warning-orange)' : 'var(--text-bright)'}; font-weight: ${isMyArchive && isCreatorType ? '800' : '600'};">${formatArchiveAuthorCredit(item)}</span>
+                            <span>·</span>
+                            ${ratingSummaryHtml}
                         </div>
                     </div>
                     <span class="board-col-action" style="display:flex; flex-direction:column; align-items:center; gap:4px;">
-                        <button type="button" class="board-mini-btn archive-read-btn-2line" style="${listBtnInlineStyle}" onclick="event.stopPropagation(); openArchiveItemById('${item.id}')"><span class="read-btn-label">${t('archive_btn_read')}</span>${listSubBadgeHtml}</button>
+                        <button type="button" class="board-mini-btn archive-read-btn-2line" style="${listBtnInlineStyle}" onclick="event.stopPropagation(); openArchiveItemById('${item.id}')"><span class="read-btn-label">${isMyArchive || isPaidArchive ? t('archive_btn_read') : t('archive_btn_review')}</span>${listSubBadgeHtml}</button>
                         ${completedDateStr ? `<span style="font-size:0.68rem; color:var(--text-sub); white-space:nowrap;">${completedDateStr}</span>` : ''}
                     </span>
                 </div>
@@ -11525,7 +11734,7 @@ function renderArchiveList(page) {
                         </div>
                     </div>
                     <div class="title-with-flag"><span class="flag-badge">${item.flag || '🇰🇷'}</span><h3>${item.title}</h3></div>
-                    <div style="font-size: 0.8rem; color: ${isMyArchive && isCreatorType ? 'var(--warning-orange)' : 'var(--primary-cyan)'}; font-weight: 700; margin-bottom: 8px;">${formatArchiveAuthorCredit(item)} · <span style="color: var(--success-green);">${t('archive_owners', { count: ownerCount })}</span></div>
+                    <div style="font-size: 0.8rem; color: ${isMyArchive && isCreatorType ? 'var(--warning-orange)' : 'var(--primary-cyan)'}; font-weight: 700; margin-bottom: 8px;">${formatArchiveAuthorCredit(item)} · <span style="color: var(--success-green);">${t('archive_owners', { count: ownerCount })}</span> · ${ratingSummaryHtml}</div>
                     <p style="font-size: 0.85rem; color: var(--text-sub); margin-bottom: 12px;">"${item.desc}"</p>
                     <button type="button" class="btn btn-primary" style="${cardBtnInlineStyle}" onclick="event.stopPropagation(); openArchiveItemById('${item.id}')">${cardReadBtnText}</button>
                     ${completedDateStr ? `<div style="font-size: 0.76rem; color: var(--text-sub); margin-top: 8px; text-align: center;">${t('archive_completed_date', { date: completedDateStr })}</div>` : ''}
@@ -11692,14 +11901,118 @@ function renderArchiveList(page) {
             return fullBook;
         }
 
-        function openArchiveItemById(id) {
-            const item = (Array.isArray(archiveDataList) ? archiveDataList.find(a => a.id === id) : null)
-                || (Array.isArray(archiveDataList) ? archiveDataList[0] : null);
-            if (!item) {
-                alert(t('alert_book_not_found'));
+        let selectedArchivePreviewScore = 0;
+
+        function selectArchivePreviewRating(score) {
+            selectedArchivePreviewScore = Math.max(1, Math.min(5, Number(score) || 0));
+            const buttons = document.querySelectorAll('#archivePreviewRatingButtons button');
+            buttons.forEach((button, index) => {
+                button.style.background = index + 1 === selectedArchivePreviewScore ? 'var(--primary-cyan)' : '';
+                button.style.color = index + 1 === selectedArchivePreviewScore ? '#020916' : '';
+                button.style.borderColor = index + 1 === selectedArchivePreviewScore ? 'var(--primary-cyan)' : '';
+            });
+        }
+
+        async function loadArchivePreviewReviews(item) {
+            const list = document.getElementById('archivePreviewReviewList');
+            const summary = document.getElementById('archivePreviewRatingSummary');
+            if (!item || !list) return;
+            list.innerHTML = `<div style="text-align:center;color:var(--text-sub);padding:12px;">${t('archive_preview_loading')}</div>`;
+            try {
+                const baseUrl = String(BACKEND_URL || 'https://deep-blue-server.onrender.com').replace(/\/+$/, '');
+                const response = await fetch(`${baseUrl}/api/archive/${encodeURIComponent(item.id)}/reviews`, { cache: 'no-store' });
+                const result = await response.json().catch(() => ({}));
+                if (!response.ok || !result.success || !Array.isArray(result.data)) throw new Error(result.message || `HTTP ${response.status}`);
+                item.ratingSum = Number(result.ratingSum) || 0;
+                item.ratingCount = Number(result.ratingCount) || 0;
+                const average = item.ratingCount ? (item.ratingSum / item.ratingCount).toFixed(1) : '0.0';
+                if (summary) summary.textContent = item.ratingCount ? t('archive_preview_rating_summary', { avg: average, count: item.ratingCount }) : t('archive_preview_no_ratings');
+                if (!result.data.length) {
+                    list.innerHTML = `<div style="text-align:center;color:var(--text-sub);padding:12px;">${t('archive_preview_no_reviews')}</div>`;
+                } else {
+                    list.innerHTML = result.data.map(review => {
+                        const author = escapeHtml(String(review.username || 'Pioneer'));
+                        const body = escapeHtml(String(review.review || '')).replace(/\n/g, '<br>');
+                        const date = review.createdAt ? new Date(review.createdAt).toLocaleDateString() : '';
+                        return `<div style="padding:9px 4px;border-bottom:1px solid rgba(56,189,248,.14);"><div style="display:flex;justify-content:space-between;gap:8px;font-size:.78rem;color:var(--text-sub);"><b style="color:var(--gold-star);">⭐ ${Number(review.score) || 0}/5 · ${author}</b><span>${escapeHtml(date)}</span></div><div style="font-size:.84rem;margin-top:5px;">${body || '<span style="color:var(--text-sub);">별점만 등록했습니다.</span>'}</div></div>`;
+                    }).join('');
+                }
+                renderArchiveList();
+            } catch (error) {
+                console.warn('Archive review preview load failed:', error);
+                list.innerHTML = '<div style="text-align:center;color:var(--text-sub);padding:12px;">리뷰를 불러오지 못했습니다. 잠시 후 다시 시도해주세요.</div>';
+            }
+        }
+
+        async function openArchivePreview(item) {
+            activeArchiveReaderItem = item;
+            selectedArchivePreviewScore = 0;
+            const title = document.getElementById('archivePreviewTitle');
+            const meta = document.getElementById('archivePreviewMeta');
+            const reviewInput = document.getElementById('archivePreviewReviewText');
+            const status = document.getElementById('archivePreviewReviewStatus');
+            const credit = document.getElementById('archivePreviewCreditNotice');
+            const purchase = document.getElementById('archivePreviewPurchaseButton');
+            if (title) title.textContent = item.title || '작품 리뷰 보기';
+            if (meta) meta.textContent = `${item.totalCh || item.chapters?.length || 0}화 · ${item.creatorName || item.author || 'Pioneer'} · 소장료 ${getArchiveBookPrice(item).toFixed(1)} PI`;
+            if (reviewInput) reviewInput.value = '';
+            if (status) status.textContent = '';
+            if (credit) { credit.style.display = 'none'; credit.textContent = ''; }
+            if (purchase) purchase.textContent = `${t('archive_preview_purchase')} · ${getArchiveBookPrice(item).toFixed(1)} PI`;
+            openModal('archivePreviewModal');
+            await loadArchivePreviewReviews(item);
+            // 로그인 토큰이 이미 있을 때만 선결제 크레딧을 미리 계산합니다.
+            if (item.type === 'creator' && piAccessToken && credit) {
+                try {
+                    const baseUrl = String(BACKEND_URL || 'https://deep-blue-server.onrender.com').replace(/\/+$/, '');
+                    const response = await fetch(`${baseUrl}/api/archive/quote?${new URLSearchParams({ archiveId: item.id })}`, { cache: 'no-store', headers: { 'Authorization': `Bearer ${piAccessToken}` } });
+                    const quote = await response.json().catch(() => ({}));
+                    if (response.ok && quote.success && Number(quote.creditPi) > 0) {
+                        credit.textContent = Number(quote.amountDuePi) <= 0
+                            ? `기존 오리지널 회차 구매 ${Number(quote.creditPi).toFixed(4)} PI로 소장료가 모두 충당되어 추가 결제 없이 읽을 수 있습니다.`
+                            : `기존 오리지널 회차 구매 ${Number(quote.creditPi).toFixed(4)} PI가 차감되어, 추가 소장 결제액은 ${Number(quote.amountDuePi).toFixed(4)} PI입니다.`;
+                        credit.style.display = 'block';
+                        if (purchase) purchase.textContent = Number(quote.amountDuePi) <= 0
+                            ? '추가 결제 없이 읽기'
+                            : `${Number(quote.amountDuePi).toFixed(4)} PI 추가 결제하기`;
+                    }
+                } catch (error) { console.warn('Archive preview credit quote skipped:', error); }
+            }
+        }
+
+        function openArchivePreviewCommentRoom() {
+            if (!activeArchiveReaderItem) return;
+            openWorkCommentModal({ workType: 'archive', workId: activeArchiveReaderItem.id, workTitle: activeArchiveReaderItem.title, creatorAuthor: activeArchiveReaderItem.creatorName || '' });
+        }
+
+        async function purchaseArchivePreviewBook() {
+            if (!activeArchiveReaderItem) return;
+            const item = activeArchiveReaderItem;
+            closeModal('archivePreviewModal');
+            await buyAndReadArchive(item.id, item.title, getArchiveBookPrice(item));
+        }
+
+        async function submitArchivePreviewRating() {
+            if (!selectedArchivePreviewScore) { alert('먼저 별점을 선택해주세요.'); return; }
+            const review = String(document.getElementById('archivePreviewReviewText')?.value || '').trim();
+            await rateArchiveBook(selectedArchivePreviewScore, review);
+            if (activeArchiveReaderItem) await loadArchivePreviewReviews(activeArchiveReaderItem);
+        }
+
+        async function openArchiveItemById(id) {
+            const item = (Array.isArray(archiveDataList) ? archiveDataList.find(a => a.id === id) : null);
+            if (!item) { alert(t('alert_book_not_found')); return; }
+            if (isMyArchiveBook(item) || isArchiveBookOwnedLocal(item)) {
+                await buyAndReadArchive(item.id, item.title, getArchiveBookPrice(item));
                 return;
             }
-            buyAndReadArchive(item.id, item.title, getArchiveBookPrice(item));
+            const owned = await checkArchiveBookPurchased({ archiveId: item.id, bookTitle: item.title, userId: currentUserId });
+            if (owned) {
+                renderArchiveList();
+                await buyAndReadArchive(item.id, item.title, getArchiveBookPrice(item));
+                return;
+            }
+            await openArchivePreview(item);
         }
 
         async function buyAndReadArchive(id, title, price) {
@@ -11796,7 +12109,7 @@ function renderArchiveList(page) {
                     return;
                 }
                 if (Number(quoteData.creditPi) > 0) {
-                    alert(`기존 오리지널 회차 구매 ${Number(quoteData.creditPi).toFixed(1)} PI를 인정하여, 블루 아카이브 추가 결제액은 ${amountToPay.toFixed(1)} PI입니다.`);
+                    alert(`기존 오리지널 회차 구매 ${Number(quoteData.creditPi).toFixed(4)} PI를 인정하여, 블루 아카이브 추가 결제액은 ${amountToPay.toFixed(4)} PI입니다.`);
                 }
             }
 
@@ -15122,7 +15435,7 @@ async function submitCreatorContinueChapter() {
 }
 
         // ⭐ 작품 별점 매기기 (서버 DB 저장, Pi 계정당 작품별 1회)
-async function rateArchiveBook(score) {
+async function rateArchiveBook(score, reviewText = '') {
     if (!activeArchiveReaderItem) return;
 
     const selectedScore = Number(score);
@@ -15157,7 +15470,7 @@ async function rateArchiveBook(score) {
                     'Content-Type': 'application/json',
                     'Authorization': `Bearer ${piAccessToken}`
                 },
-                body: JSON.stringify({ archiveId, score: selectedScore }),
+                body: JSON.stringify({ archiveId, score: selectedScore, review: String(reviewText || '').trim().slice(0, 500) }),
                 signal: controller.signal
             });
         } finally {
@@ -15185,6 +15498,8 @@ async function rateArchiveBook(score) {
         const avg = activeArchiveReaderItem.ratingCount
             ? (activeArchiveReaderItem.ratingSum / activeArchiveReaderItem.ratingCount).toFixed(1)
             : '0.0';
+        const previewStatus = document.getElementById('archivePreviewReviewStatus');
+        if (previewStatus) previewStatus.textContent = result.alreadyRated ? '기존 별점에 후기를 반영했습니다.' : '별점과 후기가 등록되었습니다.';
         const statusEl = document.getElementById('archiveRatingStatusText');
         if (statusEl) {
             statusEl.innerText = t('js_rating_status_short', {
