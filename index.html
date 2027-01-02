@@ -2358,7 +2358,7 @@ body.landing-mode .landing-info-card b {
 </head>
 
 <body class="landing-mode">
-    <div id="piAuthLoadingOverlay" aria-live="polite" aria-label="Loading account and story data" class="is-visible">
+    <div id="piAuthLoadingOverlay" aria-live="polite" aria-label="Loading account and story data" class="">
         <img class="auth-logo" src="logo.png" alt="Deep Blue Sea">
         <div class="auth-spinner" aria-hidden="true"></div>
         <div class="auth-title">DEEP BLUE SEA</div>
@@ -3074,6 +3074,8 @@ body.landing-mode .landing-info-card b {
         <button class="page-btn" onclick="rateArchiveBook(4)">⭐ 4점</button>
         <button class="page-btn" onclick="rateArchiveBook(5)">⭐ 5점</button>
     </div>
+    <label for="archiveReaderReviewText" class="form-label" style="display:block; text-align:left; margin:10px 0 5px; font-size:.8rem;">한줄 코멘트 (최대 200자)</label>
+    <textarea id="archiveReaderReviewText" class="form-control" maxlength="200" rows="3" placeholder="이 작품에 대한 감상을 남겨주세요 (최대 200자)..." style="width:100%; height:72px; min-height:72px; max-height:72px; resize:none; font-size:.86rem; margin:0;"></textarea>
 </div>
             <button type="button" id="archiveReaderCommentButton" class="btn btn-outline" style="border-color: var(--success-green); color: var(--success-green); margin-bottom: 10px;" onclick="openChapterCommentModal()">💬 댓글 소통방 입장하기</button>
 
@@ -3093,23 +3095,13 @@ body.landing-mode .landing-info-card b {
             <div id="archivePreviewMeta" style="color:var(--text-sub); font-size:0.82rem; margin-bottom:10px;"></div>
             <div style="border:1px solid rgba(56,189,248,.28); border-radius:12px; padding:12px; background:rgba(8,30,48,.55); margin-bottom:12px;">
                 <div id="archivePreviewRatingSummary" style="font-weight:800; color:var(--gold-star); text-align:center; margin-bottom:10px;">⭐ 아직 등록된 별점이 없습니다.</div>
-                <div class="archive-preview-review-heading" style="font-size:.82rem; font-weight:700; margin-bottom:6px;">⭐ 별점과 한줄 후기 남기기</div>
-                <div style="display:flex; justify-content:center; gap:5px; flex-wrap:wrap; margin-bottom:8px;" id="archivePreviewRatingButtons">
-                    <button type="button" class="page-btn" onclick="selectArchivePreviewRating(1)">⭐ 1</button>
-                    <button type="button" class="page-btn" onclick="selectArchivePreviewRating(2)">⭐ 2</button>
-                    <button type="button" class="page-btn" onclick="selectArchivePreviewRating(3)">⭐ 3</button>
-                    <button type="button" class="page-btn" onclick="selectArchivePreviewRating(4)">⭐ 4</button>
-                    <button type="button" class="page-btn" onclick="selectArchivePreviewRating(5)">⭐ 5</button>
-                </div>
-                <textarea id="archivePreviewReviewText" maxlength="500" placeholder="작품에 대한 짧은 감상을 남겨주세요. (최대 500자)" style="width:100%; min-height:76px; resize:vertical;"></textarea>
-                <button type="button" class="btn btn-outline archive-preview-review-submit" style="width:100%; margin-top:8px; border-color:var(--gold-star); color:var(--gold-star);" onclick="submitArchivePreviewRating()">별점 및 후기 등록</button>
-                <div id="archivePreviewReviewStatus" style="font-size:.76rem; color:var(--text-sub); margin-top:6px; text-align:center;"></div>
+
             </div>
             <div class="archive-preview-reviews-heading" style="font-weight:800; color:var(--primary-cyan); margin:10px 0 8px;">💬 독자 리뷰</div>
             <div id="archivePreviewReviewList" style="max-height:220px; overflow-y:auto; border:1px solid rgba(56,189,248,.2); border-radius:10px; padding:8px; margin-bottom:10px;">
                 <div style="text-align:center; color:var(--text-sub); padding:12px;">리뷰를 불러오는 중입니다...</div>
             </div>
-            <button type="button" class="btn btn-outline archive-preview-comments-button" style="width:100%; border-color:var(--success-green); color:var(--success-green);" onclick="openArchivePreviewCommentRoom()">💬 댓글 소통방 보기</button>
+            <button type="button" class="btn btn-outline archive-preview-comments-button" style="width:100%; border-color:var(--success-green); color:var(--success-green);" onclick="openArchivePreviewCommentRoom()">💬 댓글 소통방 입장하기</button>
             <div id="archivePreviewCreditNotice" style="display:none; margin-top:10px; padding:10px; border:1px solid rgba(74,222,128,.35); border-radius:10px; color:var(--success-green); font-size:.82rem;"></div>
             <button type="button" class="btn btn-primary" id="archivePreviewPurchaseButton" style="width:100%; margin-top:12px;" onclick="purchaseArchivePreviewBook()">소장하기</button>
         </div>
@@ -3391,7 +3383,7 @@ body.landing-mode .landing-info-card b {
             <!-- 3-1. 슬롯 확보 시 바로 열리는 작성 창 -->
             <div id="integratedInlineEditor" style="display: none; margin-top: 10px; padding-top: 12px; border-top: 1px solid rgba(56,189,248,0.22);">
                 <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px;">
-                    <span style="font-size: 0.84rem; font-weight: 800; color: var(--success-green);">✍️ 이어쓰기 작성</span>
+                    <span id="integratedInlineWriteHeader" style="font-size: 0.84rem; font-weight: 800; color: var(--success-green);">✍️ 이어쓰기 작성</span>
                     <span id="integratedCountdownText" style="font-size: 0.75rem; color: var(--warning-orange); font-weight: 700; white-space: nowrap;">⏳ 00일 00:00:00</span>
                 </div>
                 <div class="form-group" style="margin-bottom: 10px;">
@@ -3821,7 +3813,7 @@ body.landing-mode .landing-info-card b {
                 archive_preview_review_placeholder: '작품에 대한 짧은 감상을 남겨주세요. (최대 500자)',
                 archive_preview_review_submit: '별점 및 후기 등록',
                 archive_preview_reviews_heading: '💬 독자 리뷰',
-                archive_preview_comments_button: '💬 댓글 소통방 보기',
+                archive_preview_comments_button: '💬 댓글 소통방 입장하기',
                 archive_preview_purchase: '소장하기',
                 archive_preview_loading: '리뷰를 불러오는 중입니다...',
                 archive_preview_no_reviews: '아직 등록된 한줄 후기가 없습니다.',
@@ -4407,7 +4399,7 @@ body.landing-mode .landing-info-card b {
                 archive_preview_review_placeholder: 'Share a short thought about this work (max 500 characters).',
                 archive_preview_review_submit: 'Submit rating and review',
                 archive_preview_reviews_heading: '💬 Reader Reviews',
-                archive_preview_comments_button: '💬 View discussion room',
+                archive_preview_comments_button: '💬 Enter Comment Room',
                 archive_preview_purchase: 'Collect this book',
                 archive_preview_loading: 'Loading reviews...',
                 archive_preview_no_reviews: 'No short reviews yet.',
@@ -4993,7 +4985,7 @@ body.landing-mode .landing-info-card b {
                 archive_preview_review_placeholder: '分享你对作品的简短感想（最多500字）。',
                 archive_preview_review_submit: '提交评分和评价',
                 archive_preview_reviews_heading: '💬 读者评价',
-                archive_preview_comments_button: '💬 查看评论交流区',
+                archive_preview_comments_button: '💬 进入评论交流区',
                 archive_preview_purchase: '收藏作品',
                 archive_preview_loading: '正在加载评价...',
                 archive_preview_no_reviews: '暂无简短评价。',
@@ -5579,7 +5571,7 @@ body.landing-mode .landing-info-card b {
                 archive_preview_review_placeholder: 'Bagikan kesan singkat tentang karya ini (maks. 500 karakter).',
                 archive_preview_review_submit: 'Kirim nilai dan ulasan',
                 archive_preview_reviews_heading: '💬 Ulasan Pembaca',
-                archive_preview_comments_button: '💬 Lihat ruang diskusi',
+                archive_preview_comments_button: '💬 Masuk Ruang Komentar',
                 archive_preview_purchase: 'Koleksi buku ini',
                 archive_preview_loading: 'Memuat ulasan...',
                 archive_preview_no_reviews: 'Belum ada ulasan singkat.',
@@ -6165,7 +6157,7 @@ body.landing-mode .landing-info-card b {
                 archive_preview_review_placeholder: 'Comparte una breve opinión sobre esta obra (máx. 500 caracteres).',
                 archive_preview_review_submit: 'Enviar valoración y reseña',
                 archive_preview_reviews_heading: '💬 Reseñas de lectores',
-                archive_preview_comments_button: '💬 Ver sala de comentarios',
+                archive_preview_comments_button: '💬 Entrar en la sala de comentarios',
                 archive_preview_purchase: 'Adquirir esta obra',
                 archive_preview_loading: 'Cargando reseñas...',
                 archive_preview_no_reviews: 'Aún no hay reseñas breves.',
@@ -6751,7 +6743,7 @@ body.landing-mode .landing-info-card b {
                 archive_preview_review_placeholder: 'Chia sẻ cảm nhận ngắn về tác phẩm (tối đa 500 ký tự).',
                 archive_preview_review_submit: 'Gửi điểm và nhận xét',
                 archive_preview_reviews_heading: '💬 Đánh giá của độc giả',
-                archive_preview_comments_button: '💬 Xem phòng thảo luận',
+                archive_preview_comments_button: '💬 Vào phòng bình luận',
                 archive_preview_purchase: 'Sưu tầm tác phẩm',
                 archive_preview_loading: 'Đang tải đánh giá...',
                 archive_preview_no_reviews: 'Chưa có nhận xét ngắn.',
@@ -7953,12 +7945,8 @@ body.landing-mode .landing-info-card b {
             setTxt('#archivePreviewTitle', 'archive_btn_review');
             setTxt('#archivePreviewRatingSummary', 'archive_preview_rating_prompt');
             setTxt('#archivePreviewPurchaseButton', 'archive_preview_purchase');
-            setTxt('#archivePreviewModal .archive-preview-review-heading', 'archive_preview_review_heading');
-            setTxt('#archivePreviewModal .archive-preview-review-submit', 'archive_preview_review_submit');
             setTxt('#archivePreviewModal .archive-preview-reviews-heading', 'archive_preview_reviews_heading');
             setTxt('#archivePreviewModal .archive-preview-comments-button', 'archive_preview_comments_button');
-            const previewReviewInput = document.getElementById('archivePreviewReviewText');
-            if (previewReviewInput) previewReviewInput.placeholder = t('archive_preview_review_placeholder');
             setTxt('#archiveReaderBottomNav button', 'reader_other_works');
 
             setTxt('#createModal .modal-title', 'modal_create_relay_title');
@@ -11601,7 +11589,7 @@ function renderArchiveList(page) {
         const isMyArchive = isMyArchiveBook(item);
         const isPaidArchive = !isMyArchive && isArchiveBookOwnedLocal(item);
 
-        let listSubBadgeHtml = `<span class="read-btn-price">(${bookPrice.toFixed(1)} PI)</span>`;
+        let listSubBadgeHtml = '';
         let listBtnInlineStyle = '';
         let cardReadBtnText = t('archive_btn_review');
         let cardBtnInlineStyle = '';
@@ -11862,12 +11850,13 @@ function renderArchiveList(page) {
                 if (!result.data.length) {
                     list.innerHTML = `<div style="text-align:center;color:var(--text-sub);padding:12px;">${t('archive_preview_no_reviews')}</div>`;
                 } else {
-                    list.innerHTML = result.data.map(review => {
+                    const commentReviews = result.data.filter(review => String(review.review || '').trim());
+                    list.innerHTML = commentReviews.length ? commentReviews.map(review => {
                         const author = escapeHtml(String(review.username || 'Pioneer'));
                         const body = escapeHtml(String(review.review || '')).replace(/\n/g, '<br>');
                         const date = review.createdAt ? new Date(review.createdAt).toLocaleDateString() : '';
-                        return `<div style="padding:9px 4px;border-bottom:1px solid rgba(56,189,248,.14);"><div style="display:flex;justify-content:space-between;gap:8px;font-size:.78rem;color:var(--text-sub);"><b style="color:var(--gold-star);">⭐ ${Number(review.score) || 0}/5 · ${author}</b><span>${escapeHtml(date)}</span></div><div style="font-size:.84rem;margin-top:5px;">${body || '<span style="color:var(--text-sub);">별점만 등록했습니다.</span>'}</div></div>`;
-                    }).join('');
+                        return `<div style="padding:9px 4px;border-bottom:1px solid rgba(56,189,248,.14);"><div style="display:flex;justify-content:space-between;gap:8px;font-size:.78rem;color:var(--text-sub);"><b style="color:var(--primary-cyan);">${author}</b><span>${escapeHtml(date)}</span></div><div style="font-size:.84rem;margin-top:5px;">${body}</div></div>`;
+                    }).join('') : `<div style="text-align:center;color:var(--text-sub);padding:12px;">${t('archive_preview_no_reviews')}</div>`;
                 }
                 renderArchiveList();
             } catch (error) {
@@ -11886,7 +11875,7 @@ function renderArchiveList(page) {
             const credit = document.getElementById('archivePreviewCreditNotice');
             const purchase = document.getElementById('archivePreviewPurchaseButton');
             if (title) title.textContent = item.title || '작품 리뷰 보기';
-            if (meta) meta.textContent = `${item.totalCh || item.chapters?.length || 0}화 · ${item.creatorName || item.author || 'Pioneer'} · 소장료 ${getArchiveBookPrice(item).toFixed(1)} PI`;
+            if (meta) meta.textContent = `${item.totalCh || item.chapters?.length || 0}화 · ${item.creatorName || item.author || 'Pioneer'}`;
             if (reviewInput) reviewInput.value = '';
             if (status) status.textContent = '';
             if (credit) { credit.style.display = 'none'; credit.textContent = ''; }
@@ -12175,6 +12164,8 @@ if (statusEl && item) {
     statusEl.innerText = t("js_rating_status", { avg, count: item.ratingCount || 0 });
 }
     // 아이폰 등 모바일 터치 레이어 꼬임 방지를 위한 z-index 보장
+    const readerReviewInput = document.getElementById('archiveReaderReviewText');
+    if (readerReviewInput) readerReviewInput.value = '';
     const modalElem = document.getElementById('archiveChapterReaderModal');
     if (modalElem) {
         modalElem.style.zIndex = '9999';
@@ -13115,6 +13106,11 @@ function renderAdminContentList() {
             if (!editorBox || !subInput || !bodyInput) return;
 
             editorBox.style.display = 'block';
+            const writeHeader = document.getElementById('integratedInlineWriteHeader');
+            if (writeHeader) {
+                const headerLabel = String(t('inline_write_header') || '✍️ 이어쓰기 작성').replace(/^✍️\s*/, '');
+                writeHeader.textContent = `✍️ ${t('js_ch_num', { ch: Number(targetCh) || 1 })} ${headerLabel}`;
+            }
             const listCommentButton = document.getElementById('integratedListCommentRoomButton');
             if (listCommentButton) listCommentButton.style.display = 'none';
 
@@ -15375,11 +15371,13 @@ async function submitCreatorContinueChapter() {
 }
 
         // ⭐ 작품 별점 매기기 (서버 DB 저장, Pi 계정당 작품별 1회)
-async function rateArchiveBook(score, reviewText = '') {
+async function rateArchiveBook(score, reviewText = null) {
     if (!activeArchiveReaderItem) return;
 
     const selectedScore = Number(score);
     if (!Number.isInteger(selectedScore) || selectedScore < 1 || selectedScore > 5) return;
+    const readerReviewInput = document.getElementById('archiveReaderReviewText');
+    const finalReviewText = String(reviewText == null ? (readerReviewInput?.value || '') : reviewText).trim().slice(0, 200);
 
     try {
         // Pi 계정 인증 토큰을 확보한 뒤 서버에서 UID를 검증해 저장한다.
@@ -15410,7 +15408,7 @@ async function rateArchiveBook(score, reviewText = '') {
                     'Content-Type': 'application/json',
                     'Authorization': `Bearer ${piAccessToken}`
                 },
-                body: JSON.stringify({ archiveId, score: selectedScore, review: String(reviewText || '').trim().slice(0, 500) }),
+                body: JSON.stringify({ archiveId, score: selectedScore, review: finalReviewText }),
                 signal: controller.signal
             });
         } finally {
