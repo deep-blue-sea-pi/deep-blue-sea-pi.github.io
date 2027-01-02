@@ -2358,7 +2358,7 @@ body.landing-mode .landing-info-card b {
 </head>
 
 <body class="landing-mode">
-    <div id="piAuthLoadingOverlay" aria-live="polite" aria-label="Loading account and story data" class="">
+    <div id="piAuthLoadingOverlay" aria-live="polite" aria-label="Loading account and story data" class="is-visible">
         <img class="auth-logo" src="logo.png" alt="Deep Blue Sea">
         <div class="auth-spinner" aria-hidden="true"></div>
         <div class="auth-title">DEEP BLUE SEA</div>
@@ -3093,6 +3093,12 @@ body.landing-mode .landing-info-card b {
                 <button class="close-btn" onclick="closeModal('archivePreviewModal')">×</button>
             </div>
             <div id="archivePreviewMeta" style="color:var(--text-sub); font-size:0.82rem; margin-bottom:10px;"></div>
+            <section id="archivePreviewChapterOne" aria-label="Chapter 1 preview" style="border:1px solid rgba(56,189,248,.3); border-radius:12px; padding:12px; background:linear-gradient(145deg,rgba(8,30,48,.78),rgba(10,35,60,.58)); margin:0 0 12px;">
+                <div style="font-size:.82rem; font-weight:800; color:var(--primary-cyan); margin-bottom:8px;">📖 Chapter 1 Preview</div>
+                <div id="archivePreviewChapterOneSubtitle" style="font-size:.9rem; font-weight:800; color:var(--text-bright); margin-bottom:7px;">Chapter 1</div>
+                <div id="archivePreviewChapterOneExcerpt" style="position:relative; height:9.3em; max-height:9.3em; overflow:hidden; line-height:1.55em; white-space:pre-wrap; overflow-wrap:anywhere; color:var(--text-main); font-size:.86rem;"></div>
+                <div aria-hidden="true" style="height:1.55em; margin-top:-1.55em; position:relative; pointer-events:none; background:linear-gradient(to bottom,rgba(8,30,48,0),rgba(8,30,48,.78) 55%,rgba(8,30,48,.98)); backdrop-filter:blur(2px); -webkit-backdrop-filter:blur(2px);"></div>
+            </section>
             <div style="border:1px solid rgba(56,189,248,.28); border-radius:12px; padding:12px; background:rgba(8,30,48,.55); margin-bottom:12px;">
                 <div id="archivePreviewRatingSummary" style="font-weight:800; color:var(--gold-star); text-align:center; margin-bottom:10px;">⭐ 아직 등록된 별점이 없습니다.</div>
 
@@ -11865,6 +11871,26 @@ function renderArchiveList(page) {
             }
         }
 
+        function renderArchiveChapterOnePreview(item) {
+            const panel = document.getElementById('archivePreviewChapterOne');
+            const subtitleEl = document.getElementById('archivePreviewChapterOneSubtitle');
+            const excerptEl = document.getElementById('archivePreviewChapterOneExcerpt');
+            if (!panel || !subtitleEl || !excerptEl) return;
+
+            const chapters = Array.isArray(item?.chapters) ? item.chapters : [];
+            const chapterOne = chapters.find(ch => Number(ch?.ch ?? ch?.chapter ?? 0) === 1) || chapters[0] || {};
+            const subtitle = String(
+                chapterOne.subtitle || chapterOne.title || item?.chapterOneSubtitle || item?.subtitle || 'Chapter 1'
+            ).trim();
+            const content = String(
+                chapterOne.content || chapterOne.body || chapterOne.text || item?.chapterOnePreview || item?.desc || ''
+            ).replace(/\\r\\n?/g, '\\n').trim();
+
+            subtitleEl.textContent = subtitle;
+            excerptEl.textContent = content || 'A preview of the opening chapter will appear here.';
+            panel.style.display = 'block';
+        }
+
         async function openArchivePreview(item) {
             activeArchiveReaderItem = item;
             selectedArchivePreviewScore = 0;
@@ -11876,6 +11902,7 @@ function renderArchiveList(page) {
             const purchase = document.getElementById('archivePreviewPurchaseButton');
             if (title) title.textContent = item.title || '작품 리뷰 보기';
             if (meta) meta.textContent = `${item.totalCh || item.chapters?.length || 0}화 · ${item.creatorName || item.author || 'Pioneer'}`;
+            renderArchiveChapterOnePreview(item);
             if (reviewInput) reviewInput.value = '';
             if (status) status.textContent = '';
             if (credit) { credit.style.display = 'none'; credit.textContent = ''; }
