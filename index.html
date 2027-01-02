@@ -3202,46 +3202,30 @@ body.landing-mode .landing-info-card b {
     </div>
 
     <style>
+        /* Compact icon-only curtain control: sits inside the story panel, not on its own row. */
         .writer-previous-story-toggle {
-            width: 100% !important;
-            min-height: 44px !important;
-            display: flex !important;
-            visibility: visible !important;
-            opacity: 1 !important;
-            align-items: center !important;
-            justify-content: space-between !important;
-            gap: 12px !important;
-            padding: 10px 14px !important;
-            margin: 8px 0 8px !important;
-            border: 1px solid rgba(56, 189, 248, 0.42) !important;
-            border-radius: 10px !important;
-            background: rgba(56, 189, 248, 0.09) !important;
-            color: #a5f3fc !important;
-            font-family: inherit !important;
-            font-size: 0.9rem !important;
-            font-weight: 700 !important;
-            line-height: 1.35 !important;
-            text-align: left !important;
-            cursor: pointer !important;
-            position: relative !important;
-            z-index: 10551 !important;
+            position: absolute !important; right: 8px !important; bottom: 8px !important;
+            width: 32px !important; height: 28px !important; min-height: 28px !important;
+            display: flex !important; align-items: center !important; justify-content: center !important;
+            padding: 0 !important; margin: 0 !important;
+            border: 1px solid rgba(56,189,248,.48) !important; border-radius: 8px !important;
+            background: rgba(8,30,48,.94) !important; color: #38bdf8 !important;
+            font: inherit !important; cursor: pointer !important; z-index: 3 !important;
+            touch-action: manipulation !important;
         }
+        .writer-previous-story-toggle-label { display: none !important; }
         .writer-previous-story-chevron {
-            display: inline-block !important;
-            visibility: visible !important;
-            opacity: 1 !important;
-            flex: 0 0 auto !important;
-            color: #38bdf8 !important;
-            font-size: 1.35rem !important;
-            line-height: 1 !important;
+            display: inline-block !important; color: #38bdf8 !important;
+            font-size: 1.25rem !important; line-height: 1 !important;
             transition: transform 260ms ease;
         }
         .writer-previous-story-toggle[aria-expanded="false"] .writer-previous-story-chevron { transform: rotate(180deg); }
         .writer-previous-story-panel {
-            max-height: 0; overflow: hidden; opacity: 0;
+            position: relative; max-height: 0; overflow: hidden; opacity: 0;
             transition: max-height 320ms ease, opacity 220ms ease;
         }
         .writer-previous-story-panel.is-open { max-height: 390px; opacity: 1; }
+        .writer-previous-story-panel:not(.is-open) { max-height: 34px !important; height: 34px; opacity: 1; }
         .writer-previous-story-panel #writerBody { max-height: 350px; overflow-y: auto; margin: 0 0 12px; }
         @media (prefers-reduced-motion: reduce) {
             .writer-previous-story-panel, .writer-previous-story-chevron { transition: none; }
@@ -3259,12 +3243,11 @@ body.landing-mode .landing-info-card b {
             <button class="close-btn" onclick="closeModal('writerModal')">×</button>
         </div>
         <input type="hidden" id="activeRelayId" value="">
-        <button type="button" id="writerPreviousStoryToggle" class="writer-previous-story-toggle" aria-expanded="true" onclick="toggleWriterPreviousStory()">
-            <span id="writerPreviousStoryToggleLabel" style="display:inline-block !important; visibility:visible !important; color:#a5f3fc !important;">이전까지 스토리</span>
-            <span class="writer-previous-story-chevron" id="writerPreviousStoryChevron" aria-hidden="true">⌃</span>
-        </button>
         <div id="writerPreviousStoryPanel" class="writer-previous-story-panel is-open" aria-hidden="false">
             <div class="reader-body theme-dark notranslate" id="writerBody"></div>
+            <button type="button" id="writerPreviousStoryToggle" class="writer-previous-story-toggle" aria-label="이전까지 스토리 접기/펼치기" aria-expanded="true" onclick="toggleWriterPreviousStory()">
+                <span class="writer-previous-story-chevron" id="writerPreviousStoryChevron" aria-hidden="true">⌃</span>
+            </button>
         </div>
         <div class="form-group" style="margin-top: 12px;">
             <label class="form-label">Chapter Subtitle (이번 회차 소제목 · 최대 150자)</label>
@@ -3305,18 +3288,19 @@ body.landing-mode .landing-info-card b {
     </div>
 </div>
     <style>
+        .integrated-previous-story-wrap { position: relative; margin: 0 0 14px; }
         .integrated-previous-story-toggle {
-            width: 100%; min-height: 42px; display: flex; align-items: center;
-            justify-content: space-between; gap: 12px; padding: 8px 12px;
-            margin: 10px 0 8px; border: 1px solid rgba(56,189,248,.38);
-            border-radius: 10px; background: rgba(56,189,248,.08);
-            color: #a5f3fc; font: inherit; font-size: .88rem; font-weight: 700;
-            text-align: left; cursor: pointer; position: relative; z-index: 10551;
+            position: absolute; right: 8px; bottom: 8px;
+            width: 32px; height: 28px; min-height: 28px;
+            display: flex; align-items: center; justify-content: center;
+            padding: 0; margin: 0; border: 1px solid rgba(56,189,248,.48);
+            border-radius: 8px; background: rgba(8,30,48,.94);
+            color: #38bdf8; cursor: pointer; z-index: 3;
             touch-action: manipulation;
         }
         .integrated-previous-story-chevron {
-            display: inline-block; flex: 0 0 auto; color: #38bdf8;
-            font-size: 1.35rem; line-height: 1;
+            display: inline-block; color: #38bdf8;
+            font-size: 1.25rem; line-height: 1;
             transition: transform 260ms ease;
         }
         .integrated-previous-story-toggle[aria-expanded="false"] .integrated-previous-story-chevron { transform: rotate(180deg); }
@@ -3325,9 +3309,9 @@ body.landing-mode .landing-info-card b {
             transition: max-height 320ms ease, opacity 220ms ease, margin 320ms ease, padding 320ms ease;
         }
         .integrated-previous-story-panel.is-collapsed {
-            max-height: 0 !important; opacity: 0; margin: 0 !important;
-            padding-top: 0 !important; padding-bottom: 0 !important;
-            border-width: 0 !important;
+            max-height: 34px !important; height: 34px !important; opacity: 0;
+            margin: 0 !important; padding: 0 !important;
+            border-width: 0 !important; overflow: hidden !important;
         }
         @media (prefers-reduced-motion: reduce) {
             .integrated-previous-story-panel, .integrated-previous-story-chevron { transition: none; }
@@ -3345,12 +3329,13 @@ body.landing-mode .landing-info-card b {
                 <button class="close-btn" onclick="closeRelayDetailModal()">×</button>
             </div>
             
-            <!-- 1. 직전까지 채택된 본문: 커튼처럼 접고 펼치기 -->
-            <button type="button" id="integratedPreviousStoryToggle" class="integrated-previous-story-toggle" aria-expanded="true" aria-controls="integratedStoryBody" onclick="toggleIntegratedPreviousStory()">
-                <span>이전까지 스토리</span>
-                <span id="integratedPreviousStoryChevron" class="integrated-previous-story-chevron" aria-hidden="true">⌃</span>
-            </button>
-            <div class="reader-body theme-dark notranslate integrated-previous-story-panel" id="integratedStoryBody" aria-hidden="false" style="max-height: 220px; overflow-y: auto; margin: 0 0 14px 0; padding: 14px; font-size: 0.9rem;"></div>
+            <!-- 1. 직전까지 채택된 본문: 작은 아이콘으로 커튼처럼 접고 펼치기 -->
+            <div class="integrated-previous-story-wrap">
+                <div class="reader-body theme-dark notranslate integrated-previous-story-panel" id="integratedStoryBody" aria-hidden="false" style="max-height: 220px; overflow-y: auto; margin: 0; padding: 14px; font-size: 0.9rem;"></div>
+                <button type="button" id="integratedPreviousStoryToggle" class="integrated-previous-story-toggle" aria-label="이전까지 스토리 접기/펼치기" aria-expanded="true" aria-controls="integratedStoryBody" onclick="toggleIntegratedPreviousStory()">
+                    <span id="integratedPreviousStoryChevron" class="integrated-previous-story-chevron" aria-hidden="true">⌃</span>
+                </button>
+            </div>
             
             <!-- 2. 현재 경쟁 중인 참여자 글 목록 (소제목 + 작가명) 출력 영역 -->
             <div id="integratedCandidatePreviewContainer" style="margin-bottom: 14px;"></div>
